@@ -1,0 +1,59 @@
+---
+name: binh-pham-van-hoc
+description: Làm video YouTube "tóm tắt & bình phẩm" một tác phẩm văn học theo phong cách tranh lập thể (kiểu kênh Văn Chương Lập Thể) - kịch bản sâu 15-20 phút, phân cảnh ~8 giây, vẽ 100+ cảnh có animation nhân vật, phụ đề, hiệu ứng âm thanh, file Excel kịch bản. Dùng khi người dùng muốn làm video bình phẩm / tóm tắt một truyện, tiểu thuyết, tác phẩm văn học.
+---
+
+# Bình phẩm văn học – quy trình làm một tập video
+
+Đầu ra của mỗi tác phẩm nằm trong một folder con: `Bình phẩm văn học/<Tên tác phẩm>/`
+- `<Ten> - Kich ban.xlsx` (sheet: Phân tích kênh, Kịch bản, Phân cảnh, Phụ đề - Voice)
+- `anh/phan-canh/canh_NNN.png` (mọi cảnh, đặt tên theo số cảnh)
+- `<Ten> - Video animation.mp4`
+- `code/` (script.py, shots.py, scenes_*.py của tập đó, để sửa tiếp)
+
+Hỏi người dùng folder gốc nếu chưa biết (ví dụ `E:\AI cua toi\Bình phẩm văn học`) và ghi file về máy họ.
+
+## 1. Nghiên cứu
+- Tra web để xác minh: năm xuất bản, tiểu sử tác giả gắn với tác phẩm, các chi tiết cốt truyện có con số/đồ vật/lời thoại. Không viết chi tiết nào chưa kiểm chứng.
+- Chỉ trích nguyên văn rất ngắn. Tác phẩm còn bản quyền thì kể lại bằng lời mình.
+
+## 2. Kịch bản (`script.py`)
+Theo công thức ở `references/cong-thuc-kenh.md`. Mục tiêu 3.500–4.500 âm tiết (~16–20 phút ở 220 âm tiết/phút).
+`SEG = [(stt, phần, tiêu_đề, lời_dẫn, gợi_ý_hình, âm_thanh), ...]`, `TITLE = "..."`.
+Đoạn văn trong lời dẫn cách nhau bằng dòng trống; câu kết thúc bằng . ? ! (máy tách câu theo dấu này).
+Xem ví dụ đầy đủ: `examples/lao-hac/script.py`.
+
+## 3. Phân cảnh (`shots.py`)
+Mỗi cảnh 1–3 câu, ~5–10 giây, phủ liên tục mọi câu (câu 1 → câu cuối, không bỏ, không chồng, không vượt ranh giới đoạn).
+`SHOTS = [(câu_đầu, câu_cuối, cỡ_cảnh, hình_ảnh, chuyển_động, máy_quay, âm_thanh), ...]`
+Máy quay chứa chữ "lùi" → kéo lùi, còn lại đẩy vào. Đoạn bình phẩm dùng hình ẩn dụ (cán cân, cánh cửa, sợi chỉ, khuôn mặt chia đôi...). Cảnh bạo lực/cái chết: bố cục vỡ vụn, không vẽ trực diện.
+Kiểm tra phủ câu bằng đoạn mã trong `references/kiem-tra.md`.
+
+## 4. Vẽ cảnh (`scenes_*.py`)
+`from lib import *` rồi `S[câu_đầu] = lambda: (...chuỗi SVG...)` — khóa là câu_đầu của cảnh, viewBox 1280x720.
+Thư viện `scripts/lib.py`:
+- `figure(x, y_chân, scale, who, expr, pose, flip, arms=[(dx1,dy1,dx2,dy2)])`; pose: stand/sit/squat/bust; expr: neutral/smile/angry/shock/sly/sad/closed/worry/cry
+- `face(...)`, `dog(...)`, props: bowl, coins, money_bundle, packet, lamp, book, suitcase, hut, table, chong, bamboo, moon, fence, door, scales, heart, garden_patch; nền: bg_village, bg_interior, bg_split, bg_rays; chữ: text(...)
+- Nhân vật mới: thêm vào `WHO` (skin/dark/light/hair/shirt/shirt2, beard/glasses/stubble/wrinkle). Mỗi tác phẩm định nghĩa bộ nhân vật riêng, màu áo khác nhau để dễ nhận.
+- Animation tự động qua `lib.T`: chớp mắt, gật gù, thở, nước mắt rơi, đuôi chó vẫy, tre đung đưa, đèn lập lòe. Muốn hành động riêng cho một cảnh: dùng `lib.T` trong lambda (vd `arm(..., 500+40*math.sin(lib.T*3), ...)`).
+Không vẽ nhân vật có bản quyền, chân dung người thật, logo.
+
+Duyệt theo lô 20–30 cảnh: xuất ảnh tĩnh (`python scripts/render.py <du_an> stills`), ghép bảng ảnh thu nhỏ, xem, sửa rồi mới dựng.
+
+## 5. Dựng video
+```
+python scripts/render.py <du_an> 0 2 & python scripts/render.py <du_an> 1 2; wait   # chạy lại đến khi đủ cảnh
+printf "file 'video/c%03d.mp4'\n" $(seq 1 N) > list.txt
+ffmpeg -f concat -safe 0 -i list.txt -i sfx.wav -map 0:v -map 1:a -c:v copy -c:a aac -shortest "<Ten> - Video animation.mp4"
+```
+Animation 15 fps xuất 30 fps; 1080p. ~17 phút mất ~20 phút máy với 2 nhân CPU. Phụ đề tự sinh theo câu (`WPM` env để chỉnh tốc độ). Khi có giọng đọc: đo thời lượng từng file mp3 rồi dùng thay cho ước tính.
+
+## 6. Âm thanh
+`scripts/sfxlib.py`: bell, coin, rain, crickets, thump (tim đập/cửa), wind. Mặc định KHÔNG nhạc nền, không tiếng ù (người dùng không thích). Đặt hiệu ứng theo thời điểm cảnh. Giọng đọc: người dùng tự tạo (FPT.AI, Vbee, ElevenLabs) theo sheet "Phụ đề - Voice"; không nhân bản giọng người khác khi chưa được phép.
+
+## 7. Excel
+`python scripts/build_excel.py <du_an> "<Ten tac pham>"` → 4 sheet, thời lượng tính theo ô tốc độ đọc (ô vàng).
+
+## Lưu ý làm việc
+- Báo người dùng khi giới hạn token/thời gian không đủ cho animation đầy đủ; đề xuất làm theo lô.
+- Lưu `code/` của từng tập về máy người dùng để phiên sau làm tiếp.

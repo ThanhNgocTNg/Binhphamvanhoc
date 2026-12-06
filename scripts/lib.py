@@ -1,0 +1,315 @@
+import math, random
+INK = "#1B1712"
+W, H = 1280, 720
+PAPER = "#E9DCC0"
+SW = 5  # stroke width
+T = 0.0
+def _ph(x, y): return (x * 0.013 + y * 0.007) % 6.283
+def _blink(ph):
+    u = (T + ph) % 3.3
+    return max(0.0, 1 - abs(u - 0.1) / 0.1) if u < 0.2 else 0.0
+
+def g(body, tf="", op=1, extra=""):
+    o = f' opacity="{op}"' if op != 1 else ""
+    t = f' transform="{tf}"' if tf else ""
+    return f'<g{t}{o}{extra}>{body}</g>'
+
+def poly(pts, fill, sw=SW, op=1, stroke=INK):
+    p = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    o = f' opacity="{op}"' if op != 1 else ""
+    return f'<polygon points="{p}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round"{o}/>'
+
+def rect(x, y, w, h, fill, sw=0, op=1, stroke=INK):
+    o = f' opacity="{op}"' if op != 1 else ""
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{o}/>'
+
+def circ(x, y, r, fill, sw=SW, op=1, stroke=INK):
+    o = f' opacity="{op}"' if op != 1 else ""
+    return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{o}/>'
+
+def ell(x, y, rx, ry, fill, sw=SW, op=1):
+    o = f' opacity="{op}"' if op != 1 else ""
+    return f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="{fill}" stroke="{INK}" stroke-width="{sw}"{o}/>'
+
+def line(x1, y1, x2, y2, w=4, col=INK, op=1):
+    o = f' opacity="{op}"' if op != 1 else ""
+    return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{col}" stroke-width="{w}" stroke-linecap="round"{o}/>'
+
+def path(d, fill="none", w=4, col=INK, op=1):
+    o = f' opacity="{op}"' if op != 1 else ""
+    return f'<path d="{d}" fill="{fill}" stroke="{col}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"{o}/>'
+
+def text(x, y, s, size=40, fill="#F4EAD6", anchor="middle", bold=False, font="DejaVu Serif"):
+    b = ' font-weight="bold"' if bold else ""
+    s = s.replace("&", "&amp;").replace("<", "&lt;")
+    return f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" fill="{fill}" text-anchor="{anchor}"{b}>{s}</text>'
+
+def hatch(x1, y1, x2, y2, n, dx, dy, op=0.3, w=3, col=INK):
+    return g("".join(line(x1 + i * dx, y1 + i * dy, x2 + i * dx, y2 + i * dy, w, col) for i in range(n)), op=op)
+
+def svg(body, bg=PAPER):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 {W} {H}"><rect width="{W}" height="{H}" fill="{bg}"/>{body}</svg>'
+
+# ---------------- characters ----------------
+WHO = {
+    "lao":   dict(skin="#D9A877", dark="#B9804F", light="#E8C29A", hair="khan", beard=True, shirt="#5E4A3A", shirt2="#7A6250", wrinkle=True),
+    "giao":  dict(skin="#E2B98E", dark="#C08A5E", light="#F0D2AE", hair="short", glasses=True, shirt="#3E5C76", shirt2="#5A7A94"),
+    "binh":  dict(skin="#C48D5C", dark="#9E6A3E", light="#D8A878", hair="red_khan", stubble=True, shirt="#8C3B2E", shirt2="#A9503E"),
+    "bagiao":dict(skin="#E6B98C", dark="#C4946A", light="#F2D2B0", hair="bun", shirt="#6B4E3A", shirt2="#86664E"),
+    "con":   dict(skin="#D9A06A", dark="#B47E4E", light="#E8BE8E", hair="short", shirt="#4E5A3A", shirt2="#6A7650"),
+    "cogai": dict(skin="#EDC39A", dark="#CFA07A", light="#F6DCBE", hair="long", shirt="#B4513A", shirt2="#C96A50"),
+    "bahac": dict(skin="#E6C9A8", dark="#CDAE8C", light="#F2E0CA", hair="bun", shirt="#9C8A78", shirt2="#B5A390"),
+    "namcao":dict(skin="#C8A27C", dark="#A8825C", light="#DDBC98", hair="short", shirt="#3B3A36", shirt2="#55534D"),
+    "dan1":  dict(skin="#C9966A", dark="#A8784E", light="#DDB088", hair="khan_brown", shirt="#6E5A44", shirt2="#857058"),
+    "dan2":  dict(skin="#D4A47A", dark="#B3845A", light="#E6BE96", hair="bun", shirt="#4F4A5E", shirt2="#686378"),
+    "phu":   dict(skin="#BF8C60", dark="#9C6E46", light="#D6A67C", hair="short", shirt="#2F3D3A", shirt2="#44544F"),
+}
+
+def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
+    c = WHO[who]
+    sk, dk, lt = c["skin"], c["dark"], c["light"]
+    sx = -s if flip else s
+    ph = _ph(x, y); nod = nod + 2.5 * math.sin(T * 1.4 + ph)
+    if expr not in ("closed", "cry") and _blink(ph) > 0.5: expr = "closed"
+    out = []
+    hair = c.get("hair")
+    # back hair (long / bun) behind head
+    if hair == "long":
+        out.append(poly([(-60, -120), (80, -130), (140, -40), (150, 200), (90, 260), (60, 120)], "#1E1A16"))
+    if hair == "bun":
+        out.append(poly([(60, -140), (130, -150), (150, -100), (110, -80)], "#1E1A16"))
+    out.append(poly([(-80, -60), (-20, -120), (70, -110), (120, -40), (120, 60), (80, 120), (20, 150), (-40, 120), (-70, 60), (-100, 30), (-70, 0)], sk))
+    out.append(poly([(70, -110), (120, -40), (120, 60), (60, 20), (50, -60)], dk))
+    out.append(poly([(-100, 30), (-70, 0), (-60, 50), (-90, 48)], lt))
+    out.append(poly([(-70, 60), (-40, 120), (20, 150), (-10, 90)], dk))
+    out.append(poly([(80, -20), (130, -10), (135, 40), (95, 40)], sk))
+    out.append(line(100, 0, 118, 20, 4))
+    # hair / headwear
+    if hair == "khan":
+        out.append(poly([(-20, -120), (70, -110), (60, -140), (-10, -150)], "#EDE3CF"))
+    elif hair == "khan_brown":
+        out.append(poly([(-40, -100), (-20, -120), (70, -110), (90, -90), (70, -145), (-20, -152)], "#7A5A3A"))
+    elif hair == "red_khan":
+        out.append(poly([(-60, -80), (-20, -125), (75, -112), (110, -70), (90, -140), (-30, -158)], "#A33A2A"))
+        out.append(poly([(100, -100), (150, -80), (120, -60)], "#A33A2A"))
+    elif hair in ("short", "long", "bun"):
+        out.append(poly([(-75, -55), (-25, -122), (72, -112), (118, -42), (95, -50), (60, -80), (0, -85), (-50, -40)], "#1E1A16"))
+        if hair == "bun":
+            out.append(poly([(-60, -70), (-20, -128), (80, -116), (110, -80), (70, -132), (-10, -150)], "#5A3E2A"))
+    # beard / stubble
+    if c.get("beard"):
+        out.append(poly([(-40, 120), (20, 150), (60, 250), (10, 270), (-30, 210)], "#EFE8DA"))
+        out.append(poly([(20, 150), (80, 120), (70, 200), (60, 250)], "#CFC6B4"))
+    if c.get("stubble"):
+        out.append(hatch(-50, 100, -40, 120, 6, 14, 2, 0.5, 3))
+    # expression
+    if expr == "cry":
+        out.append(path("M-36 -40 L0 -24 L28 -34", w=6))
+        out.append(path("M-42 -6 L26 -6", w=6))
+        out.append(path("M-4 6 C-8 30,-6 50,-10 66", col="#6FA3C7", w=6, op=0.9))
+        ty = ((T * 0.8 + ph) % 1.0) * 120
+        out.append(path(f"M-4 {70+ty} C-12 {84+ty},-12 {92+ty},-4 {96+ty} C4 {92+ty},4 {84+ty},-4 {70+ty} Z", fill="#6FA3C7", w=3))
+        out.append(path("M-60 92 L-20 80 L10 92", w=5))
+    else:
+        brows = {"neutral": "M-40 -28 L10 -40 L30 -24", "smile": "M-40 -34 L10 -44 L30 -30",
+                 "angry": "M-40 -40 L10 -24 L30 -30", "shock": "M-40 -46 L10 -58 L30 -46",
+                 "sly": "M-40 -26 L10 -34 L30 -36", "sad": "M-36 -40 L0 -28 L28 -34",
+                 "closed": "M-40 -28 L10 -40 L30 -24", "worry": "M-36 -42 L0 -30 L28 -38"}[expr]
+        out.append(path(brows, w=6))
+        if expr == "closed":
+            out.append(path("M-42 -6 Q-8 8 26 -6", w=5))
+        else:
+            ry = {"shock": 24, "sly": 10, "sad": 16, "worry": 18}.get(expr, 20)
+            out.append(ell(-8, -6, 34, ry, "#F4EAD6"))
+            pr = {"shock": 9, "sly": 8}.get(expr, 12)
+            px = 4 if expr == "sly" else -6
+            out.append(circ(px, -6, pr, INK, 0))
+        mouth = {"neutral": "M-60 80 L-20 92 L10 80", "smile": "M-60 78 Q-24 104 12 76",
+                 "angry": "M-60 90 L-20 80 L10 90", "shock": "M-48 78 L-20 100 L4 78 Z",
+                 "sly": "M-62 84 L-20 92 L16 70", "sad": "M-60 92 L-20 82 L10 92",
+                 "closed": "M-60 84 L-20 88 L10 84", "worry": "M-58 88 L-30 84 L-10 90 L10 84"}[expr]
+        out.append(path(mouth, fill="#5E2A22" if expr == "shock" else "none", w=5))
+    if c.get("glasses"):
+        out.append(circ(-8, -6, 40, "none", 4))
+        out.append(line(32, -10, 100, -16, 4))
+    if c.get("wrinkle"):
+        out.append(path("M40 40 L60 70 M30 -70 L60 -60 M20 -86 L56 -80", w=3))
+    return g("".join(out), f"translate({x},{y}) scale({sx},{s}) rotate({nod} 0 140)", op)
+
+def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877"):
+    a = math.atan2(y2 - y1, x2 - x1); nx, ny = -math.sin(a) * w / 2, math.cos(a) * w / 2
+    out = poly([(x1 + nx, y1 + ny), (x2 + nx * 0.8, y2 + ny * 0.8), (x2 - nx * 0.8, y2 - ny * 0.8), (x1 - nx, y1 - ny)], col)
+    if hand:
+        hx, hy = x2 + math.cos(a) * 22, y2 + math.sin(a) * 22
+        out += poly([(x2 + nx * 0.8, y2 + ny * 0.8), (hx + nx * 0.5, hy + ny * 0.5), (hx + math.cos(a) * 14, hy + math.sin(a) * 14), (hx - nx * 0.6, hy - ny * 0.6), (x2 - nx * 0.8, y2 - ny * 0.8)], skin)
+    return out
+
+def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=None, op=1, nod=0):
+    """(x,y) = feet center for stand/sit/lie; arms: list of (dx1,dy1,dx2,dy2) in local units relative to neck."""
+    c = WHO[who]; sh, sh2, sk = c["shirt"], c["shirt2"], c["skin"]
+    f = -1 if flip else 1
+    out = []
+    if pose == "stand":
+        neck = (0, -330)
+        out.append(poly([(-55, -330), (55, -330), (80, -150), (60, -140), (-60, -140), (-80, -150)], sh))
+        out.append(poly([(0, -330), (55, -330), (80, -150), (20, -150)], sh2))
+        if who in ("bagiao", "cogai", "bahac", "dan2"):
+            out.append(poly([(-62, -140), (62, -140), (85, 0), (-85, 0)], "#2E2722"))
+        else:
+            out.append(poly([(-60, -140), (60, -140), (56, 0), (14, 0), (0, -90), (-14, 0), (-56, 0)], "#3A302A"))
+    elif pose == "sit":
+        neck = (0, -260)
+        out.append(poly([(-55, -260), (55, -260), (75, -90), (-75, -90)], sh))
+        out.append(poly([(0, -260), (55, -260), (75, -90), (20, -90)], sh2))
+        out.append(poly([(-75, -90), (110, -90), (120, -40), (-70, -40)], "#3A302A"))
+        out.append(poly([(80, -40), (120, -40), (115, 0), (85, 0)], "#3A302A"))
+    elif pose == "squat":
+        neck = (0, -210)
+        out.append(poly([(-55, -210), (55, -210), (80, -60), (-70, -60)], sh))
+        out.append(poly([(0, -210), (55, -210), (80, -60), (20, -60)], sh2))
+        out.append(poly([(-70, -60), (100, -80), (110, 0), (-60, 0)], "#3A302A"))
+    elif pose == "bust":
+        neck = (0, -230)
+        out.append(poly([(-130, 0), (-100, -200), (0, -230), (100, -200), (140, 0)], sh))
+        out.append(poly([(0, -230), (100, -200), (140, 0), (40, 0)], sh2))
+    for a in (arms or []):
+        out.append(arm(neck[0] + a[0], neck[1] + a[1], neck[0] + a[2], neck[1] + a[3], sh, skin=sk))
+    hs = 0.62 if pose != "bust" else 0.9
+    out.append(face(neck[0] - 20 * hs, neck[1] - 140 * hs, hs, who, expr, nod=nod))
+    br = 1 + 0.012 * math.sin(T * 2.0 + _ph(x, y))
+    return g("".join(out), f"translate({x},{y}) scale({f*s},{s*br})", op)
+
+def dog(x, y, s=1, flip=False, tail=0, down=0, op=1, sad=False, col="#E0A93A"):
+    sx = -s if flip else s
+    dk = "#B97F22"; lt = "#EDBE55"
+    ph = _ph(x, y); tail = tail + (8 if sad else 28) * math.sin(T * (3 if sad else 13) + ph); down = down + 4 * math.sin(T * 1.1 + ph)
+    ear = 25 if sad else 0
+    return g(f'''<g transform="rotate({tail} 215 45)">{poly([(210,40),(270,-10),(260,30),(230,70)], col)}</g>
+    {poly([(0,0),(160,-20),(220,40),(200,120),(40,130),(-20,80)], col)}
+    {poly([(160,-20),(220,40),(200,120),(150,60)], dk)}
+    {poly([(40,130),(60,200),(80,200),(90,128)], "#C99030")}{poly([(170,110),(180,200),(200,200),(205,100)], "#C99030")}
+    <g transform="rotate({down} 30 30)">
+    <g transform="rotate({ear} 0 -60)">{poly([(-10,-60),(0,-130),(40,-80)], dk)}</g>
+    <g transform="rotate({-ear} 60 -80)">{poly([(50,-86),(90,-140),(90,-50)], dk)}</g>
+    {poly([(-10,-60),(60,-90),(90,-30),(60,30),(0,40),(-50,10)], lt)}
+    {poly([(-50,10),(-90,20),(-80,50),(-20,36)], col)}{circ(-86,30,8,INK,0)}
+    {ell(22,-30,18,10 if sad else 13,"#F4EAD6")}{circ(24,-28 if sad else -30,7,INK,0)}
+    {line(-40,40,-10,50,4)}</g>''', f"translate({x},{y}) scale({sx},{s})", op)
+
+# ---------------- props ----------------
+def bowl(x, y, s=1, food=None):
+    out = poly([(-60, 0), (60, 0), (40, 50), (-40, 50)], "#3E6A6B") + ell(0, 0, 60, 14, "#F4EAD6")
+    if food == "rau":
+        out += poly([(-30, -6), (0, -30), (20, -4)], "#6F8F3E") + poly([(0, -6), (25, -24), (45, -2)], "#87A84B")
+    elif food == "oc":
+        out += "".join(circ(-25 + i * 18, -8, 9, "#6B5E4A", 3) for i in range(4))
+    elif food == "com":
+        out += ell(0, -6, 45, 12, "#FBF6EA", 3)
+    return g(out, f"translate({x},{y}) scale({s})")
+
+def coins(x, y, n=3, r=12):
+    return "".join(circ(x + i * r * 1.6, y + (i % 2) * 6, r, "#EBC45A", 3) for i in range(n))
+
+def money_bundle(x, y, s=1):
+    return g(poly([(-70, 20), (60, -20), (90, 60), (-40, 100)], "#8C3B2E") + poly([(60, -20), (90, 60), (40, 50)], "#6B2B22")
+             + path("M-30 0 L0 -50 L40 -20", w=5) + coins(-20, 50, 3), f"translate({x},{y}) scale({s})")
+
+def packet(x, y, s=1):
+    return g(poly([(-40, -20), (40, -30), (50, 20), (-30, 30)], "#E8DDBF") + path("M-40 -20 L5 5 L40 -30", w=3) + path("M-30 30 L5 5 L50 20", w=3),
+             f"translate({x},{y}) scale({s})")
+
+def lamp(x, y, s=1, glow=True):
+    fl = 0.14 + 0.06 * abs(math.sin(T * 7 + x)) 
+    out = (circ(0, -60, 110 + 6 * math.sin(T * 5), "#EBC45A", 0, fl) if glow else "") + poly([(-20, 0), (20, 0), (30, 60), (-30, 60)], "#8C8270") \
+        + poly([(-12, -60), (12, -60), (20, 0), (-20, 0)], "#EBC45A", op=0.95) + poly([(0, -100), (12, -60), (-12, -60)], "#F4D27A")
+    return g(out, f"translate({x},{y}) scale({s})")
+
+def book(x, y, s=1, open_=True, col="#F4EAD6"):
+    if open_:
+        out = poly([(-100, 10), (0, -10), (0, 110), (-100, 130)], col) + poly([(0, -10), (100, 10), (100, 130), (0, 110)], "#E3D5B8")
+        out += "".join(line(-85, 25 + i * 22, -15, 10 + i * 22, 3) for i in range(4)) + "".join(line(15, 10 + i * 22, 85, 25 + i * 22, 3) for i in range(4))
+    else:
+        out = poly([(-50, -70), (50, -70), (50, 70), (-50, 70)], col) + poly([(-50, -70), (-36, -70), (-36, 70), (-50, 70)], "#8C3B2E")
+    return g(out, f"translate({x},{y}) scale({s})")
+
+def suitcase(x, y, s=1, open_=False):
+    out = poly([(-110, -60), (110, -60), (110, 70), (-110, 70)], "#7A4E2E") + poly([(-30, -60), (-30, -85), (30, -85), (30, -60)], "none")
+    if open_:
+        out = poly([(-120, 0), (120, 0), (110, 80), (-110, 80)], "#7A4E2E") + poly([(-120, 0), (120, 0), (140, -110), (-100, -110)], "#5E3A22")
+        out += "".join(book(-70 + i * 50, 10, 0.32, False, ["#F4EAD6", "#C9B98F", "#E3D5B8", "#B5823F"][i]) for i in range(4))
+    return g(out, f"translate({x},{y}) scale({s})")
+
+def bamboo(x, y, h, c="#4E7A3E", sw=0):
+    sw = sw + 1.8 * math.sin(T * 1.3 + x * 0.01)
+    return f'<g stroke="{INK}" stroke-width="4" fill="{c}" transform="rotate({sw} {x+18} {y})"><polygon points="{x},{y} {x+18},{y-h} {x+36},{y}"/><path d="M{x+14} {y-h*0.6} L{x-40} {y-h*0.5} L{x+12} {y-h*0.52} Z"/><path d="M{x+22} {y-h*0.8} L{x+80} {y-h*0.72} L{x+24} {y-h*0.7} Z"/></g>'
+
+def hut(x, y, s=1, door="#2B2118", lit=False):
+    d = "#EBC45A" if lit else door
+    return g(poly([(-160, 0), (0, -130), (170, 0)], "#C8A04A") + poly([(0, -130), (170, 0), (60, 0)], "#A27E2E")
+             + poly([(-130, 0), (140, 0), (140, 140), (-130, 140)], "#8A5A34") + poly([(-40, 40), (30, 40), (30, 140), (-40, 140)], d)
+             + hatch(-140, -10, -20, -110, 8, 18, 0, 0.35, 3), f"translate({x},{y}) scale({s})")
+
+def table(x, y, w=500, col="#8A5A34"):
+    return poly([(x, y), (x + w, y - 20), (x + w + 20, y + 20), (x - 20, y + 40)], col) + poly([(x + 20, y + 40), (x + 40, 720), (x + 80, 720), (x + 60, y + 40)], "#6B4428") \
+        + poly([(x + w - 60, y + 20), (x + w - 40, 720), (x + w, 720), (x + w - 20, y + 20)], "#6B4428")
+
+def chong(x, y, w=520):
+    return poly([(x, y), (x + w, y - 10), (x + w + 30, y + 40), (x - 20, y + 50)], "#A88458") + hatch(x + 10, y + 5, x - 5, y + 45, int(w / 26), 26, -0.5, 0.4, 3) \
+        + poly([(x, y + 50), (x + 10, y + 130), (x + 35, y + 130), (x + 30, y + 48)], "#6B4428") + poly([(x + w, y + 40), (x + w + 5, y + 120), (x + w + 30, y + 120), (x + w + 28, y + 40)], "#6B4428")
+
+def moon(x, y, r=60, col="#EBC45A"):
+    return circ(x, y, r, col, 6) + poly([(x - r * 0.5, y - r * 0.6), (x + r * 0.6, y - r * 0.2), (x + r * 0.1, y + r * 0.8)], col, 0, 0.6)
+
+def fence(x1, x2, y, h=80, col="#A27E2E"):
+    out = line(x1, y - h * 0.7, x2, y - h * 0.8, 6)
+    out += "".join(poly([(x, y), (x + 10, y - h), (x + 20, y)], col, 3) for x in range(int(x1), int(x2), 46))
+    return out
+
+def red_thread(d):
+    return path(d, w=6, col="#C0392B")
+
+def scales(x, y, s=1, tilt=0, left="", right=""):
+    return g(poly([(-10, 0), (10, 0), (30, 200), (-30, 200)], "#8A6A44") + poly([(-80, 200), (80, 200), (60, 230), (-60, 230)], "#6B4428")
+             + g(line(-220, 0, 220, 0, 8) + line(-200, 0, -240, 120, 3) + line(-200, 0, -160, 120, 3) + line(200, 0, 160, 120, 3) + line(200, 0, 240, 120, 3)
+                 + poly([(-270, 120), (-130, 120), (-150, 150), (-250, 150)], "#B5823F") + poly([(130, 120), (270, 120), (250, 150), (150, 150)], "#B5823F")
+                 + g(left, "translate(-200,110)") + g(right, "translate(200,110)"), f"rotate({tilt})"), f"translate({x},{y}) scale({s})")
+
+def heart(x, y, s=1, col="#B4513A"):
+    return g(poly([(0, 30), (-50, -10), (-40, -45), (-10, -45), (0, -25), (10, -45), (40, -45), (50, -10)], col), f"translate({x},{y}) scale({s})")
+
+def garden_patch(x, y, s=1):
+    return g(poly([(-90, 0), (90, -10), (100, 40), (-80, 50)], "#6F8F3E") + hatch(-70, 5, -60, 45, 7, 24, -1, 0.4, 3), f"translate({x},{y}) scale({s})")
+
+def door(x, y, w=150, h=260, open_=1.0, col="#8A5A34"):
+    dx = w * open_
+    return poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], "#1B1712") + poly([(x, y), (x + dx, y + 20 * (1 - open_)), (x + dx, y + h - 20 * (1 - open_)), (x, y + h)], col)
+
+# ---------------- backgrounds ----------------
+def bg_village(day=True):
+    sky = "#3E6A6B" if day else "#17202B"
+    ground = "#B5823F" if day else "#3A3326"
+    return poly([(0, 0), (1280, 0), (1280, 380), (0, 450)], sky, 0) + poly([(0, 450), (1280, 380), (1280, 720), (0, 720)], ground, 0) \
+        + hatch(0, 560, 1280, 500, 5, 0, 40, 0.22, 3)
+
+def bg_interior(warm=True):
+    a, b = ("#9C6B3C", "#B98552") if warm else ("#3A2E28", "#2B211C")
+    return rect(0, 0, 1280, 720, a) + poly([(0, 0), (520, 0), (440, 520), (0, 520)], b, 0) + hatch(560, 40, 560, 440, 18, 36, 0, 0.22, 3) \
+        + poly([(0, 520), (1280, 470), (1280, 720), (0, 720)], "#7A5230") + hatch(0, 560, 1280, 520, 4, 0, 40, 0.22, 3)
+
+def bg_split(c1, c2, c3=None, angle=0.55):
+    out = rect(0, 0, 1280, 720, c1) + poly([(1280 * angle, 0), (1280, 0), (1280, 720), (1280 * angle - 160, 720)], c2, 0)
+    if c3:
+        out += poly([(1280 * angle - 160, 720), (1280 * angle, 0), (1280 * angle + 100, 0), (1280 * angle - 60, 720)], c3, 0)
+    return out
+
+def bg_rays(cols, cx=640, cy=360):
+    pts = [(0, 0), (420, 0), (900, 0), (1280, 0), (1280, 360), (1280, 720), (900, 720), (420, 720), (0, 720), (0, 360)]
+    return "".join(poly([(cx, cy), pts[i], pts[(i + 1) % len(pts)]], cols[i % len(cols)], 3) for i in range(len(pts)))
+
+def caption_card(lines, y=330, size=58, sub=None):
+    out = ""
+    for i, l in enumerate(lines):
+        out += text(640, y + i * (size + 18), l, size, bold=True)
+    if sub:
+        out += text(640, y + len(lines) * (size + 18) + 20, sub, 34, "#EBC45A")
+    return out
