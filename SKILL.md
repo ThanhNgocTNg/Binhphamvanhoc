@@ -21,7 +21,7 @@ Hỏi người dùng folder gốc nếu chưa biết (ví dụ `E:\AI cua toi\B�
 Theo công thức ở `references/cong-thuc-kenh.md`. Mục tiêu 3.500–4.500 âm tiết (~16–20 phút ở 220 âm tiết/phút).
 `SEG = [(stt, phần, tiêu_đề, lời_dẫn, gợi_ý_hình, âm_thanh), ...]`, `TITLE = "..."`.
 Đoạn văn trong lời dẫn cách nhau bằng dòng trống; câu kết thúc bằng . ? ! (máy tách câu theo dấu này).
-Xem ví dụ đầy đủ: `examples/lao-hac/` và `examples/chi-pheo/` (23 đoạn, 102 cảnh, có helpers.py: lò gạch, chuối, chai, dao, sập gụ, song sắt, xích, bát cháo...).
+Xem ví dụ đầy đủ: `examples/lao-hac/` `examples/chi-pheo/` và `examples/so-do/` (sân quần vợt, ma nơ canh, bàn đèn, quan tài, lọng, vòng hoa, máy ảnh, mặt nạ, gương, loa, sân khấu, đám đông) (23 đoạn, 102 cảnh, có helpers.py: lò gạch, chuối, chai, dao, sập gụ, song sắt, xích, bát cháo...).
 
 ## 3. Phân cảnh (`shots.py`)
 Mỗi cảnh 1–3 câu, ~5–10 giây, phủ liên tục mọi câu (câu 1 → câu cuối, không bỏ, không chồng, không vượt ranh giới đoạn).
@@ -34,7 +34,7 @@ Kiểm tra phủ câu bằng đoạn mã trong `references/kiem-tra.md`.
 Thư viện `scripts/lib.py`:
 - `figure(x, y_chân, scale, who, expr, pose, flip, arms=[(dx1,dy1,dx2,dy2)])`; pose: stand/sit/squat/bust; expr: neutral/smile/angry/shock/sly/sad/closed/worry/cry
 - `face(...)`, `dog(...)`, props: bowl, coins, money_bundle, packet, lamp, book, suitcase, hut, table, chong, bamboo, moon, fence, door, scales, heart, garden_patch; nền: bg_village, bg_interior, bg_split, bg_rays; chữ: text(...)
-- Nhân vật có sẵn: lao, giao, binh, bagiao, con, cogai, bahac, namcao (bóng), dan1, dan2, phu, chi (Chí trước tù), chiphe (Chí sau tù: đầu trọc, sẹo, xăm), bakien, lycuong, thino, baco (bà cô), baba (bà Ba), linh (lính lệ). Kiểu tóc/mũ: khan, khan_brown, red_khan, short, long, bun, bald, khanxep, non.
+- Nhân vật có sẵn: lao, giao, binh, bagiao, con, cogai, bahac, namcao (bóng), dan1, dan2, phu, chi (Chí trước tù), chiphe (Chí sau tù: đầu trọc, sẹo, xăm), bakien, lycuong, thino, baco (bà cô), baba (bà Ba), linh (lính lệ), xuan / xuanvest (Xuân Tóc Đỏ), phodoan, vanminh, bavanminh, typn, cuhong, cuto, tuyet, tutan, ongphan, docto, su, vuaxiem, tay, dam, canhsat. Cờ: tie, lipstick, hc (màu tóc). Kiểu tóc/mũ: khan, khan_brown, red_khan, short, long, bun, bob, bald, khanxep, non, beret, crown, kepi.
 - Nhân vật mới: thêm vào `WHO` (skin/dark/light/hair/shirt/shirt2, beard/glasses/stubble/wrinkle). Mỗi tác phẩm định nghĩa bộ nhân vật riêng, màu áo khác nhau để dễ nhận.
 - Animation tự động qua `lib.T`: chớp mắt, gật gù, thở, nước mắt rơi, đuôi chó vẫy, tre đung đưa, đèn lập lòe. Muốn hành động riêng cho một cảnh: dùng `lib.T` trong lambda (vd `arm(..., 500+40*math.sin(lib.T*3), ...)`).
 Không vẽ nhân vật có bản quyền, chân dung người thật, logo.

@@ -70,6 +70,23 @@ WHO = {
     "baco":  dict(skin="#C9A07A", dark="#A8805A", light="#DDB894", hair="khan_brown", wrinkle=True, shirt="#3A2E28", shirt2="#544238"),
     "baba":  dict(skin="#F0CBA4", dark="#D4A880", light="#F8E0C4", hair="bun", shirt="#A33A5A", shirt2="#BE5474"),
     "linh":  dict(skin="#C9966A", dark="#A8784E", light="#DDB088", hair="non", shirt="#2F3D5A", shirt2="#46557A"),
+    "xuan":  dict(skin="#E0B080", dark="#C0905E", light="#F0CCA0", hair="short", hc="#C0392B", shirt="#E8E4D8", shirt2="#C9C3B0"),
+    "xuanvest": dict(skin="#E0B080", dark="#C0905E", light="#F0CCA0", hair="short", hc="#C0392B", tie=True, shirt="#2F3D5A", shirt2="#46557A"),
+    "phodoan": dict(skin="#F0CBA4", dark="#D4A880", light="#F8E0C4", hair="bun", lipstick=True, shirt="#8C3B6A", shirt2="#A85484"),
+    "vanminh": dict(skin="#E6BC92", dark="#C49670", light="#F2D2B0", hair="short", tie=True, shirt="#3E3A36", shirt2="#57524C"),
+    "bavanminh": dict(skin="#F0CBA4", dark="#D4A880", light="#F8E0C4", hair="bob", lipstick=True, shirt="#3E6A6B", shirt2="#56857F"),
+    "typn":  dict(skin="#E2B98E", dark="#C08A5E", light="#F0D2AE", hair="beret", stubble=True, shirt="#6A4A7A", shirt2="#85629A"),
+    "cuhong": dict(skin="#D9B48A", dark="#B9906A", light="#E8CCA8", hair="khanxep", beard=True, wrinkle=True, shirt="#5A2E1E", shirt2="#74412E"),
+    "cuto":  dict(skin="#D8C4A8", dark="#BBA688", light="#E8D8C2", hair="khan", beard=True, wrinkle=True, shirt="#8A7A66", shirt2="#A39480"),
+    "tuyet": dict(skin="#F2D0AA", dark="#D6AC86", light="#FAE2C6", hair="bob", lipstick=True, shirt="#E06A8A", shirt2="#EC8AA4"),
+    "tutan": dict(skin="#E2B48A", dark="#C0905E", light="#F0CCA4", hair="short", shirt="#8A7A3A", shirt2="#A39450"),
+    "ongphan": dict(skin="#DDB088", dark="#BB8C60", light="#EBC8A2", hair="short", mustache=True, tie=True, shirt="#4A4A3A", shirt2="#626250"),
+    "docto": dict(skin="#EFD2B4", dark="#CFAE90", light="#F8E4CE", hair="short", hc="#5A4A3A", glasses=True, mustache=True, shirt="#F0F0EC", shirt2="#D8D8D2"),
+    "su":    dict(skin="#E0B080", dark="#C0905E", light="#F0CCA0", hair="bald", shirt="#C9822A", shirt2="#E09A3E"),
+    "vuaxiem": dict(skin="#C9966A", dark="#A8784E", light="#DDB088", hair="crown", shirt="#B5823F", shirt2="#D4A24F"),
+    "tay":   dict(skin="#F2D6C0", dark="#D8B8A0", light="#FAE8D8", hair="short", hc="#D9B45A", shirt="#E8E4D8", shirt2="#C9C3B0"),
+    "dam":   dict(skin="#F2D6C0", dark="#D8B8A0", light="#FAE8D8", hair="long", hc="#D9B45A", lipstick=True, shirt="#4A7AA8", shirt2="#6694C0"),
+    "canhsat": dict(skin="#C9966A", dark="#A8784E", light="#DDB088", hair="kepi", shirt="#2F3D5A", shirt2="#46557A"),
     "phu":   dict(skin="#BF8C60", dark="#9C6E46", light="#D6A67C", hair="short", shirt="#2F3D3A", shirt2="#44544F"),
 }
 
@@ -82,8 +99,11 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     out = []
     hair = c.get("hair")
     # back hair (long / bun) behind head
+    hc = c.get("hc", "#1E1A16")
     if hair == "long":
-        out.append(poly([(-60, -120), (80, -130), (140, -40), (150, 200), (90, 260), (60, 120)], "#1E1A16"))
+        out.append(poly([(-60, -120), (80, -130), (140, -40), (150, 200), (90, 260), (60, 120)], hc))
+    if hair == "bob":
+        out.append(poly([(-70, -110), (90, -130), (150, -30), (150, 110), (90, 120), (70, 20)], hc))
     if hair == "bun":
         out.append(poly([(60, -140), (130, -150), (150, -100), (110, -80)], "#1E1A16"))
     out.append(poly([(-80, -60), (-20, -120), (70, -110), (120, -40), (120, 60), (80, 120), (20, 150), (-40, 120), (-70, 60), (-100, 30), (-70, 0)], sk))
@@ -108,8 +128,17 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     elif hair == "non":
         out.append(poly([(-130, -80), (20, -230), (160, -70)], "#C8A04A"))
         out.append(poly([(0, -210), (20, -230), (40, -210)], "#C0392B", 3))
-    elif hair in ("short", "long", "bun"):
-        out.append(poly([(-75, -55), (-25, -122), (72, -112), (118, -42), (95, -50), (60, -80), (0, -85), (-50, -40)], "#1E1A16"))
+    elif hair == "beret":
+        out.append(poly([(-90, -70), (-40, -140), (80, -150), (140, -80), (100, -60), (-20, -80)], "#1E1A16"))
+        out.append(line(20, -150, 30, -175, 6))
+    elif hair == "crown":
+        out.append(poly([(-60, -100), (-50, -190), (-15, -140), (20, -210), (55, -140), (90, -190), (100, -100)], "#EBC45A"))
+        out.append(circ(20, -150, 10, "#C0392B", 3))
+    elif hair == "kepi":
+        out.append(poly([(-70, -90), (-50, -170), (90, -175), (110, -95)], "#2F3D5A"))
+        out.append(poly([(-100, -90), (110, -95), (100, -75), (-90, -70)], "#1E1A16"))
+    elif hair in ("short", "long", "bun", "bob"):
+        out.append(poly([(-75, -55), (-25, -122), (72, -112), (118, -42), (95, -50), (60, -80), (0, -85), (-50, -40)], hc))
         if hair == "bun":
             out.append(poly([(-60, -70), (-20, -128), (80, -116), (110, -80), (70, -132), (-10, -150)], "#5A3E2A"))
     # beard / stubble
@@ -154,6 +183,8 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
                  "sly": "M-62 84 L-20 92 L16 70", "sad": "M-60 92 L-20 82 L10 92",
                  "closed": "M-60 84 L-20 88 L10 84", "worry": "M-58 88 L-30 84 L-10 90 L10 84"}[expr]
         out.append(path(mouth, fill="#5E2A22" if expr == "shock" else "none", w=5))
+        if c.get("lipstick"):
+            out.append(path(mouth, fill="none", w=9, col="#C0392B"))
     if c.get("glasses"):
         out.append(circ(-8, -6, 40, "none", 4))
         out.append(line(32, -10, 100, -16, 4))
@@ -178,7 +209,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
         neck = (0, -330)
         out.append(poly([(-55, -330), (55, -330), (80, -150), (60, -140), (-60, -140), (-80, -150)], sh))
         out.append(poly([(0, -330), (55, -330), (80, -150), (20, -150)], sh2))
-        if who in ("bagiao", "cogai", "bahac", "dan2"):
+        if who in ("bagiao", "cogai", "bahac", "dan2", "thino", "baco", "baba", "phodoan", "bavanminh", "tuyet", "dam"):
             out.append(poly([(-62, -140), (62, -140), (85, 0), (-85, 0)], "#2E2722"))
         else:
             out.append(poly([(-60, -140), (60, -140), (56, 0), (14, 0), (0, -90), (-14, 0), (-56, 0)], "#3A302A"))
@@ -202,6 +233,10 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
         out.append(poly([(-w * 0.6, cy + 6), (w * 0.6, cy + 6), (0, cy + h)], c["skin"]))
         out.append(path(f"M{-w*0.4} {cy+30} q{w*0.3} {h*0.15} 0 {h*0.3} q{-w*0.25} {h*0.15} {w*0.2} {h*0.3}", col="#2E4A7A", w=4))
         out.append(path(f"M{w*0.35} {cy+26} q{-w*0.3} {h*0.2} {-w*0.05} {h*0.35}", col="#A33A2A", w=4))
+    if c.get("tie") and pose in ("stand", "sit", "bust", "squat"):
+        cy = neck[1]; k = 2.2 if pose == "bust" else 1.0
+        out.append(poly([(-28 * k, cy + 4), (28 * k, cy + 4), (0, cy + 50 * k)], "#F0F0EC"))
+        out.append(poly([(-8 * k, cy + 10), (8 * k, cy + 10), (12 * k, cy + 100 * k), (0, cy + 115 * k), (-12 * k, cy + 100 * k)], "#A33A2A", 3))
     for a in (arms or []):
         out.append(arm(neck[0] + a[0], neck[1] + a[1], neck[0] + a[2], neck[1] + a[3], sh, skin=sk))
     hs = 0.62 if pose != "bust" else 0.9
