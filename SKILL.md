@@ -60,6 +60,14 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Không nhạc nền, không tiếng ù: âm nền lọc bỏ dải trầm (<250 Hz).
 - Giọng đọc: người dùng tự tạo (FPT.AI, Vbee, ElevenLabs) theo sheet "Phụ đề - Voice"; không nhân bản giọng người khác khi chưa được phép.
 
+## Người dẫn chuyện
+- Mặc định có **ông họa sĩ mũ rơm** (`lib.narrator`, nhân vật `hoasi`): tự trượt vào góc trái ở mọi cảnh thuộc đoạn có phần "Bình phẩm" hoặc "Kết", mấp máy miệng và vung cọ khi có phụ đề, trượt ra khi hết đoạn; phụ đề các cảnh đó tự lùi sang phải (MarginL 520). Tắt: `NARRATOR=none`.
+- Đây là nhân vật riêng của kênh, KHÔNG vẽ chân dung Van Gogh hay người thật, không gán lời bình cho người thật.
+
+## Phong cách Van Gogh (thử nghiệm)
+- `scripts/vangogh.py`: `Painter(anh_nen, vortices, stars).frame(t)` phủ ~25.000 nét cọ theo đường nét; trời xoáy và quầng sao chỉ vẽ trên vùng trời (xanh). Ví dụ: `examples/van-gogh-thu/` (bases.py + anim.py). ~1 giây/khung hình.
+- Bảng màu: xanh coban/ultramarine cho trời, vàng chrome cho trăng/ruộng, cây tre vẽ như ngọn lửa. Không chép nguyên các bức tranh nổi tiếng.
+
 ## 7. Excel
 `python scripts/build_excel.py <du_an> "<Ten tac pham>"` → 4 sheet, thời lượng tính theo ô tốc độ đọc (ô vàng).
 

@@ -14,7 +14,8 @@ S = {}
 for f in sorted(glob.glob(os.path.join(P, "scenes_*.py"))):
     S.update(importlib.import_module(os.path.basename(f)[:-3]).S)
 W, H, FPS, WPM = 1920, 1080, 15, int(os.environ.get("WPM", 220))
-BURN = os.environ.get("BURN_CAPTIONS") == "1"  # mặc định: phụ đề ghép sau bằng file .ass
+BURN = os.environ.get("BURN_CAPTIONS") == "1"
+NARR = os.environ.get("NARRATOR", "on") != "none"  # người dẫn chuyện ở đoạn bình phẩm / kết  # mặc định: phụ đề ghép sau bằng file .ass
 FONT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", 44)
 sents = []
 for s in SEG:
@@ -33,6 +34,10 @@ def capimg(t):
     im = Image.new('RGBA', (tw+20, th+20), (0, 0, 0, 0))
     ImageDraw.Draw(im).multiline_text((10-bb[0], 10-bb[1]), t, font=FONT, fill=(255, 255, 255, 255), spacing=14, align="center", stroke_width=4, stroke_fill=(0, 0, 0, 255))
     return im
+SEGKIND = {s[0]: s[1] for s in SEG}
+def is_comment(n):
+    k = SEGKIND.get(sents[SHOTS[n-1][0]-1][0], "")
+    return NARR and (k.startswith("Bình") or k.startswith("Kết"))
 def shot_plan(n):
     a, b = SHOTS[n-1][0], SHOTS[n-1][1]; caps = []; t = 0.15
     for i in range(a, b+1):
@@ -61,8 +66,15 @@ def render(n):
             SW, SH = static.size; cw, ch = SW/z, SH/z; x0, y0 = (SW-cw)/2, (SH-ch)/2
             fr = static.transform((W, H), Image.EXTENT, (x0, y0, x0+cw, y0+ch), Image.BILINEAR)
         else:
+            nar = ""
+            if is_comment(n):
+                talking = any(x <= t <= y for _, x, y in caps)
+                sl = 0.0
+                if first: sl = max(sl, 1 - min(1, t / 0.6))
+                if last: sl = max(sl, 1 - min(1, (dur - t) / 0.6))
+                nar = lib.narrator(t + n * 0.37, talking, sl * sl)
             svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="{lib.PAPER}"/>'
-                   f'<g transform="translate(640 360) scale({z}) translate(-640 -360)">{S[a]()}</g></svg>')
+                   f'<g transform="translate(640 360) scale({z}) translate(-640 -360)">{S[a]()}</g>{nar}</svg>')
             fr = Image.open(io.BytesIO(subprocess.run(['rsvg-convert'], input=svg.encode(), capture_output=True, check=True).stdout)).convert('RGB')
         if BURN:
             for im, x, y in ims:
@@ -89,7 +101,8 @@ def write_ass(path):
     lines = []; t0 = 0
     for n, dur in enumerate(clip_durations(), 1):
         for p, a, b in shot_plan(n)[0]:
-            lines.append(f"Dialogue: 0,{ass_time(t0+a)},{ass_time(t0+b)},Default,,0,0,0,,{p}")
+            ml = 520 if is_comment(n) else 0
+            lines.append(f"Dialogue: 0,{ass_time(t0+a)},{ass_time(t0+b)},Default,,{ml},0,0,,{p}")
         t0 += dur
     open(path, "w", encoding="utf-8").write(head + "\n".join(lines) + "\n")
 def finish(name, clipdir="video"):

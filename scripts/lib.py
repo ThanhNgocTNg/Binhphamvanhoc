@@ -87,6 +87,7 @@ WHO = {
     "tay":   dict(skin="#F2D6C0", dark="#D8B8A0", light="#FAE8D8", hair="short", hc="#D9B45A", shirt="#E8E4D8", shirt2="#C9C3B0"),
     "dam":   dict(skin="#F2D6C0", dark="#D8B8A0", light="#FAE8D8", hair="long", hc="#D9B45A", lipstick=True, shirt="#4A7AA8", shirt2="#6694C0"),
     "canhsat": dict(skin="#C9966A", dark="#A8784E", light="#DDB088", hair="kepi", shirt="#2F3D5A", shirt2="#46557A"),
+    "hoasi": dict(skin="#E8BE96", dark="#C8986E", light="#F4D6B4", hair="strawhat", stubble=True, mustache=True, shirt="#3C5AA8", shirt2="#5577C4"),
     "phu":   dict(skin="#BF8C60", dark="#9C6E46", light="#D6A67C", hair="short", shirt="#2F3D3A", shirt2="#44544F"),
 }
 
@@ -131,6 +132,11 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     elif hair == "beret":
         out.append(poly([(-90, -70), (-40, -140), (80, -150), (140, -80), (100, -60), (-20, -80)], "#1E1A16"))
         out.append(line(20, -150, 30, -175, 6))
+    elif hair == "strawhat":
+        out.append(ell(30, -105, 170, 38, "#E8C45A", 5))
+        out.append(poly([(-60, -110), (-40, -190), (100, -195), (120, -110)], "#E8C45A"))
+        out.append(poly([(-58, -125), (118, -125), (119, -110), (-60, -110)], "#3C5AA8", 3))
+        out.append(hatch(-30, -185, -50, -120, 7, 22, 0, 0.35, 3))
     elif hair == "crown":
         out.append(poly([(-60, -100), (-50, -190), (-15, -140), (20, -210), (55, -140), (90, -190), (100, -100)], "#EBC45A"))
         out.append(circ(20, -150, 10, "#C0392B", 3))
@@ -378,3 +384,27 @@ def caption_card(lines, y=330, size=58, sub=None):
     if sub:
         out += text(640, y + len(lines) * (size + 18) + 20, sub, 34, "#EBC45A")
     return out
+
+
+def palette_prop(x, y, s=1):
+    return g(path("M-70 0 C-80 -60,40 -80,80 -30 C110 10,60 50,10 40 C-10 36,-5 10,-25 18 C-45 26,-65 30,-70 0 Z", fill="#C9A06A", w=4)
+             + "".join(circ(cx, cy, 11, c, 3) for cx, cy, c in [(-40, -25, "#E8C45A"), (-5, -42, "#C0392B"), (35, -38, "#3C5AA8"), (60, -10, "#4E8A3E"), (30, 18, "#F4EAD6")]),
+             f"translate({x},{y}) scale({s})")
+
+def brush_prop(x, y, s=1, r=0):
+    return g(rect(-5, -120, 10, 120, "#8A5A34", 3) + poly([(-7, -120), (7, -120), (4, -150), (-4, -150)], "#C9C3B0") + poly([(-5, -150), (5, -150), (0, -175)], "#C0392B", 3),
+             f"translate({x},{y}) rotate({r}) scale({s})")
+
+def narrator(t, talking=False, slide=0.0, side="left"):
+    """Người dẫn chuyện (ông họa sĩ mũ rơm) ở góc dưới; slide 0..1 = mức trượt ra ngoài khung."""
+    global T
+    old = T; T = t
+    expr = ("shock" if math.sin(t * 13) > 0.2 else "smile") if talking else "smile"
+    wave = 18 * math.sin(t * 3.2) if talking else 4 * math.sin(t)
+    body = (ell(0, 40, 250, 250, "#F4EAD6", 0, 0.92) + ell(0, 40, 250, 250, "none", 8, 0.9)
+            + figure(0, 290, 0.95, "hoasi", expr, "bust", nod=3 * math.sin(t * 1.7))
+            + palette_prop(-120, 210, 0.9) + g(brush_prop(0, 0, 1.0, 20 + wave), "translate(130,240)"))
+    T = old
+    dx = -420 * slide if side == "left" else 420 * slide
+    x0 = 210 if side == "left" else 1070
+    return g(body, f"translate({x0 + dx},500) scale(0.85)")
