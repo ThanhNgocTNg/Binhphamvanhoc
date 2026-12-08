@@ -14,6 +14,7 @@ S = {}
 for f in sorted(glob.glob(os.path.join(P, "scenes_*.py"))):
     S.update(importlib.import_module(os.path.basename(f)[:-3]).S)
 W, H, FPS, WPM = 1920, 1080, 15, int(os.environ.get("WPM", 220))
+BURN = os.environ.get("BURN_CAPTIONS") == "1"  # mặc định: phụ đề ghép sau bằng file .ass
 FONT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", 44)
 sents = []
 for s in SEG:
@@ -21,15 +22,16 @@ for s in SEG:
         sents += [(s[0], x.strip()) for x in re.split(r'(?<=[.?!])\s+', para) if x.strip()]
 def syl(t): return len(t.split())
 def capimg(t):
+    """Chữ trắng viền đen, không nền (chỉ dùng khi BURN_CAPTIONS=1)."""
     d = ImageDraw.Draw(Image.new('L', (1, 1))); out = []; cur = ''
     for w in t.split():
         x = (cur + ' ' + w).strip()
         if d.textlength(x, font=FONT) > 1560 and cur: out.append(cur); cur = w
         else: cur = x
     t = '\n'.join(out + [cur])
-    bb = d.multiline_textbbox((0, 0), t, font=FONT, spacing=14, align="center"); tw, th = int(bb[2]-bb[0]), int(bb[3]-bb[1])
-    im = Image.new('RGBA', (tw+70, th+56), (27, 23, 18, 200))
-    ImageDraw.Draw(im).multiline_text((35-bb[0], 26-bb[1]), t, font=FONT, fill=(244, 234, 214, 255), spacing=14, align="center")
+    bb = d.multiline_textbbox((0, 0), t, font=FONT, spacing=14, align="center", stroke_width=4); tw, th = int(bb[2]-bb[0]), int(bb[3]-bb[1])
+    im = Image.new('RGBA', (tw+20, th+20), (0, 0, 0, 0))
+    ImageDraw.Draw(im).multiline_text((10-bb[0], 10-bb[1]), t, font=FONT, fill=(255, 255, 255, 255), spacing=14, align="center", stroke_width=4, stroke_fill=(0, 0, 0, 255))
     return im
 def shot_plan(n):
     a, b = SHOTS[n-1][0], SHOTS[n-1][1]; caps = []; t = 0.15
@@ -62,8 +64,9 @@ def render(n):
             svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="{lib.PAPER}"/>'
                    f'<g transform="translate(640 360) scale({z}) translate(-640 -360)">{S[a]()}</g></svg>')
             fr = Image.open(io.BytesIO(subprocess.run(['rsvg-convert'], input=svg.encode(), capture_output=True, check=True).stdout)).convert('RGB')
-        for im, x, y in ims:
-            if x <= t <= y: fr.paste(im, ((W-im.width)//2, H-im.height-60), im); break
+        if BURN:
+            for im, x, y in ims:
+                if x <= t <= y: fr.paste(im, ((W-im.width)//2, H-im.height-60), im); break
         f = min(1.0, t/0.4 if first else 1, (dur-t)/0.4 if last else 1)
         if f < 1: fr = Image.blend(dark, fr, max(0, f))
         p.stdin.write(fr.tobytes())
@@ -73,8 +76,40 @@ def still(n, path):
     a = SHOTS[n-1][0]; lib.T = 0
     open(path[:-4]+".svg", "w").write(lib.svg(S[a]()))
     subprocess.run(['rsvg-convert', path[:-4]+".svg", '-o', path], check=True); os.remove(path[:-4]+".svg")
+def clip_durations():
+    return [int(round(shot_plan(n)[1]*FPS))/FPS for n in range(1, len(SHOTS)+1)]
+def ass_time(x):
+    h = int(x // 3600); m = int(x % 3600 // 60); s = x % 60
+    return f"{h}:{m:02d}:{s:05.2f}"
+def write_ass(path):
+    head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nWrapStyle: 0\n\n[V4+ Styles]\n"
+            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
+            "Style: Default,DejaVu Serif,50,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,4.5,0,2,160,160,70,1\n\n"
+            "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+    lines = []; t0 = 0
+    for n, dur in enumerate(clip_durations(), 1):
+        for p, a, b in shot_plan(n)[0]:
+            lines.append(f"Dialogue: 0,{ass_time(t0+a)},{ass_time(t0+b)},Default,,0,0,0,,{p}")
+        t0 += dur
+    open(path, "w", encoding="utf-8").write(head + "\n".join(lines) + "\n")
+def finish(name, clipdir="video"):
+    import sfx
+    durs = clip_durations()
+    log = sfx.build(SHOTS, durs, os.path.join(P, "sfx.wav"), real_dirs=[os.path.join(P, "sfx")])
+    write_ass(os.path.join(P, "subs.ass"))
+    lst = os.path.join(P, "list.txt")
+    open(lst, "w").write("".join(f"file '{os.path.join(P, clipdir, f'c{n:03d}.mp4')}'\n" for n in range(1, len(SHOTS)+1)))
+    out = os.path.join(P, name + ".mp4")
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',lst,'-i',os.path.join(P,'sfx.wav'),
+                    '-vf',f"subtitles={os.path.join(P,'subs.ass')}",'-map','0:v','-map','1:a','-c:v','libx264','-crf','23','-preset','veryfast',
+                    '-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-shortest',out], check=True)
+    return out, log
 if __name__ == '__main__':
     os.makedirs(os.path.join(P, "video"), exist_ok=True)
+    if sys.argv[2] == "finish":
+        out, log = finish(sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "video")
+        print(out, len(log), "hiệu ứng")
+        sys.exit()
     if sys.argv[2] == "stills":
         os.makedirs(os.path.join(P, "anh/phan-canh"), exist_ok=True)
         for n in range(1, len(SHOTS)+1):

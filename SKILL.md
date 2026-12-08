@@ -43,14 +43,22 @@ Duyệt theo lô 20–30 cảnh: xuất ảnh tĩnh (`python scripts/render.py <
 
 ## 5. Dựng video
 ```
+python scripts/render.py <du_an> stills                      # xuất ảnh tĩnh để duyệt
 python scripts/render.py <du_an> 0 2 & python scripts/render.py <du_an> 1 2; wait   # chạy lại đến khi đủ cảnh
-printf "file 'video/c%03d.mp4'\n" $(seq 1 N) > list.txt
-ffmpeg -f concat -safe 0 -i list.txt -i sfx.wav -map 0:v -map 1:a -c:v copy -c:a aac -shortest "<Ten> - Video animation.mp4"
+python scripts/render.py <du_an> finish "<Ten> - Video animation"                 # âm thanh + phụ đề + ghép
 ```
-Animation 15 fps xuất 30 fps; 1080p. ~17 phút mất ~20 phút máy với 2 nhân CPU. Phụ đề tự sinh theo câu (`WPM` env để chỉnh tốc độ). Khi có giọng đọc: đo thời lượng từng file mp3 rồi dùng thay cho ước tính.
+- Các clip cảnh KHÔNG có chữ; bước `finish` sinh `subs.ass` và ghép phụ đề: **chữ trắng viền đen, không nền** (DejaVu Serif 50, viền 4.5). Đổi kiểu chữ chỉ cần sửa dòng Style trong `write_ass` rồi chạy lại `finish`, không phải dựng lại cảnh.
+- Animation 15 fps xuất 30 fps; 1080p. ~15 phút ≈ 18 phút máy (2 nhân) + ~4 phút ghép. Tốc độ đọc: biến môi trường `WPM` (mặc định 220). Khi có giọng đọc: đo thời lượng mp3 thay cho ước tính.
 
-## 6. Âm thanh
-`scripts/sfxlib.py`: bell, coin, rain, crickets, thump (tim đập/cửa), wind. Mặc định KHÔNG nhạc nền, không tiếng ù (người dùng không thích). Đặt hiệu ứng theo thời điểm cảnh. Giọng đọc: người dùng tự tạo (FPT.AI, Vbee, ElevenLabs) theo sheet "Phụ đề - Voice"; không nhân bản giọng người khác khi chưa được phép.
+## 6. Âm thanh (`scripts/sfx.py`, tự động trong `finish`)
+- Mỗi cảnh tự có hiệu ứng theo từ khóa trong cột âm thanh + mô tả hình + chuyển động của `shots.py`:
+  - Âm nền: mưa (mưa), lá xào xạc (tre, lá, vườn, chuối, gió, sương), chim hót (làng/đồng/nắng ban ngày), dế (đêm, trăng), tiếng chợ/đám đông, vỗ tay/hò reo, nước (sông, ao), lửa bếp (bếp, đuốc, cháo), kèn, bước chân.
+  - Điểm nhấn: chó sủa / chó rên (chó, cậu Vàng; buồn → rên), gà gáy, chuông, đồng bạc, lật sách, máy ảnh, banh quần vợt, cửa kẹt, xích, dao, đóng dấu, tim đập (chỉ khi cột âm thanh ghi "tim").
+  - Có giãn cách để không lặp quá dày (chó sủa ≥25 giây/lần...).
+- Muốn chi tiết hơn: ghi rõ vào cột âm thanh của cảnh (vd "chó sủa, gà gáy, mưa rơi, lá bay").
+- Âm thật: đặt file `<ten>.wav` (44.1 kHz) vào `<du_an>/sfx/` hoặc `sfx/` của repo — tự dùng thay bản tổng hợp. Tên: bark, whine, rooster, birds, leaves, rain, crickets, crowd, applause, footsteps, door, chain, page, coins, bell, heartbeat, pock, click, trumpet, fire, water, knife, stamp. Nguồn miễn phí bản quyền: Pixabay, Freesound (CC0).
+- Không nhạc nền, không tiếng ù: âm nền lọc bỏ dải trầm (<250 Hz).
+- Giọng đọc: người dùng tự tạo (FPT.AI, Vbee, ElevenLabs) theo sheet "Phụ đề - Voice"; không nhân bản giọng người khác khi chưa được phép.
 
 ## 7. Excel
 `python scripts/build_excel.py <du_an> "<Ten tac pham>"` → 4 sheet, thời lượng tính theo ô tốc độ đọc (ô vàng).
