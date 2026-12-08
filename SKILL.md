@@ -60,6 +60,9 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Không nhạc nền, không tiếng ù: âm nền lọc bỏ dải trầm (<250 Hz).
 - Giọng đọc: người dùng tự tạo (FPT.AI, Vbee, ElevenLabs) theo sheet "Phụ đề - Voice"; không nhân bản giọng người khác khi chưa được phép.
 
+## Tên kênh
+- Kênh tên **Bình phẩm văn học**. Lời chào trong kịch bản: "Chào mừng các bạn đến với Bình phẩm văn học." Không để chỗ trống [tên kênh].
+
 ## Người dẫn chuyện
 - Mặc định có **ông họa sĩ mũ rơm** (`lib.narrator`, nhân vật `hoasi`): tự trượt vào góc trái ở mọi cảnh thuộc đoạn có phần "Bình phẩm" hoặc "Kết", mấp máy miệng và vung cọ khi có phụ đề, trượt ra khi hết đoạn; phụ đề các cảnh đó tự lùi sang phải (MarginL 520). Tắt: `NARRATOR=none`.
 - Đây là nhân vật riêng của kênh, KHÔNG vẽ chân dung Van Gogh hay người thật, không gán lời bình cho người thật.

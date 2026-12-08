@@ -6,7 +6,7 @@ SEG = [
  'Chị tên là chị Dậu, nhân vật chính của Tắt đèn, cuốn tiểu thuyết mà gần như ai học văn ở Việt Nam cũng từng đọc ít nhất một đoạn. Nhưng hôm nay, chúng ta không chỉ đọc lại đoạn Tức nước vỡ bờ quen thuộc. Chúng ta sẽ đi hết cuốn sách, và cùng trả lời một câu hỏi: ngọn đèn nào đã tắt trong đời chị Dậu, và ai đã thổi tắt nó?',
  'Chị Dậu dắt cái Tý trên đường làng, tay kia ôm rổ chó con; phía xa là nhà ngói nhà Nghị Quế.', 'Tiếng trống thúc sưu xa xa'),
 (2, 'Giới thiệu tác giả', 'Ngô Tất Tố, nhà nho viết về người nhà quê',
- 'Chào mừng các bạn đến với [tên kênh]. Sau Lão Hạc và Chí Phèo, hôm nay chúng ta trở lại làng quê Bắc Bộ trước Cách mạng, lần này qua ngòi bút của Ngô Tất Tố.\n\n'
+ 'Chào mừng các bạn đến với Bình phẩm văn học. Sau Lão Hạc và Chí Phèo, hôm nay chúng ta trở lại làng quê Bắc Bộ trước Cách mạng, lần này qua ngòi bút của Ngô Tất Tố.\n\n'
  'Ngô Tất Tố sinh năm 1894, có tài liệu ghi là 1893, ở làng Lộc Hà, Từ Sơn, Bắc Ninh. Ông xuất thân là nhà nho, từng đỗ đầu kỳ thi khảo hạch ở xứ Kinh Bắc, nên người ta gọi ông là đầu xứ Tố. Nhưng rồi ông bỏ con đường khoa cử để làm báo, viết phóng sự, dịch sách, và đặc biệt là viết về người nông dân bằng một sự am hiểu hiếm có.\n\n'
  'Tắt đèn được đăng dần trên báo Việt nữ từ năm 1937, rồi in thành sách năm 1939. Đây là thời kỳ mà ở các làng quê, mỗi mùa sưu đến là cả làng như có giặc. Vũ Trọng Phụng, người mà kênh mình vừa nói đến trong tập Số đỏ, từng khen Tắt đèn là một thiên tiểu thuyết có luận đề xã hội hoàn toàn phụng sự dân quê.',
  'Ngô Tất Tố (hình bóng nhà nho, không vẽ chân dung thật) bên bàn viết, ngọn đèn dầu.', 'Không'),
