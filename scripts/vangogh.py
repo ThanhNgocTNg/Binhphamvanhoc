@@ -25,7 +25,8 @@ def _vg_color(c, rng):
     return (int(r * 255), int(g * 255), int(b * 255))
 
 class Painter:
-    def __init__(self, base, vortices=(), stars=(), seed=1, spacing=9, length=(14, 26), width=(5, 8)):
+    def __init__(self, base, vortices=(), stars=(), seed=1, spacing=9, length=(14, 26), width=(5, 8), ink_col=INK_OUT):
+        self.ink_col = tuple(ink_col)
         self.base = base.convert("RGB"); self.W, self.H = self.base.size
         self.sx = self.W / 1280.0
         a = np.asarray(self.base).astype(float)
@@ -90,7 +91,10 @@ class Painter:
                 if np.abs(self.arr[yi, xi] - c0).sum() > 90 or self.ink[yi, xi]: break
                 pts.append((nx, ny))
             if len(pts) < 2: pts.append((x + 2, y))
-            d.line(pts, fill=col, width=int(self.wid[i]), joint="curve")
+            wd = int(self.wid[i]); d.line(pts, fill=col, width=wd, joint="curve")
+            r = wd / 2 - 0.5
+            for ex, ey in (pts[0], pts[-1]):
+                d.ellipse([ex - r, ey - r, ex + r, ey + r], fill=col)
         # xoáy: vệt xoắn ốc sáng
         for k, (cx, cy, r, dr) in enumerate(self.vort):
             for arm in range(3):
@@ -119,5 +123,5 @@ class Painter:
             d.ellipse([cx - r * 0.55, cy - r * 0.55, cx + r * 0.55, cy + r * 0.55], fill=(255, 246, 190))
         # viền mực kiểu nét cọ
         ink = Image.fromarray((self.ink * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8 * self.sx))
-        im.paste(Image.new("RGB", im.size, INK_OUT), (0, 0), ink.point(lambda v: min(255, int(v * 1.3))))
+        im.paste(Image.new("RGB", im.size, self.ink_col), (0, 0), ink.point(lambda v: min(255, int(v * 1.3))))
         return im
