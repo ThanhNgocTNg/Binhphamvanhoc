@@ -68,7 +68,7 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 
 ## Phong cách hình ảnh (`STYLE`)
 - **Mặc định cho các tập từ Tắt đèn trở đi: `STYLE=vg_tho`** = nhân vật lập thể vuông vức cũ (lib.figure) + nét cọ Van Gogh to, viền bút lông khô (`scripts/styles.py: vg_tho`). Người dùng chọn: giữ dáng lập thể, KHÔNG dùng nhân vật mềm (vgfig.py chỉ để tham khảo).
-- Đặt biến môi trường cho CẢ ba bước render / stills / finish: `STYLE=vg_tho python scripts/render.py ...`. Khi có STYLE: vẽ 720p, phủ nét cọ, phóng 1080p; 10 fps (đổi bằng `FPS`). ~0,76 giây/khung → tập 15 phút ≈ 60 phút máy với 2 tiến trình.
+- Đặt biến môi trường cho CẢ ba bước render / stills / finish: `STYLE=vg_tho python scripts/render.py ...`. Khi có STYLE: 10 fps (đổi bằng `FPS`). phủ nét cọ ở 1080p gốc (~1,9 giây/khung → tập 15 phút ≈ 2,5 giờ máy với 2 tiến trình); `PAINT_RES=720` để dựng nháp (~0,76 giây/khung, mềm hơn).
 - Xoáy trời chỉ hiện trên vùng trời xanh. Cảnh có trăng/sao: khai báo trong scenes `VG[câu_đầu] = dict(vortices=[(x,y,r,±1)], stars=[(x,y,r)])`; mặc định 2 xoáy trên cao, không sao.
 - Chữ trong cảnh được dán lại sắc nét sau khi phủ nét cọ (render vẽ thêm bản không chữ để tách lớp chữ).
 - Màu nền rất tối (max kênh < 40, vd #0C0E18) bị coi là MỰC → thành mảng đặc. Đêm dùng #1A2040 / #252D56.

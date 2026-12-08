@@ -16,7 +16,8 @@ for f in sorted(glob.glob(os.path.join(P, "scenes_*.py"))):
 STYLE = os.environ.get("STYLE", "flat")   # flat | vg_tho (Van Gogh nét thô, vẽ ở 720p rồi phóng lên)
 W, H, WPM = 1920, 1080, int(os.environ.get("WPM", 220))
 FPS = int(os.environ.get("FPS", 10 if STYLE != "flat" else 15))
-PW, PH = (1280, 720) if STYLE != "flat" else (W, H)
+# Phủ nét cọ ở 1080p gốc cho nét sắc; PAINT_RES=720 để dựng nháp nhanh gấp đôi (mềm hơn khi phóng)
+PW, PH = (1280, 720) if (STYLE != "flat" and os.environ.get("PAINT_RES") == "720") else (W, H)
 VG = {}
 for f in sorted(glob.glob(os.path.join(P, "scenes_*.py"))):
     VG.update(getattr(importlib.import_module(os.path.basename(f)[:-3]), "VG", {}))
@@ -118,7 +119,7 @@ def still(n, path):
     open(path[:-4]+".svg", "w").write(lib.svg(S[a]()))
     subprocess.run(['rsvg-convert', path[:-4]+".svg", '-o', path], check=True); os.remove(path[:-4]+".svg")
     if STYLE != "flat":
-        sv = lib.svg(S[a]()).replace('width="2560" height="1440"', 'width="1280" height="720"')
+        sv = lib.svg(S[a]()).replace('width="2560" height="1440"', f'width="{PW}" height="{PH}"')
         im = Image.open(io.BytesIO(subprocess.run(['rsvg-convert'], input=sv.encode(), capture_output=True, check=True).stdout)).convert('RGB')
         stylize_keep_text(im, sv, a, n, 0.0).resize((2560, 1440), Image.LANCZOS).save(path)
 def clip_durations():
