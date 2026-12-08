@@ -19,9 +19,12 @@ def mix(c1, c2, k):
 
 import random
 _CID = [0]
+TEXTURE = True      # False: bỏ nét cọ vẽ sẵn (dùng cho các phong cách màu phẳng)
+FACE = "full"       # "simple": mắt nét mực ngắn, không lòng trắng — hợp nét thô
 def strokes_in(clip_d, cols, rng, n=60, box=(-70, -80, 70, 80), flow=None, w=(4, 7), L=(14, 26), op=0.85):
     """Nét cọ vẽ sẵn bên trong một hình (clipPath) — kiểu đắp màu theo khối của Van Gogh.
     flow(x,y) -> góc; mặc định ôm theo đường tròn quanh tâm hộp."""
+    if not TEXTURE: return ""
     _CID[0] += 1; cid = f"vc{_CID[0]}"
     x0, y0, x1, y1 = box; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     out = [f'<clipPath id="{cid}"><path d="{clip_d}"/></clipPath><g clip-path="url(#{cid})">']
@@ -49,10 +52,10 @@ def head(c, expr="neutral", nod=0, t=0.0, ph=0.0):
     out.append(P("M0 -80 C46 -80 64 -46 62 -4 C60 36 36 74 0 78 C-36 74 -60 36 -62 -4 C-64 -46 -46 -80 0 -80 Z", sk))
     out.append(path("M12 -78 C52 -70 64 -40 62 -4 C60 36 36 74 0 78 C30 50 40 4 12 -78 Z", fill=sh, w=0, op=0.7))
     rng = random.Random(hash(c["skin"] + hair) & 0xffff)
-    FACE = "M0 -80 C46 -80 64 -46 62 -4 C60 36 36 74 0 78 C-36 74 -60 36 -62 -4 C-64 -46 -46 -80 0 -80 Z"
-    out.append(strokes_in(FACE, [sk, sk, hi, hi, mix(sk, "#E07A4A", 0.35)], rng, 70, (-64, -80, 30, 78), w=(4, 6), L=(12, 22), op=0.9))
-    out.append(strokes_in(FACE, [sh, mix(sk, "#4E7A6A", 0.55), mix(sk, "#E07A4A", 0.3)], rng, 40, (14, -80, 64, 78), w=(4, 6), L=(12, 20), op=0.9))
-    out.append(strokes_in(FACE, [mix(sk, "#F8E6A0", 0.6)], rng, 14, (-40, -70, 20, -30), w=(4, 6), L=(14, 24), flow=lambda x, y: 0.1, op=0.8))
+    FPATH = "M0 -80 C46 -80 64 -46 62 -4 C60 36 36 74 0 78 C-36 74 -60 36 -62 -4 C-64 -46 -46 -80 0 -80 Z"
+    out.append(strokes_in(FPATH, [sk, sk, hi, hi, mix(sk, "#E07A4A", 0.35)], rng, 70, (-64, -80, 30, 78), w=(4, 6), L=(12, 22), op=0.9))
+    out.append(strokes_in(FPATH, [sh, mix(sk, "#4E7A6A", 0.55), mix(sk, "#E07A4A", 0.3)], rng, 40, (14, -80, 64, 78), w=(4, 6), L=(12, 20), op=0.9))
+    out.append(strokes_in(FPATH, [mix(sk, "#F8E6A0", 0.6)], rng, 14, (-40, -70, 20, -30), w=(4, 6), L=(14, 24), flow=lambda x, y: 0.1, op=0.8))
     out.append(ell(-32, 22, 14, 10, "#D9785A", 0, 0.45))
     out.append(path("M4 -14 C8 4 12 16 14 24", w=4, col=mix(sk, "#3A2418", 0.6)))
     out.append(path("M14 24 Q10 29 2 27", w=4, col=OUT))
@@ -62,7 +65,11 @@ def head(c, expr="neutral", nod=0, t=0.0, ph=0.0):
     closed = expr == "closed" or lib._blink(ph) > 0.5
     for sx in (-1, 1):
         ex = 24 * sx
-        if closed:
+        if FACE == "simple" and not closed:
+            ry = 5 if expr == "shock" else 3
+            out.append(path(f"M{ex-14} -8 Q{ex} {-10-ry*2.2} {ex+14} -9", w=6, col=OUT))
+            out.append(ell(ex + 1, -6, 5, ry + 1, OUT, 0))
+        elif closed:
             out.append(path(f"M{ex-14} -8 Q{ex} 0 {ex+14} -8", w=4, col=OUT))
         else:
             ry = 10 if expr == "shock" else 7
@@ -107,7 +114,7 @@ def head(c, expr="neutral", nod=0, t=0.0, ph=0.0):
         out.append(P("M-58 -62 C-20 -54 20 -54 58 -64 L58 -76 C20 -66 -20 -66 -58 -74 Z", "#3C5AA8", 4))
         out.append(path("M-30 -100 L-34 -78 M0 -104 L0 -78 M30 -100 L32 -78", w=3, col="#B8902E"))
     elif hair == "bald":
-        out.append(strokes_in(FACE, [mix(sk, "#FFF4D0", 0.6), mix(sk, "#8AA0C0", 0.3)], rng, 14, (-40, -82, 30, -56), w=(4, 6), L=(14, 22), flow=lambda x, y: 0.0, op=0.9))
+        out.append(strokes_in(FPATH, [mix(sk, "#FFF4D0", 0.6), mix(sk, "#8AA0C0", 0.3)], rng, 14, (-40, -82, 30, -56), w=(4, 6), L=(14, 22), flow=lambda x, y: 0.0, op=0.9))
     elif hair == "beret":
         out.append(P("M-70 -40 C-80 -100 60 -120 76 -50 C40 -62 -30 -58 -70 -40 Z", "#7A2E2E"))
     elif hair == "crown":
