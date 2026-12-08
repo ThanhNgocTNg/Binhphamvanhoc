@@ -11,7 +11,7 @@ description: Làm video YouTube "tóm tắt & bình phẩm" một tác phẩm v�
 - `<Ten> - Video animation.mp4`
 - `code/` (script.py, shots.py, scenes_*.py của tập đó, để sửa tiếp)
 
-Hỏi người dùng folder gốc nếu chưa biết (ví dụ `E:\AI cua toi\Bình phẩm văn học`) và ghi file về máy họ.
+Folder gốc trên máy người dùng: `/Users/thanhngoc/Documents/Bình phẩm văn học` (máy Mac; trước đây là `E:\AI cua toi\Bình phẩm văn học`). Mỗi tác phẩm một thư mục con: `<Tác phẩm>/` chứa video, Excel, `anh/phan-canh/`, `code/`.
 
 ## 1. Nghiên cứu
 - Tra web để xác minh: năm xuất bản, tiểu sử tác giả gắn với tác phẩm, các chi tiết cốt truyện có con số/đồ vật/lời thoại. Không viết chi tiết nào chưa kiểm chứng.
