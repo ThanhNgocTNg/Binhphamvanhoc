@@ -13,7 +13,34 @@ from shots import SHOTS
 S = {}
 for f in sorted(glob.glob(os.path.join(P, "scenes_*.py"))):
     S.update(importlib.import_module(os.path.basename(f)[:-3]).S)
-W, H, FPS, WPM = 1920, 1080, 15, int(os.environ.get("WPM", 220))
+STYLE = os.environ.get("STYLE", "flat")   # flat | vg_tho (Van Gogh nét thô, vẽ ở 720p rồi phóng lên)
+W, H, WPM = 1920, 1080, int(os.environ.get("WPM", 220))
+FPS = int(os.environ.get("FPS", 10 if STYLE != "flat" else 15))
+PW, PH = (1280, 720) if STYLE != "flat" else (W, H)
+VG = {}
+for f in sorted(glob.glob(os.path.join(P, "scenes_*.py"))):
+    VG.update(getattr(importlib.import_module(os.path.basename(f)[:-3]), "VG", {}))
+def stylize_keep_text(fr, svg, a, n, t):
+    """Phủ nét cọ lên nền không chữ, rồi dán lại chữ sắc nét (chữ màu không bị nét cọ che)."""
+    import numpy as np
+    from scipy import ndimage as ndi
+    if "<text" not in svg: return stylize(fr, a, n, t)
+    bare = re.sub(r"<text[^>]*>.*?</text>", "", svg, flags=re.S)
+    bg = Image.open(io.BytesIO(subprocess.run(['rsvg-convert'], input=bare.encode(), capture_output=True, check=True).stdout)).convert('RGB')
+    A = np.asarray(fr).astype(int); B = np.asarray(bg).astype(int)
+    m = ndi.binary_dilation(np.abs(A - B).sum(2) > 40, iterations=1)
+    out = stylize(bg, a, n, t)
+    big = fr.resize(out.size, Image.LANCZOS)
+    mk = Image.fromarray((m * 255).astype(np.uint8)).resize(out.size, Image.BILINEAR)
+    out.paste(big, (0, 0), mk)
+    return out
+def stylize(fr, a, n, t):
+    if STYLE == "flat": return fr
+    import styles
+    v = VG.get(a, {})
+    vort = v.get("vortices", [(330, 120, 200, 1), (930, 150, 220, -1)]); stars = v.get("stars", [])
+    out = styles.vg_tho(fr, vort, stars, seed=n, t=t) if STYLE == "vg_tho" else styles.STYLES[STYLE](fr, seed=n, t=t)
+    return out.resize((W, H), Image.LANCZOS) if out.size != (W, H) else out
 BURN = os.environ.get("BURN_CAPTIONS") == "1"
 NARR = os.environ.get("NARRATOR", "on") != "none"  # người dẫn chuyện ở đoạn bình phẩm / kết  # mặc định: phụ đề ghép sau bằng file .ass
 FONT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", 44)
@@ -61,7 +88,7 @@ def render(n):
     p = subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-r','30','-c:v','libx264','-crf','24','-preset','veryfast','-pix_fmt','yuv420p',tmp], stdin=subprocess.PIPE)
     dark = Image.new('RGB', (W, H), (14, 12, 10))
     for i in range(N):
-        t = i/FPS; z = z0+(z1-z0)*(i/max(1, N-1)); lib.T = t+n*0.37
+        t = i/FPS; z = z0+(z1-z0)*(i/max(1, N-1)); lib.T = t+n*0.37; lib.TL = t
         if static is not None:
             SW, SH = static.size; cw, ch = SW/z, SH/z; x0, y0 = (SW-cw)/2, (SH-ch)/2
             fr = static.transform((W, H), Image.EXTENT, (x0, y0, x0+cw, y0+ch), Image.BILINEAR)
@@ -73,9 +100,11 @@ def render(n):
                 if first: sl = max(sl, 1 - min(1, t / 0.6))
                 if last: sl = max(sl, 1 - min(1, (dur - t) / 0.6))
                 nar = lib.narrator(t + n * 0.37, talking, sl * sl)
-            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="{lib.PAPER}"/>'
+            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{PW}" height="{PH}" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="{lib.PAPER}"/>'
                    f'<g transform="translate(640 360) scale({z}) translate(-640 -360)">{S[a]()}</g>{nar}</svg>')
             fr = Image.open(io.BytesIO(subprocess.run(['rsvg-convert'], input=svg.encode(), capture_output=True, check=True).stdout)).convert('RGB')
+            if STYLE != "flat":
+                fr = stylize_keep_text(fr, svg, a, n, t)
         if BURN:
             for im, x, y in ims:
                 if x <= t <= y: fr.paste(im, ((W-im.width)//2, H-im.height-60), im); break
@@ -88,6 +117,10 @@ def still(n, path):
     a = SHOTS[n-1][0]; lib.T = 0
     open(path[:-4]+".svg", "w").write(lib.svg(S[a]()))
     subprocess.run(['rsvg-convert', path[:-4]+".svg", '-o', path], check=True); os.remove(path[:-4]+".svg")
+    if STYLE != "flat":
+        sv = lib.svg(S[a]()).replace('width="2560" height="1440"', 'width="1280" height="720"')
+        im = Image.open(io.BytesIO(subprocess.run(['rsvg-convert'], input=sv.encode(), capture_output=True, check=True).stdout)).convert('RGB')
+        stylize_keep_text(im, sv, a, n, 0.0).resize((2560, 1440), Image.LANCZOS).save(path)
 def clip_durations():
     return [int(round(shot_plan(n)[1]*FPS))/FPS for n in range(1, len(SHOTS)+1)]
 def ass_time(x):

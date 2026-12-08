@@ -88,6 +88,18 @@ WHO = {
     "dam":   dict(skin="#F2D6C0", dark="#D8B8A0", light="#FAE8D8", hair="long", hc="#D9B45A", lipstick=True, shirt="#4A7AA8", shirt2="#6694C0"),
     "canhsat": dict(skin="#C9966A", dark="#A8784E", light="#DDB088", hair="kepi", shirt="#2F3D5A", shirt2="#46557A"),
     "hoasi": dict(skin="#E8BE96", dark="#C8986E", light="#F4D6B4", hair="strawhat", stubble=True, mustache=True, shirt="#3C5AA8", shirt2="#5577C4"),
+    "chidau": dict(skin="#D6A274", dark="#B07E52", light="#E8BC8E", hair="moqua", shirt="#5A4632", shirt2="#74603F"),
+    "anhdau": dict(skin="#C4A078", dark="#9E7C58", light="#D6B690", hair="khan_brown", stubble=True, wrinkle=True, shirt="#7A6A52", shirt2="#938268"),
+    "caity": dict(skin="#DCA676", dark="#B88252", light="#ECC092", hair="bob", shirt="#8A5A3A", shirt2="#A27050"),
+    "thangdan": dict(skin="#D6A070", dark="#B27C4E", light="#E8BA8C", hair="bald", shirt="#6A6A4A", shirt2="#828262"),
+    "nghique": dict(skin="#E8BE92", dark="#C89A6E", light="#F4D4AE", hair="khanxep", mustache=True, shirt="#2A2A3A", shirt2="#40405A"),
+    "banghi": dict(skin="#EEC6A0", dark="#CEA27C", light="#F8DCC0", hair="bun", lipstick=True, shirt="#7A2E3A", shirt2="#964452"),
+    "lytruong": dict(skin="#DDB088", dark="#BB8C60", light="#EBC8A2", hair="khanxep", mustache=True, shirt="#1E2A3A", shirt2="#33425A"),
+    "caile": dict(skin="#C48E5E", dark="#A06C40", light="#D8A878", hair="non", mustache=True, stubble=True, shirt="#2E4A6A", shirt2="#46628A"),
+    "nguoinha": dict(skin="#C08A5C", dark="#9C6A40", light="#D4A274", hair="red_khan", stubble=True, shirt="#4A3A2A", shirt2="#62503C"),
+    "balao": dict(skin="#D8BC9A", dark="#BCA07E", light="#E8D2B6", hair="khan_brown", wrinkle=True, shirt="#5A5048", shirt2="#726860"),
+    "tuan": dict(skin="#EBC6A0", dark="#CBA27C", light="#F6DCBE", hair="khanxep", glasses=True, mustache=True, shirt="#5A2E1E", shirt2="#7A4430"),
+    "cuco": dict(skin="#E2C8A8", dark="#C4AA8A", light="#F0DCC4", hair="bald", beard=True, wrinkle=True, shirt="#4A2A4A", shirt2="#643E64"),
     "phu":   dict(skin="#BF8C60", dark="#9C6E46", light="#D6A67C", hair="short", shirt="#2F3D3A", shirt2="#44544F"),
 }
 
@@ -121,6 +133,10 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     elif hair == "red_khan":
         out.append(poly([(-60, -80), (-20, -125), (75, -112), (110, -70), (90, -140), (-30, -158)], "#A33A2A"))
         out.append(poly([(100, -100), (150, -80), (120, -60)], "#A33A2A"))
+    elif hair == "moqua":
+        out.append(poly([(-70, -60), (-40, -128), (72, -122), (118, -60), (104, -110), (40, -160), (-30, -158), (-74, -110)], "#1E1A16"))
+        out.append(poly([(10, -150), (34, -196), (58, -150)], "#1E1A16"))
+        out.append(path("M-40 -128 Q30 -150 104 -110", w=3, col="#4A4038"))
     elif hair == "bald":
         out.append(path("M-10 -100 Q30 -118 60 -98", w=4, col="#E8C9A0"))
     elif hair == "khanxep":
@@ -215,7 +231,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
         neck = (0, -330)
         out.append(poly([(-55, -330), (55, -330), (80, -150), (60, -140), (-60, -140), (-80, -150)], sh))
         out.append(poly([(0, -330), (55, -330), (80, -150), (20, -150)], sh2))
-        if who in ("bagiao", "cogai", "bahac", "dan2", "thino", "baco", "baba", "phodoan", "bavanminh", "tuyet", "dam"):
+        if who in ("bagiao", "cogai", "bahac", "dan2", "thino", "baco", "baba", "phodoan", "bavanminh", "tuyet", "dam", "chidau", "caity", "banghi", "balao"):
             out.append(poly([(-62, -140), (62, -140), (85, 0), (-85, 0)], "#2E2722"))
         else:
             out.append(poly([(-60, -140), (60, -140), (56, 0), (14, 0), (0, -90), (-14, 0), (-56, 0)], "#3A302A"))

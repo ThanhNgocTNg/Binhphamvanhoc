@@ -11,7 +11,14 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as ndi
 
+_NC = {}
 def _noise(shape, scale, seed):
+    key = (shape, round(scale, 3), seed)
+    if key not in _NC:
+        _NC[key] = _noise_(shape, scale, seed)
+        if len(_NC) > 64: _NC.pop(next(iter(_NC)))
+    return _NC[key]
+def _noise_(shape, scale, seed):
     rng = np.random.default_rng(seed)
     h, w = shape; sh = (max(2, int(h / scale)) + 2, max(2, int(w / scale)) + 2)
     n = rng.standard_normal(sh)

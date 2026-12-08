@@ -2,7 +2,8 @@
 
 - Mỗi hiệu ứng có bản tổng hợp sẵn. Nếu có file thật <du_an>/sfx/<ten>.wav hoặc scripts/../sfx/<ten>.wav
   (44.1 kHz) thì dùng file thật thay bản tổng hợp. Tên: bark, whine, rooster, birds, leaves, rain, crickets,
-  crowd, applause, footsteps, door, chain, page, coins, bell, heartbeat, pock, click, trumpet, fire, water, knife, stamp.
+  crowd, applause, footsteps, door, chain, page, coins, bell, heartbeat, pock, click, trumpet, fire, water, knife, stamp,
+  drum (trống thúc sưu), horn (tù và), thud (đánh, ngã).
 - Không dùng nhạc nền, không âm trầm ù ù: âm nền đều lọc bỏ dải dưới ~250 Hz.
 """
 import os, re, wave, math
@@ -159,9 +160,31 @@ def knife():
 def stamp():
     s = tt(0.2); return norm(bp(np.sin(2 * np.pi * (120 + 80 * np.exp(-s * 30)) * s) + 0.4 * rng.normal(0, 1, len(s)), 150, 2500) * np.exp(-s * 25))
 
-SYNTH = dict(bark=bark, whine=whine, rooster=rooster, door=door, chain=chain, page=page, coins=coins, bell=bell,
+def _drumhit():
+    s = tt(0.7); f = 150 + 70 * np.exp(-s * 18)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-s * 6) + 0.25 * bp(rng.normal(0, 1, len(s)), 300, 2500) * np.exp(-s * 30)
+    return x
+def drum(d):
+    """Trống cái thúc sưu: tiếng đơn rồi dồn ba tiếng, lặp lại."""
+    out = np.zeros(int(d * SR) + SR); t0 = 0.2; pat = [0, 1.1, 1.5, 1.9]
+    while t0 < d - 0.3:
+        for k, o in enumerate(pat):
+            i = int((t0 + o) * SR)
+            if t0 + o < d: h = _drumhit() * (1.0 if k == 0 else 0.75); out[i:i + len(h)] += h
+        t0 += 3.0
+    return norm(out[:int(d * SR)])
+def horn():
+    s = tt(3.2); f = 196 * (1 + 0.012 * np.sin(2 * np.pi * 4.5 * s)) * (1 + 0.03 * np.minimum(1, s * 2))
+    ph = 2 * np.pi * np.cumsum(f) / SR; x = sum(np.sin(h * ph) * (0.7 ** h) for h in range(1, 8))
+    x += 0.08 * bp(rng.normal(0, 1, len(s)), 400, 1800)
+    return norm(lp(x, 2200) * env(len(s), 0.6, 1.0))
+def thud():
+    s = tt(0.35); x = np.sin(2 * np.pi * (180 + 90 * np.exp(-s * 25)) * s) * np.exp(-s * 14) + 0.5 * bp(rng.normal(0, 1, len(s)), 200, 1800) * np.exp(-s * 22)
+    return norm(x)
+
+SYNTH = dict(horn=horn, thud=thud, bark=bark, whine=whine, rooster=rooster, door=door, chain=chain, page=page, coins=coins, bell=bell,
              pock=pock, click=click, knife=knife, stamp=stamp)
-BEDS = dict(birds=birds, leaves=leaves, rain=rain, crickets=crickets, crowd=crowd, applause=applause,
+BEDS = dict(drum=drum, birds=birds, leaves=leaves, rain=rain, crickets=crickets, crowd=crowd, applause=applause,
             footsteps=footsteps, trumpet=trumpet, fire=fire, water=water)
 
 def get(name, d=None):
@@ -196,6 +219,11 @@ def plan_shot(sound, desc, anim, dur):
     if has(every, "sông", "ao ", "bên ao", "tắm", "thuyền", "nước sông"): out.append(("water", 0, dur, 0.06, 0.3))
     if has(every, "bếp", "đuốc", "lửa", "bốc khói", "cháo"): out.append(("fire", 0, dur, 0.05, -0.2))
     if has(every, "kèn"): out.append(("trumpet", 0, dur, 0.07, 0))
+    if has(every, "trống", "thúc sưu"): out.append(("drum", 0, dur, 0.16, -0.2))
+    if has(every, "tù và"): out.append(("horn", 0.3, None, 0.2, 0.3))
+    if has(s, "bịch", "tát", "ngã", "đấm", "đánh", "đạp", "huỵch"):
+        k = 0.7
+        for _ in range(2 if has(s, "bịch", "đánh", "đấm") else 1): out.append(("thud", k, None, 0.35, 0)); k += 0.45
     if has(every, "bước đi", "chạy", "bước chân", "đi trên", "lảo đảo", "dắt", "giải đi", "bước ra", "bước lên"):
         out.append(("footsteps", 0, min(dur, 4.0), 0.12, 0))
     # điểm nhấn
@@ -227,7 +255,7 @@ def build(shot_rows, durations, out_wav, extra=None, real_dirs=()):
         i = int(t * SR); s = sig[:max(0, N - i)]
         mix[0, i:i + len(s)] += s * g * (1 - pan); mix[1, i:i + len(s)] += s * g * (1 + pan)
     t0 = 0; log = []; last = {}
-    COOL = {"bark": 25, "whine": 20, "rooster": 40, "bell": 20, "door": 12, "chain": 12, "knife": 10, "page": 10}
+    COOL = {"horn": 30, "bark": 25, "whine": 20, "rooster": 40, "bell": 20, "door": 12, "chain": 12, "knife": 10, "page": 10}
     for row, dur in zip(shot_rows, durations):
         for name, off, d, gain, pan in plan_shot(row[6], row[3], row[4], dur):
             if name in COOL and t0 + off - last.get(name, -1e9) < COOL[name]: continue

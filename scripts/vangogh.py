@@ -50,7 +50,9 @@ class Painter:
         self.cols = [_vg_color(tuple(a[int(min(self.H - 1, max(0, y))), int(min(self.W - 1, max(0, x)))]), rng) for x, y in self.pts]
         self.in_vort = np.zeros(len(pts), int) - 1
         for k, (cx, cy, r, d) in enumerate(self.vort):
-            dd = np.hypot(self.pts[:, 0] - cx, self.pts[:, 1] - cy); self.in_vort[(dd < r) & (self.in_vort < 0)] = k
+            dd = np.hypot(self.pts[:, 0] - cx, self.pts[:, 1] - cy)
+            xi = np.clip(self.pts[:, 0].astype(int), 0, self.W - 1); yi = np.clip(self.pts[:, 1].astype(int), 0, self.H - 1)
+            self.in_vort[(dd < r) & (self.in_vort < 0) & self.sky[yi, xi]] = k
         self.rng = rng
 
     def angle_at(self, x, y, t):
@@ -60,7 +62,7 @@ class Painter:
         # dòng gợn sóng mặc định
         wa = 0.35 * math.sin(y / (40 * self.sx) + x / (160 * self.sx) + 0.6 * t)
         vx += (1 - c) * math.cos(wa); vy += (1 - c) * math.sin(wa)
-        for cx, cy, r, d in self.vort:
+        for cx, cy, r, d in (self.vort if self.sky[yi, xi] else ()):
             dx, dy = x - cx, y - cy; dist = math.hypot(dx, dy) + 1e-6
             w = max(0.0, 1 - dist / r) ** 0.7 * 3.0
             if w > 0: vx += -dy / dist * d * w; vy += dx / dist * d * w

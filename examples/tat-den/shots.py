@@ -1,0 +1,130 @@
+# (câu_đầu, câu_cuối, cỡ cảnh, hình ảnh, chuyển động, máy quay, âm thanh)
+SHOTS = [
+# 1 Hook
+(1,1,"Toàn","Chị Dậu dắt cái Tý trên đường làng, tay ôm rổ chó con; xa xa nhà ngói Nghị Quế","Bước đi, tre đung đưa","Lia theo","Tiếng trống thúc sưu xa, bước chân"),
+(2,2,"Cận","Rổ tre với ba con chó con mới đẻ, mắt nhắm","Chó con ngọ nguậy","Đẩy chậm","Chó con ư ử"),
+(3,3,"Trung","Bà Nghị chỉ trỏ chê cái Tý, Nghị Quế cầm đồng bạc","Bà Nghị lắc đầu","Cố định","Tiền đếm"),
+(4,5,"Trung","Anh Dậu bị trói vào cột đình, trống cái bên cạnh","Dùi trống nện","Đẩy chậm","Trống thúc sưu"),
+(6,6,"Toàn","Tựa sách TẮT ĐÈN, chân dung chị Dậu","Đèn dầu lập lòe","Kéo lùi","Không"),
+(7,7,"Trung","Chị Dậu đứng thẳng trước bờ đê nứt, chữ Tức nước vỡ bờ","Nước tràn","Cố định","Nước"),
+(8,8,"Chèn chữ","Ngọn đèn dầu tắt dần, câu hỏi: Ngọn đèn nào đã tắt?","Lửa tắt","Đẩy chậm","Không"),
+# 2 Tác giả
+(9,10,"Toàn","Ba cuốn sách Lão Hạc, Chí Phèo, Tắt đèn trên bàn; làng quê phía sau","Trang lật","Cố định","Lật giấy"),
+(11,12,"Trung","Bóng nhà nho áo the khăn xếp đứng trước cổng làng Kinh Bắc (hình bóng, không vẽ chân dung thật)","Gió","Đẩy chậm","Gió, chim"),
+(13,13,"Toàn","Trang báo, bút lông, nghiên mực bay quanh","Trang bay","Cố định","Lật giấy"),
+(14,14,"Trung","Tờ báo Việt nữ 1937 chuyển thành cuốn sách 1939","Chữ hiện","Cố định","Lật giấy"),
+(15,16,"Toàn","Làng quê co rúm trước bóng lính tráng; khung lời khen phụng sự dân quê","Người dân nép","Kéo lùi","Trống"),
+# 3 Tóm tắt 1
+(17,17,"Toàn","Cổng làng Đông Xá, tre, trống đình","Tre đung đưa","Bay vào","Trống thúc sưu, chim"),
+(18,19,"Trung","Cán cân: đồng bạc và hình người gầy; chữ THUẾ THÂN","Cân nghiêng","Cố định","Tiền"),
+(20,20,"Cận","Dùi trống nện vào mặt trống đỏ","Nện liên hồi","Đẩy chậm","Trống thúc sưu"),
+(21,21,"Trung","Trong đình: lý trưởng, chánh tổng ngồi chiếu, sổ sách, roi, thừng","Lý trưởng gật gù","Lia ngang","Trống"),
+(22,22,"Toàn","Hàng người đàn ông bị trói, cai lệ cầm roi","Roi vung","Cố định","Tiếng đánh"),
+(23,23,"Trung","Trống cái và trang sách mở","Trang lật","Kéo lùi","Trống, lật giấy"),
+# 4 Tóm tắt 2
+(24,25,"Toàn","Túp lều tranh xơ xác giữa vườn trống trải, trời u ám","Gió","Đẩy chậm","Gió"),
+(26,26,"Trung","Anh Dậu nằm rên trên chõng tre, run cầm cập","Run","Cố định","Tiếng ho"),
+(27,27,"Trung","Cái Tý bế cái Tỉu, thằng Dần ngồi khóc đòi ăn","Dần khóc","Cố định","Không"),
+(28,29,"Trung","Chị Dậu gánh khoai, dáng khỏe mạnh, khăn mỏ quạ","Gánh nhún","Lia theo","Bước chân"),
+(30,31,"Trung","Trong lều: chó mẹ và ổ chó, mấy củ khoai, nồi rỗng; chị Dậu ngồi lặng","Chó vẫy đuôi","Đẩy chậm","Chó"),
+# 5 Bình phẩm 1
+(32,34,"Chèn chữ","Chữ THUẾ THÂN đè lên bóng người","Chữ rung","Cố định","Không"),
+(35,35,"Trung","Người gầy thở, đồng bạc bay lên từ mỗi hơi thở","Đồng bạc bay","Cố định","Tiền"),
+(36,37,"Trung","Hai nửa: nhà giàu cầm đồng xu nhỏ; chị Dậu còng lưng dưới bao nặng","Cân nghiêng","Cố định","Không"),
+(38,39,"Trung","Gia đình chị Dậu đứng giữa vòng trống thúc sưu","Trống quay","Kéo lùi","Trống"),
+(40,40,"Cận","Tờ giấy số liệu và giọt nước mắt rơi","Giọt rơi","Đẩy chậm","Không"),
+# 6 Tóm tắt 3
+(41,41,"Trung","Tay sai lôi anh Dậu ốm yếu ra đình","Lôi đi","Lia theo","Bước chân, tiếng quát"),
+(42,42,"Trung","Anh Dậu bị trói cột đình, roi vung","Roi vung, anh run","Cố định","Tiếng đánh"),
+(43,44,"Toàn","Chị Dậu gánh khoai chạy qua đường làng","Chạy","Lia theo","Bước chân chạy"),
+(45,45,"Trung","Cửa nhà giàu đóng sập, lão nhà giàu giơ ngón tay đòi lãi","Cửa đóng","Cố định","Cửa đóng"),
+(46,46,"Trung","Trong lều: thằng Dần khóc, cái Tỉu khóc; ngoài xa trống đình","Trẻ khóc","Cố định","Trống thúc sưu"),
+(47,48,"Cận","Chị Dậu dồn vào góc tường, bóng đổ dài","Bóng phủ","Đẩy chậm","Tim đập"),
+# 7 Tóm tắt 4
+(49,49,"Toàn","Chị Dậu dắt cái Tý và rổ chó con qua cổng nhà ngói thôn Đoài","Bước đi","Lia theo","Bước chân, chó con"),
+(50,50,"Cận","Cái Tý khóc rồi nín, nhìn mẹ","Nước mắt","Đẩy chậm","Không"),
+(51,51,"Trung","Vợ chồng Nghị Quế ngồi sập, mâm bạc","Gật gù","Cố định","Tiền"),
+(52,52,"Trung","Bà Nghị soi cái Tý, ngón tay chỉ chê","Bà Nghị lắc đầu","Cố định","Không"),
+(53,53,"Trung","Nghị Quế cầm văn tự, chị Dậu điểm chỉ, đồng bạc đếm","Đếm tiền","Cố định","Đếm tiền, lật giấy"),
+(54,55,"Toàn","Chị Dậu cầm tiền đi ra, cái Tý đứng lại giữa sân gạch","Bước đi","Kéo lùi","Bước chân, chó con buồn"),
+# 8 Bình phẩm 2
+(56,57,"Chèn chữ","Cái giá của một đứa trẻ","Chữ hiện","Cố định","Không"),
+(58,59,"Trung","Cán cân: cái Tý một bên, ổ chó một bên","Cân thăng bằng","Cố định","Không"),
+(60,61,"Trung","Những bong bóng lời mặc cả: gầy, ít tuổi, rẻ thôi","Chữ bay","Cố định","Không"),
+(62,63,"Toàn","Bậc thang công danh: lý trưởng, phó tổng, chánh tổng, nghị viên; mâm rượu, bò, lợn","Nghị Quế leo bậc","Bay lên","Không"),
+(64,64,"Trung","Chiếc ghế quan dựng trên những giọt mồ hôi","Giọt rơi","Cố định","Không"),
+(65,65,"Toàn","Cái Tý đứng một mình giữa sân gạch rộng, bóng đổ dài","Đứng lặng","Kéo lùi","Gió"),
+# 9 Tóm tắt 5
+(66,66,"Toàn","Chị Dậu ôm tiền chạy ra đình","Chạy","Lia theo","Bước chân chạy, trống"),
+(67,67,"Trung","Lý trưởng lật sổ","Lật sổ","Cố định","Lật giấy"),
+(68,70,"Trung","Sổ mở tên Hợi; mộ chú Hợi bên cạnh","Sổ rung","Đẩy chậm","Lật giấy"),
+(71,72,"Trung","Con dấu đóng xuống tên người chết","Dấu đóng","Cố định","Đóng dấu"),
+(73,73,"Toàn","Đêm, người ta khiêng anh Dậu về trên cáng","Khiêng đi","Lia theo","Bước chân, đêm"),
+(74,74,"Trung","Anh Dậu nằm bất tỉnh trên chõng, đèn dầu","Đèn lập lòe","Đẩy chậm","Không"),
+# 10 Tóm tắt 6
+(75,75,"Trung","Bà lão hàng xóm còng lưng bưng bát gạo qua ngõ tre","Bước đi","Cố định","Gió tre, chim"),
+(76,76,"Trung","Chị Dậu nấu cháo, quạt bếp","Lửa bập bùng, quạt","Cố định","Bếp lửa"),
+(77,77,"Cận","Anh Dậu run rẩy kề bát cháo","Tay run","Đẩy chậm","Không"),
+(78,79,"Toàn","Cửa lều bật mở, cai lệ và người nhà lý trưởng xông vào với roi, thừng","Xông vào","Cố định","Cửa mở, tiếng quát"),
+(80,80,"Trung","Anh Dậu ngã ngất, bát cháo đổ","Ngã","Cố định","Ngã"),
+# 11 Tóm tắt 7
+(81,82,"Trung","Chị Dậu quỳ van xin cai lệ","Chắp tay","Cố định","Không"),
+(83,83,"Trung","Cai lệ bịch vào ngực chị, cầm thừng sấn tới","Đẩy","Cố định","Bịch"),
+(84,85,"Cận","Mặt chị Dậu đanh lại, đứng dậy","Đứng lên","Đẩy nhanh","Tim đập"),
+(86,86,"Trung","Chị Dậu túm cổ cai lệ ấn dúi ra cửa, hắn ngã chỏng quèo","Ngã","Cố định","Ngã, bịch"),
+(87,87,"Trung","Người nhà lý trưởng bị lẳng ngã nhào ra thềm","Ngã nhào","Cố định","Ngã"),
+(88,89,"Trung","Anh Dậu can vợ, chị Dậu đứng vững","Anh Dậu xua tay","Cố định","Không"),
+# 12 Bình phẩm 3
+(90,90,"Trung","Sách giáo khoa mở trang Tức nước vỡ bờ","Trang lật","Cố định","Lật giấy"),
+(91,93,"Toàn","Bờ đê, nước dâng dần, vết nứt","Nước dâng","Đẩy chậm","Nước"),
+(94,94,"Trung","Bậc thang chữ: cháu-ông, tôi-ông, bà-mày","Chữ lên","Bay lên","Không"),
+(95,96,"Toàn","Chị Dậu nhỏ bé trước bóng đình khổng lồ","Bóng đè","Kéo lùi","Không"),
+(97,97,"Trung","Chị Dậu đứng trong hoàng hôn","Gió","Cố định","Gió"),
+(98,99,"Trung","Chí Phèo say rượu cầm dao (nhắc tập trước)","Lảo đảo","Cố định","Không"),
+(100,101,"Trung","Chị Dậu che chắn cho chồng, ánh mắt tỉnh táo","Đứng che","Cố định","Không"),
+# 13 Tóm tắt 8
+(102,103,"Toàn","Chị Dậu bị trói tay đi giữa hai tên lính trên đường đê","Bước đi","Lia theo","Bước chân"),
+(104,104,"Trung","Tri phủ Tư Ân ngồi sập ở huyện đường, cười đểu","Vuốt râu","Đẩy chậm","Không"),
+(105,106,"Trung","Chị Dậu xua tay cự tuyệt, tiền rơi vãi","Xua tay","Cố định","Tiền"),
+(107,107,"Toàn","Chị Dậu lủi thủi về, chum gạo rỗng","Bước đi","Lia theo","Bước chân, gió"),
+# 14 Tóm tắt 9
+(108,108,"Toàn","Đường lên tỉnh, cổng thành, chị Dậu gánh nhỏ","Bước đi","Bay vào","Bước chân"),
+(109,109,"Trung","Hai nửa: con nhà giàu trong nôi gấm, cái Tỉu khóc trong lều","Nôi đung đưa","Cố định","Không"),
+(110,111,"Trung","Chị Dậu bế con người khác, đồng bạc đổi lấy sữa","Đồng bạc","Cố định","Tiền"),
+(112,113,"Trung","Dinh quan yên tĩnh, đèn lồng; một bóng người lấp ló","Bóng lấp ló","Đẩy chậm","Không"),
+# 15 Tóm tắt 10
+(114,114,"Trung","Cụ cố râu tóc bạc, ngồi đạo mạo","Vuốt râu","Đẩy chậm","Không"),
+(115,115,"Toàn","Đèn tắt, hành lang tối, bóng lão già mò tới cửa buồng","Bóng bò","Đẩy chậm","Tim đập, đêm"),
+(116,116,"Trung","Chị Dậu xô cửa chạy ra","Chạy","Cố định","Cửa mở, bước chân chạy"),
+(117,117,"Toàn","Đêm đen như mực, bóng chị Dậu chạy nhỏ dần","Chạy xa","Kéo lùi","Bước chân chạy, đêm"),
+(118,120,"Toàn","Cuốn sách gập lại, bóng người tan vào đêm","Sách gập","Kéo lùi","Đêm"),
+# 16 Bình phẩm 4
+(121,122,"Trung","Bàn tay già nua bưng bát gạo","Gạo lấp lánh","Đẩy chậm","Không"),
+(123,124,"Trung","Ngọn lửa nhỏ trước cơn bão đen","Lửa lay","Cố định","Gió"),
+(125,126,"Trung","Những người nghèo ngồi quanh bếp lửa chia nhau bát cháo","Lửa bập bùng","Cố định","Bếp lửa"),
+# 17 Bình phẩm 5
+(127,128,"Trung","Ngọn đèn trong dinh cụ cố tắt","Lửa tắt","Đẩy chậm","Không"),
+(129,133,"Toàn","Bốn ngọn đèn lần lượt tắt: thuế thân, bán con, người chết, sữa mẹ","Lần lượt tắt","Cố định","Không"),
+(134,136,"Toàn","Nhà ngói và nhà tranh trong đêm tối như nhau","Đèn tắt","Cố định","Đêm"),
+(137,140,"Trung","Bàn viết, cửa sổ tối, cây bút","Bút viết","Đẩy chậm","Không"),
+# 18 Bình phẩm 6
+(141,141,"Toàn","Ba chân dung: Lão Hạc, Chí Phèo, chị Dậu","Lần lượt hiện","Cố định","Không"),
+(142,144,"Trung","Chị Dậu bế con, đứng chắn trước chồng","Thở","Cố định","Không"),
+(145,146,"Trung","Chị Dậu giữa đồng lúa trong gió","Gió lúa","Đẩy chậm","Gió đồng"),
+# 19 Bình phẩm 7
+(147,151,"Toàn","Cầu thang: người nhà lý trưởng, cai lệ, lý trưởng, Nghị Quế, Tư Ân, cụ cố","Lần lượt hiện","Bay lên","Không"),
+(152,154,"Trung","Chị Dậu còng lưng cõng cả cầu thang","Còng lưng","Cố định","Không"),
+(155,156,"Cận","Ngòi bút sắc như lưỡi dao, mực tràn","Bút lướt","Cố định","Không"),
+# 20 Bình phẩm 8
+(157,159,"Toàn","Nhà báo đứng giữa sân đình ghi chép, trống thúc","Ghi chép","Cố định","Trống"),
+(160,162,"Trung","Bong bóng giọng nói: hách dịch, chi li, van vỉ","Chữ bay","Cố định","Không"),
+(163,165,"Trung","Người đọc cầm sách, ánh đèn","Lật trang","Đẩy chậm","Lật giấy"),
+# 21 Bình phẩm 9
+(166,167,"Toàn","Sách giáo khoa, cuộn phim, chân dung chị Dậu","Phim quay","Cố định","Không"),
+(168,171,"Trung","Sổ sách khổng lồ đè lên những người nhỏ bé, dấu hỏi","Dấu hỏi","Cố định","Lật giấy"),
+(172,174,"Trung","Người dồn vào chân tường, tiếng trống","Trống","Đẩy chậm","Trống"),
+# 22 Kết
+(175,176,"Trung","Ngọn đèn dầu cháy ấm trên bàn viết","Lửa ấm","Đẩy chậm","Không"),
+(177,178,"Toàn","Ba khung: bán cái Tý, bát cháo, đêm tối","Khung sáng lần lượt","Cố định","Không"),
+(179,180,"Toàn","Chị Dậu đi trên đường làng lúc rạng sáng","Bước đi","Kéo lùi","Gà gáy, chim sáng"),
+]

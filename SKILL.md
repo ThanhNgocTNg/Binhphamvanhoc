@@ -34,7 +34,7 @@ Kiểm tra phủ câu bằng đoạn mã trong `references/kiem-tra.md`.
 Thư viện `scripts/lib.py`:
 - `figure(x, y_chân, scale, who, expr, pose, flip, arms=[(dx1,dy1,dx2,dy2)])`; pose: stand/sit/squat/bust; expr: neutral/smile/angry/shock/sly/sad/closed/worry/cry
 - `face(...)`, `dog(...)`, props: bowl, coins, money_bundle, packet, lamp, book, suitcase, hut, table, chong, bamboo, moon, fence, door, scales, heart, garden_patch; nền: bg_village, bg_interior, bg_split, bg_rays; chữ: text(...)
-- Nhân vật có sẵn: lao, giao, binh, bagiao, con, cogai, bahac, namcao (bóng), dan1, dan2, phu, chi (Chí trước tù), chiphe (Chí sau tù: đầu trọc, sẹo, xăm), bakien, lycuong, thino, baco (bà cô), baba (bà Ba), linh (lính lệ), xuan / xuanvest (Xuân Tóc Đỏ), phodoan, vanminh, bavanminh, typn, cuhong, cuto, tuyet, tutan, ongphan, docto, su, vuaxiem, tay, dam, canhsat. Cờ: tie, lipstick, hc (màu tóc). Kiểu tóc/mũ: khan, khan_brown, red_khan, short, long, bun, bob, bald, khanxep, non, beret, crown, kepi.
+- Nhân vật có sẵn: lao, giao, binh, bagiao, con, cogai, bahac, namcao (bóng), dan1, dan2, phu, chi (Chí trước tù), chiphe (Chí sau tù: đầu trọc, sẹo, xăm), bakien, lycuong, thino, baco (bà cô), baba (bà Ba), linh (lính lệ), xuan / xuanvest (Xuân Tóc Đỏ), phodoan, vanminh, bavanminh, typn, cuhong, cuto, tuyet, tutan, ongphan, docto, su, vuaxiem, tay, dam, canhsat, hoasi (người dẫn chuyện); Tắt đèn: chidau, anhdau, caity, thangdan, nghique, banghi, lytruong, caile, nguoinha, balao, tuan (tri phủ Tư Ân), cuco. Cờ: tie, lipstick, hc (màu tóc). Kiểu tóc/mũ: khan, khan_brown, red_khan, short, long, bun, bob, bald, khanxep, non, beret, crown, kepi, strawhat, moqua (khăn mỏ quạ).
 - Nhân vật mới: thêm vào `WHO` (skin/dark/light/hair/shirt/shirt2, beard/glasses/stubble/wrinkle). Mỗi tác phẩm định nghĩa bộ nhân vật riêng, màu áo khác nhau để dễ nhận.
 - Animation tự động qua `lib.T`: chớp mắt, gật gù, thở, nước mắt rơi, đuôi chó vẫy, tre đung đưa, đèn lập lòe. Muốn hành động riêng cho một cảnh: dùng `lib.T` trong lambda (vd `arm(..., 500+40*math.sin(lib.T*3), ...)`).
 Không vẽ nhân vật có bản quyền, chân dung người thật, logo.
@@ -53,16 +53,26 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 ## 6. Âm thanh (`scripts/sfx.py`, tự động trong `finish`)
 - Mỗi cảnh tự có hiệu ứng theo từ khóa trong cột âm thanh + mô tả hình + chuyển động của `shots.py`:
   - Âm nền: mưa (mưa), lá xào xạc (tre, lá, vườn, chuối, gió, sương), chim hót (làng/đồng/nắng ban ngày), dế (đêm, trăng), tiếng chợ/đám đông, vỗ tay/hò reo, nước (sông, ao), lửa bếp (bếp, đuốc, cháo), kèn, bước chân.
-  - Điểm nhấn: chó sủa / chó rên (chó, cậu Vàng; buồn → rên), gà gáy, chuông, đồng bạc, lật sách, máy ảnh, banh quần vợt, cửa kẹt, xích, dao, đóng dấu, tim đập (chỉ khi cột âm thanh ghi "tim").
+  - Điểm nhấn: chó sủa / chó rên (chó, cậu Vàng; buồn → rên), gà gáy, chuông, đồng bạc, lật sách, máy ảnh, banh quần vợt, cửa kẹt, xích, dao, đóng dấu, tim đập (chỉ khi cột âm thanh ghi "tim"), trống (trống, thúc sưu), tù và, tiếng đánh/ngã (cột âm thanh có bịch, tát, ngã, đấm, đánh, đạp).
   - Có giãn cách để không lặp quá dày (chó sủa ≥25 giây/lần...).
 - Muốn chi tiết hơn: ghi rõ vào cột âm thanh của cảnh (vd "chó sủa, gà gáy, mưa rơi, lá bay").
-- Âm thật: đặt file `<ten>.wav` (44.1 kHz) vào `<du_an>/sfx/` hoặc `sfx/` của repo — tự dùng thay bản tổng hợp. Tên: bark, whine, rooster, birds, leaves, rain, crickets, crowd, applause, footsteps, door, chain, page, coins, bell, heartbeat, pock, click, trumpet, fire, water, knife, stamp. Nguồn miễn phí bản quyền: Pixabay, Freesound (CC0).
+- Âm thật: đặt file `<ten>.wav` (44.1 kHz) vào `<du_an>/sfx/` hoặc `sfx/` của repo — tự dùng thay bản tổng hợp. Tên: bark, whine, rooster, birds, leaves, rain, crickets, crowd, applause, footsteps, door, chain, page, coins, bell, heartbeat, pock, click, trumpet, fire, water, knife, stamp, drum (trống thúc sưu), horn (tù và), thud (đánh/ngã). Nguồn miễn phí bản quyền: Pixabay, Freesound (CC0).
 - Không nhạc nền, không tiếng ù: âm nền lọc bỏ dải trầm (<250 Hz).
 - Giọng đọc: người dùng tự tạo (FPT.AI, Vbee, ElevenLabs) theo sheet "Phụ đề - Voice"; không nhân bản giọng người khác khi chưa được phép.
 
 ## Người dẫn chuyện
 - Mặc định có **ông họa sĩ mũ rơm** (`lib.narrator`, nhân vật `hoasi`): tự trượt vào góc trái ở mọi cảnh thuộc đoạn có phần "Bình phẩm" hoặc "Kết", mấp máy miệng và vung cọ khi có phụ đề, trượt ra khi hết đoạn; phụ đề các cảnh đó tự lùi sang phải (MarginL 520). Tắt: `NARRATOR=none`.
 - Đây là nhân vật riêng của kênh, KHÔNG vẽ chân dung Van Gogh hay người thật, không gán lời bình cho người thật.
+
+- Thời gian trong cảnh: `lib.T` = t + n·0,37 (lệch pha để các cảnh không nhấp nháy giống nhau, chỉ dùng cho dao động sin); `lib.TL` = giây tính từ đầu cảnh — dùng cho mọi chuyển động tuyến tính / theo mốc (đi ngang, cửa mở, đèn tắt sau x giây). Trong helpers: `def tt(): return getattr(lib, "TL", lib.T)`.
+
+## Phong cách hình ảnh (`STYLE`)
+- **Mặc định cho các tập từ Tắt đèn trở đi: `STYLE=vg_tho`** = nhân vật lập thể vuông vức cũ (lib.figure) + nét cọ Van Gogh to, viền bút lông khô (`scripts/styles.py: vg_tho`). Người dùng chọn: giữ dáng lập thể, KHÔNG dùng nhân vật mềm (vgfig.py chỉ để tham khảo).
+- Đặt biến môi trường cho CẢ ba bước render / stills / finish: `STYLE=vg_tho python scripts/render.py ...`. Khi có STYLE: vẽ 720p, phủ nét cọ, phóng 1080p; 10 fps (đổi bằng `FPS`). ~0,76 giây/khung → tập 15 phút ≈ 60 phút máy với 2 tiến trình.
+- Xoáy trời chỉ hiện trên vùng trời xanh. Cảnh có trăng/sao: khai báo trong scenes `VG[câu_đầu] = dict(vortices=[(x,y,r,±1)], stars=[(x,y,r)])`; mặc định 2 xoáy trên cao, không sao.
+- Chữ trong cảnh được dán lại sắc nét sau khi phủ nét cọ (render vẽ thêm bản không chữ để tách lớp chữ).
+- Màu nền rất tối (max kênh < 40, vd #0C0E18) bị coi là MỰC → thành mảng đặc. Đêm dùng #1A2040 / #252D56.
+- Các phong cách khác đã thử (styles.py): dongho (tranh Đông Hồ), sonmai (sơn mài), bieuhien (biểu hiện) — dùng `STYLE=dongho` v.v.
 
 ## Phong cách Van Gogh (thử nghiệm)
 - `scripts/vangogh.py`: `Painter(anh_nen, vortices, stars).frame(t)` phủ ~25.000 nét cọ theo đường nét; trời xoáy và quầng sao chỉ vẽ trên vùng trời (xanh). Ví dụ: `examples/van-gogh-thu/` (bases.py + anim.py). ~1 giây/khung hình.
