@@ -407,21 +407,23 @@ def _prop(kind, x, y, a, P):
         return b, ""
     return "", ""
 
-def _elbow(x1, y1, x2, y2, L):
+def _elbow(x1, y1, x2, y2, L, back=-1):
     d = math.hypot(x2 - x1, y2 - y1)
     L = max(L, d / 2 / 0.93)   # luôn gập khuỷu tối thiểu (~136°), kể cả khi chỉ tay thẳng
     a = math.atan2(y2 - y1, x2 - x1); th = math.acos(min(1.0, d / (2 * L)))
     c1 = (x1 + L * math.cos(a + th), y1 + L * math.sin(a + th))
     c2 = (x1 + L * math.cos(a - th), y1 + L * math.sin(a - th))
-    if abs(c1[1] - c2[1]) > 6: return c1 if c1[1] > c2[1] else c2     # khuỷu chĩa xuống
-    return c1 if c1[0] < c2[0] else c2                                 # tay buông: khuỷu hơi ra sau
+    if (y2 - y1) > 0.6 * d:    # tay buông xuống: khuỷu luôn hơi ra SAU, cẳng tay đưa về trước (không bẻ ngược ra sau)
+        return (c1 if c1[0] < c2[0] else c2) if back < 0 else (c1 if c1[0] > c2[0] else c2)
+    if abs(c1[1] - c2[1]) > 6: return c1 if c1[1] > c2[1] else c2     # tay đưa ra/giơ lên: khuỷu chĩa xuống
+    return c1 if c1[0] < c2[0] else c2
 
-def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877", kind="open", L=None):
+def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877", kind="open", L=None, back=-1):
     """Tay hai đốt: vai → khuỷu → cổ tay (L = độ dài mỗi đốt; khoảng cách ngắn thì khuỷu gập)."""
     w = w * 0.78
     if kind == "glove": skin, kind = "#7AA8D8", "open"     # găng tay cao su xanh (pháp y)
     if L is None: L = math.hypot(x2 - x1, y2 - y1) / 2 * 1.04
-    ex, ey = _elbow(x1, y1, x2, y2, L)
+    ex, ey = _elbow(x1, y1, x2, y2, L, back)
     d1 = f"M{x1:.1f} {y1:.1f} L{ex:.1f} {ey:.1f}"; d2 = f"M{ex:.1f} {ey:.1f} L{x2:.1f} {y2:.1f}"
     out = (f'<path d="{d1}" stroke="{lib.INK}" stroke-width="{w+11:.1f}" stroke-linecap="round" fill="none"/>'
            f'<path d="{d2}" stroke="{lib.INK}" stroke-width="{w+9:.1f}" stroke-linecap="round" fill="none"/>'
@@ -652,13 +654,13 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
         if talk:   # khoa tay: cẳng tay gập lên ở khuỷu, đưa ra trước theo nhịp
             hx = 0.1 * shk + 40 + 22 * math.sin(lib.T * 2.6); hy = sy + 70 - 36 * abs(math.sin(lib.T * 3.1))
         else:
-            hx = -0.92 * shk - B[3] * 0.3; hy = sy + 1.78 * L + 3 * math.sin(lib.T * 1.1)
+            hx = N[0] + 8 + B[3] * 0.2; hy = sy + 1.78 * L + 3 * math.sin(lib.T * 1.1)
         near = arm(N[0], N[1], hx, hy, coat, w=cw, skin=sk, L=L)
     if len(A) > 1:
         a1 = A[1]; dx, dy = jig(1)
         far = arm(F[0], F[1], a1[2] + dx * 0.6, top + a1[3] + dy * 0.6, fc, w=cw * 0.95, skin=fs, kind=a1[4] if len(a1) > 4 else "open", L=L)
     elif pose in ("stand", "sit"):
-        far = arm(F[0], F[1], 0.8 * shk + B[3] * 0.2, sy + 1.76 * L + 3 * math.sin(lib.T * 1.2 + 1), fc, w=cw * 0.95, skin=fs, L=L)
+        far = arm(F[0], F[1], F[0] + 8 + B[3] * 0.2, sy + 1.76 * L + 3 * math.sin(lib.T * 1.2 + 1), fc, w=cw * 0.95, skin=fs, L=L)
     br = 1 + 0.012 * math.sin(lib.T * 2.0 + lib._ph(x, y))
     return lib.g(lo + far + up + near, f"translate({x},{y}) scale({f*s},{s*br})", op)
 
@@ -759,7 +761,7 @@ def narrator_front(t, talking=False, who="nv2"):
     out.append(lib.g(face_front(who, "calm", talking, t), f"translate(0,-150) scale(0.82) rotate({tilt:.2f} 0 140)"))
     # tay TRÁI của nhân vật (bên phải màn hình) ôm sách
     bob = 4 * math.sin(t * 1.1)
-    out.append(arm(150, 60, 120, 200 + bob, coat, w=40, hand=False))
+    out.append(arm(150, 60, 120, 200 + bob, coat, w=40, hand=False, back=1))
     out.append(lib.g(lib.book_prop(0, 0, 0.9), f"translate(95,{235+bob:.1f})"))
     # tay PHẢI của nhân vật (bên trái màn hình) cầm bút, khoa theo nhịp nói
     if talking:

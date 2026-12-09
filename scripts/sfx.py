@@ -213,7 +213,8 @@ def plan_shot(sound, desc, anim, dur):
         out.append(("birds", 0, dur, 0.07, -0.3))
     if night and not has(every, "trong nhà", "nhà tù"): out.append(("crickets", 0, dur, 0.04, 0.4))
     if has(s, "dế", "côn trùng"): out.append(("crickets", 0, dur, 0.05, -0.4))
-    if has(every, "chợ", "đám đông", "xì xào", "dân làng", "khán đài", "người qua lại", "trẩy hội", "cười nói", "bàn tán"):
+    # tiếng đám đông chỉ cho nơi đông người thật ngoài trời; KHÔNG dùng cho họp/thảo luận/bàn tán (người dùng không thích tiếng xào xạc)
+    if has(every, "chợ", "đám đông", "dân làng", "khán đài", "trẩy hội") and not has(every, "họp", "thảo luận", "ban chuyên án", "phòng", "bàn tán"):
         out.append(("crowd", 0, dur, 0.07, 0))
     if has(every, "vỗ tay", "hò reo", "tung hô", "công kênh"): out.append(("applause", 0, dur, 0.13, 0))
     if has(every, "sông", "ao ", "bên ao", "tắm", "thuyền", "nước sông"): out.append(("water", 0, dur, 0.06, 0.3))

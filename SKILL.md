@@ -138,3 +138,4 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
   quay sang phải), tay kia cầm sổ: `arms=[(30,40,46,104,"pen"), (40,40,66,132,"notebook")]`. Người dẫn chuyện: tay phải cầm bút khoa, tay trái ôm sách.
 - Vẽ CHI TIẾT từng cảnh: đạo cụ đúng nghề (biển vật chứng, đèn flash pháp y, băng phong tỏa, đèn xe cảnh sát...), hành động cụ thể của từng người.
   Cảnh chết chóc: thi thể quấn bạt buộc dây (helpers.bundle), có thể lộ một bàn tay tái (hand_out) — không máu, không vết thương.
+- Tay buông: khuỷu luôn hơi ra SAU, bàn tay ở trước vai một chút (không bẻ ngược tay ra sau). Âm thanh: KHÔNG dùng tiếng đám đông xì xào cho cảnh họp/thảo luận (người dùng không thích).
