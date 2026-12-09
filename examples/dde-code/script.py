@@ -4,7 +4,7 @@ SEG = [
 (1, 'Mở đầu (hook)', 'Một thi thể không nằm đúng chỗ',
  'Một buổi sáng ở Tokyo, người ta tìm thấy một thi thể được quấn kín trong tấm bạt nhựa màu xanh, nằm trong bụi cây cạnh một cái hồ ở công viên. Các cảnh sát có mặt đều nghĩ đây là một vụ án mạng, dù tàn nhẫn, nhưng vẫn là một vụ đơn lẻ.\n\n'
  'Chỉ có một người nghĩ khác. Một nữ trung úy hai mươi chín tuổi nhìn tấm bạt, nhìn mặt hồ, và tự hỏi: tại sao thi thể này lại nằm trên bờ, trong khi mọi dấu vết cho thấy nó được chuẩn bị để chìm xuống nước?\n\n'
- 'Câu hỏi nhỏ ấy, thứ mà những người khác bỏ qua, sẽ dẫn cô đến một bí mật kinh hoàng dưới đáy hồ, rồi đến một cái tên thì thầm trên mạng: Strawberry Night, Đêm Dâu Tây. Và trong lúc cô săn lùng kẻ giết người, kẻ giết người cũng đang nhìn cô.',
+ 'Câu hỏi nhỏ ấy, thứ mà những người khác bỏ qua, sẽ dẫn cô đến một bí mật kinh hoàng dưới đáy hồ, rồi đến một cái tên thì thầm trên mạng: Strawberry Night, Dâu Đêm. Và trong lúc cô săn lùng kẻ giết người, kẻ giết người cũng đang nhìn cô.',
  'Công viên ven hồ lúc sáng sớm, sương mờ; tấm bạt xanh trong bụi cây; Reiko đứng nhìn mặt hồ.', 'Chim, gió, nước'),
 (2, 'Giới thiệu', 'Honda Tetsuya và nữ thanh tra Himekawa Reiko',
  'Chào mừng các bạn đến với Bình phẩm văn học. Hôm nay kênh mình thử một điều mới: lần đầu tiên chúng ta đến với tiểu thuyết trinh thám, cụ thể là trinh thám cảnh sát của Nhật Bản.\n\n'
@@ -40,7 +40,7 @@ SEG = [
  'Thú vị ở chỗ, tác giả không cho ai hoàn toàn đúng. Trực giác của Reiko nhiều lần dẫn cô tới sự thật nhanh hơn mọi người, nhưng cũng khiến cô liều lĩnh. Còn Gantetsu, dù đáng ghét, lại là người nắm được những sợi dây mà cảnh sát chính quy không với tới.\n\n'
  'Đó là một trong những điểm làm cho Strawberry Night khác những cuốn trinh thám thông thường: không có thám tử toàn năng, chỉ có những con người với những cách nhìn rất khác nhau về cùng một bóng tối.',
  'Hai nửa: Reiko trong ánh sáng ấm với dấu hỏi; Gantetsu trong bóng tối với xấp tiền.', 'Không'),
-(9, 'Tóm tắt 4', 'Đêm Dâu Tây',
+(9, 'Tóm tắt 4', 'Dâu Đêm',
  'Khi điều tra mối quan hệ của các nạn nhân, tổ của Reiko bắt đầu nghe thấy một cái tên lạ: Strawberry Night. Ban đầu không ai hiểu nó là gì.\n\n'
  'Dần dần, sự thật lộ ra. Strawberry Night là tên của một buổi trình diễn bí mật, được rỉ tai trên mạng. Người tham gia được chiêu mộ qua internet, tụ tập ở một nơi kín đáo, và rồi một người trong số họ bị chọn làm nạn nhân, bị giết ngay trước mắt những người còn lại.\n\n'
  'Những thi thể dưới hồ không phải là nạn nhân của một kẻ điên đơn độc. Chúng là những gì còn lại sau những đêm trình diễn như thế, và số người đã biến mất có thể nhiều hơn rất nhiều so với những gì cảnh sát tìm được.',
@@ -105,7 +105,7 @@ SEG = [
  'Cái tên Strawberry Night có lẽ là chi tiết đáng sợ nhất của cuốn sách. Một cái tên ngọt ngào, gợi đến món tráng miệng, lại được đặt cho một buổi giết người.\n\n'
  'Nhưng thứ đáng sợ hơn cả không phải là kẻ cầm dao, mà là những người ngồi xem. Họ tìm đến qua mạng, trả tiền, và ngồi đó nhìn một con người bị giết. Họ không ra tay, nhưng họ là lý do để buổi trình diễn tồn tại.\n\n'
  'Viết năm 2006, khi internet còn chưa phủ khắp đời sống như bây giờ, Honda Tetsuya đã chạm đến một nỗi lo rất hiện đại: sự vô cảm khi bạo lực trở thành một thứ để xem. Đọc lại hôm nay, câu hỏi ấy còn nặng hơn trước.\n\n'
- 'Mỗi ngày, chúng ta lướt qua không biết bao nhiêu hình ảnh của nỗi đau, của tai nạn, của bạo lực, chỉ bằng một cú chạm ngón tay. Tất nhiên, xem một bản tin không biến ai thành kẻ ngồi trong đêm dâu tây. Nhưng cuốn sách nhắc ta để ý xem mình đang nhìn nỗi đau của người khác như một con người, hay như một khán giả.',
+ 'Mỗi ngày, chúng ta lướt qua không biết bao nhiêu hình ảnh của nỗi đau, của tai nạn, của bạo lực, chỉ bằng một cú chạm ngón tay. Tất nhiên, xem một bản tin không biến ai thành kẻ ngồi xem Dâu Đêm. Nhưng cuốn sách nhắc ta để ý xem mình đang nhìn nỗi đau của người khác như một con người, hay như một khán giả.',
  'Những khuôn mặt vô cảm được chiếu sáng bởi màn hình xanh trong bóng tối; một quả dâu tây đỏ ở giữa.', 'Click'),
 (22, 'Bình phẩm 8', 'Hai người phụ nữ, hai con đường',
  'Nếu phải chọn một cặp nhân vật để nhớ về cuốn sách, có lẽ đó là Reiko và F.\n\n'
@@ -117,7 +117,7 @@ SEG = [
  'Mình nghĩ câu trả lời nằm ở cách cuốn sách để lại dư âm. Ta có thể quên mất từng manh mối, nhưng khó quên cô gái mười bảy tuổi đứng trước tòa, khó quên cậu cảnh sát bò ba mét để mở cửa, khó quên một quả dâu tây được đặt tên cho cái chết.\n\n'
  'Cũng giống như Người trong bao hay Tắt đèn mà kênh mình đã đọc, Strawberry Night cuối cùng cũng hỏi về con người: điều gì khiến một người trở thành người bảo vệ, và điều gì khiến một người khác trở thành kẻ hủy diệt. Đó là câu hỏi của văn chương, dù nó được kể bằng thể loại nào.',
  'Kệ sách: Tắt đèn, Người trong bao, Strawberry Night đứng cạnh nhau.', 'Lật giấy'),
-(24, 'Kết', 'Ngọn đèn trong đêm dâu',
+(24, 'Kết', 'Ngọn đèn trong Dâu Đêm',
  'Strawberry Night khép lại không bằng niềm vui chiến thắng, mà bằng một khoảng lặng. Reiko vẫn tiếp tục làm cảnh sát, mang theo Otsuka và Sata trong ký ức, như những ngọn đèn nhỏ giữa thành phố tối.\n\n'
  'Còn bạn, bạn ấn tượng nhất với ai trong cuốn sách này: Reiko, Otsuka, Gantetsu, hay cô gái được gọi là F? Hãy để lại bình luận cho mình biết nhé. Và nếu bạn muốn kênh làm tiếp những tập về các phần sau của loạt Himekawa Reiko, cũng cứ nói với mình.\n\n'
  'Nếu thấy video hữu ích, hãy đăng ký kênh Bình phẩm văn học để cùng mình đi tiếp qua những trang sách của Việt Nam và thế giới. Hẹn gặp lại các bạn ở tập sau.',
