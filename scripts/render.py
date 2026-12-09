@@ -96,7 +96,7 @@ def render(n):
     p = subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-r','30','-c:v','libx264','-crf','24','-preset','veryfast','-pix_fmt','yuv420p',tmp], stdin=subprocess.PIPE)
     dark = Image.new('RGB', (W, H), (14, 12, 10))
     for i in range(N):
-        t = i/FPS; z = z0+(z1-z0)*(i/max(1, N-1)); lib.T = t+n*0.37; lib.TL = t
+        t = i/FPS; z = z0+(z1-z0)*(i/max(1, N-1)); lib.T = t+n*0.37; lib.TL = t; lib.SCENE = a
         if static is not None:
             SW, SH = static.size; cw, ch = SW/z, SH/z; x0, y0 = (SW-cw)/2, (SH-ch)/2
             fr = static.transform((W, H), Image.EXTENT, (x0, y0, x0+cw, y0+ch), Image.BILINEAR)
@@ -122,7 +122,9 @@ def render(n):
     p.stdin.close(); assert p.wait() == 0; os.rename(tmp, out+".mp4")
 def still(n, path):
     """Xuất ảnh tĩnh 2560x1440 của cảnh n (để duyệt / lưu thư mục anh)."""
-    a = SHOTS[n-1][0]; lib.T = 0
+    a = SHOTS[n-1][0]
+    mid = min(6.0, clip_durations()[n-1] * 0.7) if 'clip_durations' in globals() else 4.0
+    lib.T = mid + n * 0.37; lib.TL = mid; lib.SCENE = a   # khung giữa cảnh: các chi tiết hiện dần đã hiện đủ
     open(path[:-4]+".svg", "w").write(lib.svg(S[a]()))
     subprocess.run(['rsvg-convert', path[:-4]+".svg", '-o', path], check=True); os.remove(path[:-4]+".svg")
     if STYLE != "flat":
