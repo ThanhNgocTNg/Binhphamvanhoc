@@ -1,3 +1,4 @@
+import os
 import math, random
 INK = "#1B1712"
 W, H = 1280, 720
@@ -14,14 +15,31 @@ def g(body, tf="", op=1, extra=""):
     t = f' transform="{tf}"' if tf else ""
     return f'<g{t}{o}{extra}>{body}</g>'
 
+ROUND = float(os.environ.get("ROUND", "0") or 0)  # >0: bo tròn góc đa giác/hình chữ nhật (bán kính tối đa, đơn vị viewBox)
+
+def _round_d(pts, r):
+    n = len(pts); seg = []
+    for i in range(n):
+        a, p, b = pts[i - 1], pts[i], pts[(i + 1) % n]
+        la = math.hypot(a[0] - p[0], a[1] - p[1]) or 1; lb = math.hypot(b[0] - p[0], b[1] - p[1]) or 1
+        ka = min(r / la, 0.45); kb = min(r / lb, 0.45)
+        seg.append(((p[0] + (a[0] - p[0]) * ka, p[1] + (a[1] - p[1]) * ka), p, (p[0] + (b[0] - p[0]) * kb, p[1] + (b[1] - p[1]) * kb)))
+    d = f"M{seg[0][0][0]:.1f} {seg[0][0][1]:.1f}"
+    for p1, p, p2 in seg:
+        d += f" L{p1[0]:.1f} {p1[1]:.1f} Q{p[0]:.1f} {p[1]:.1f} {p2[0]:.1f} {p2[1]:.1f}"
+    return d + " Z"
+
 def poly(pts, fill, sw=SW, op=1, stroke=INK):
-    p = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
     o = f' opacity="{op}"' if op != 1 else ""
+    if ROUND and len(pts) >= 3:
+        return f'<path d="{_round_d(pts, ROUND)}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round"{o}/>'
+    p = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
     return f'<polygon points="{p}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round"{o}/>'
 
 def rect(x, y, w, h, fill, sw=0, op=1, stroke=INK):
     o = f' opacity="{op}"' if op != 1 else ""
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{o}/>'
+    rx = f' rx="{min(ROUND * 0.6, abs(w) / 4, abs(h) / 4):.1f}"' if ROUND and (w < 1200 or h < 700) else ""
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}"{rx} fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{o}/>'
 
 def circ(x, y, r, fill, sw=SW, op=1, stroke=INK):
     o = f' opacity="{op}"' if op != 1 else ""

@@ -185,3 +185,36 @@ def vg_tho(img, vortices=(), stars=(), seed=3, t=0.0):
     return Image.fromarray(out.astype(np.uint8))
 
 STYLES = {"dongho": dongho, "sonmai": sonmai, "bieuhien": bieuhien}
+
+# ---------------------------------------------------------------- Tròn (nét tay mềm, giấy vân cọ)
+ROUND_CSS = '<style>*{stroke-linejoin:round;stroke-linecap:round}</style>'
+def tron(img, seed=1, t=0.0, mute=0.14):
+    """Dùng kèm ROUND=… (lib bo tròn góc ở SVG). Ở đây: tông trầm ấm, vệt cọ chéo mềm + hạt giấy ở mảng lớn,
+    viền mực rung nhẹ như vẽ tay. Chi tiết nhỏ (miệng, mắt) giữ nguyên."""
+    h, w = img.size[1], img.size[0]; k = w / 1920
+    A = np.asarray(img).astype(float)
+    ink = ink_mask(img, 42)
+    grey = A.mean(-1, keepdims=True)
+    col = A * (1 - mute) + (grey * 0.85 + np.array([18, 12, 0])) * mute
+    # vệt cọ: nhiễu kéo dài theo hướng hơi chéo, nhẹ
+    yy, xx = np.mgrid[0:h, 0:w]
+    u = (xx * 0.94 + yy * 0.34); v = (-xx * 0.34 + yy * 0.94)
+    base = _noise((h, w), 6 * k, seed + 31)
+    streak = ndi.map_coordinates(base, [np.clip(v * 0.15 + h * 0.4, 0, h - 1), np.clip(u * 0.04 % w, 0, w - 1)], order=1, mode="wrap")
+    streak = ndi.gaussian_filter(streak, (1.2 * k, 6 * k))
+    grain = _noise((h, w), 1.3 * k, seed + 32)
+    edges = ndi.sobel(grey[..., 0], 0) ** 2 + ndi.sobel(grey[..., 0], 1) ** 2
+    flat = ndi.uniform_filter((edges < 40).astype(float), 31 * k)
+    col = col * (1 + (0.05 * streak * (0.3 + 0.7 * flat) + 0.02 * grain))[..., None]
+    # viền rung nhẹ
+    dx = _noise((h, w), 90 * k, seed + 33) * 1.1 * k + 0.3 * k * math.sin(t * 2.2)
+    dy = _noise((h, w), 90 * k, seed + 34) * 1.1 * k
+    soft = ndi.gaussian_filter(ink.astype(float), 1.1 * k)
+    wob = ndi.map_coordinates(soft, [yy + dy, xx + dx], order=1) > 0.45
+    under = ink & ~wob
+    if under.any():
+        _, (iy, ix) = ndi.distance_transform_edt(ink, return_indices=True)
+        col[under] = col[iy[under], ix[under]]
+    col[wob] = col[wob] * 0.15 + np.array([30, 26, 24]) * 0.85
+    return Image.fromarray(np.clip(col, 0, 255).astype(np.uint8))
+STYLES["tron"] = tron
