@@ -24,6 +24,9 @@ description: Làm video YouTube cho kênh "Bình phẩm văn học" (tóm tắt 
 
 Folder gốc trên máy người dùng: `E:\AI cua toi\Bình phẩm văn học` (máy Windows, đang dùng). Người dùng từng muốn chuyển sang Mac `/Users/thanhngoc/Documents/Bình phẩm văn học` nhưng máy Mac chưa kết nối — dùng Mac nếu nó kết nối. Mỗi tác phẩm một thư mục con: `<Tác phẩm>/` chứa video, Excel, `anh/phan-canh/`, `code/`.
 
+## 0. Tạo folder ngay khi bắt đầu tập
+- Ngay sau khi chốt tác phẩm: tạo `E:\AI cua toi\Bình phẩm văn học\<Tên tác phẩm>\` (kèm `Voice\` có file hướng dẫn) và lưu từng bước (kịch bản Excel, phác thảo, bảng nhân vật, ảnh + code) vào đó, không đợi đến lúc xong video.
+
 ## 1. Nghiên cứu
 - Tra web để xác minh: năm xuất bản, tiểu sử tác giả gắn với tác phẩm, các chi tiết cốt truyện có con số/đồ vật/lời thoại. Không viết chi tiết nào chưa kiểm chứng.
 - Chỉ trích nguyên văn rất ngắn. Tác phẩm còn bản quyền thì kể lại bằng lời mình.
