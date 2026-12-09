@@ -362,7 +362,7 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
 # ---------------------------------------------------------------- TAY
 def _elbow(x1, y1, x2, y2, L):
     d = math.hypot(x2 - x1, y2 - y1)
-    L = max(L, d / 2 * 1.001)
+    L = max(L, d / 2 / 0.93)   # luôn gập khuỷu tối thiểu (~136°), kể cả khi chỉ tay thẳng
     a = math.atan2(y2 - y1, x2 - x1); th = math.acos(min(1.0, d / (2 * L)))
     c1 = (x1 + L * math.cos(a + th), y1 + L * math.sin(a + th))
     c2 = (x1 + L * math.cos(a - th), y1 + L * math.sin(a - th))

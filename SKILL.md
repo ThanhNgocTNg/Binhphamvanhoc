@@ -118,3 +118,4 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Dựng thử vài clip: `VIDDIR=video_test ONLY=2,17,35 FIG=minhhoa STYLE=tron PAINT_RES=720 python render.py <dự án> 0 1`.
 - Nhân vật luôn có 2 tay (tay sau buông sau thân). Không vẽ tay duỗi thẳng giơ chéo lên với bàn tay xòe phẳng (dễ giống kiểu chào phát xít): chỉ trỏ thì dùng bàn tay "point" ngang tầm vai; tay khai báo có thể thêm phần tử thứ 5: "open" | "point" | "fist".
 - Tay 2 đốt có khuỷu (minhhoa.arm, L = độ dài mỗi đốt). Thân 3/4, mặt nghiêng: tay GẦN ở mép sau thân, vẽ đè lên thân; tay XA ở mép trước, nằm sau thân, màu tối hơn. Tay khai báo thứ nhất = tay gần, thứ hai = tay xa.
+- Khuỷu luôn gập tối thiểu (~136°), kể cả khi chỉ tay thẳng: đốt tay tự dài ra để giữ đúng điểm chạm.
