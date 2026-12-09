@@ -3,7 +3,7 @@ Dùng: python render.py <thu_muc_du_an> <off> <step>   (chạy 2 tiến trình: 
 Thư mục dự án cần: script.py (SEG), shots.py (SHOTS), scenes_*.py (S = {câu_đầu: lambda: svg_body}),
 tùy chọn anh/phan-canh/canh_NNN.png cho cảnh không có trong S (chỉ zoom).
 Kết quả: <du_an>/video/cNNN.mp4 -> ghép bằng concat (xem SKILL.md)."""
-import subprocess, os, sys, io, re, glob, importlib
+import json, subprocess, os, sys, io, re, glob, importlib
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib
@@ -77,7 +77,32 @@ def is_comment(n):
     if k.startswith("Bình") or k.startswith("Kết"): return True
     a, b = SHOTS[n-1][0], SHOTS[n-1][1]   # lời chào của kênh
     return any("Chào mừng các bạn" in sents[i-1][1] for i in range(a, b+1))
+# ---- Giọng đọc thật: <du_an>/voice/timing.json (từ voice_align.py) → thời lượng cảnh + phụ đề khớp từng câu
+_TF = os.path.join(P, "voice", "timing.json")
+TIMING = json.load(open(_TF)) if os.path.exists(_TF) and os.environ.get("VOICE", "on") != "off" else None
+def _split_caps(txt):
+    if len(txt) < 110: return [txt]
+    parts = []; cur = ''
+    for p in re.split(r'(?<=[,:])\s+', txt):
+        if cur and len(cur)+len(p) > 100: parts.append(cur); cur = p
+        else: cur = (cur+' '+p).strip()
+    parts.append(cur); return parts
+def _shot_edges():
+    """Mốc đầu/cuối mỗi cảnh (giây, làm tròn theo khung hình) trên trục thời gian giọng đọc."""
+    T = TIMING; edges = [0.0]
+    for k in range(1, len(SHOTS)):
+        a = SHOTS[k][0]; edges.append((T[a-2][1] + T[a-1][0]) / 2)
+    edges.append(T[-1][1] + 1.5)
+    return [round(e*FPS)/FPS for e in edges]
 def shot_plan(n):
+    if TIMING:
+        E = _shot_edges(); t0, t1 = E[n-1], E[n]; a, b = SHOTS[n-1][0], SHOTS[n-1][1]; caps = []
+        for i in range(a, b+1):
+            s, e = TIMING[i-1]; txt = sents[i-1][1]; nxt = TIMING[i][0] if i < len(TIMING) else e + 1.0
+            e2 = min(nxt, e + 0.35); parts = _split_caps(txt); tot = sum(syl(p) for p in parts); u = s
+            for p in parts:
+                d = (e - s) * syl(p) / tot; caps.append((p, u - t0, (u + d if p is not parts[-1] else e2) - t0)); u += d
+        return caps, t1 - t0
     a, b = SHOTS[n-1][0], SHOTS[n-1][1]; caps = []; t = 0.15
     for i in range(a, b+1):
         txt = sents[i-1][1]; d = syl(txt)/WPM*60; parts = [txt]
@@ -161,9 +186,16 @@ def finish(name, clipdir="video"):
     lst = os.path.join(P, "list.txt")
     open(lst, "w").write("".join(f"file '{os.path.join(P, clipdir, f'c{n:03d}.mp4')}'\n" for n in range(1, len(SHOTS)+1)))
     out = os.path.join(P, name + ".mp4")
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',lst,'-i',os.path.join(P,'sfx.wav'),
+    aud = os.path.join(P, 'sfx.wav')
+    if TIMING:   # trộn giọng đọc (to, rõ) với hiệu ứng (nhỏ lại, tự hạ thêm khi đang có lời)
+        aud = os.path.join(P, 'mix.wav')
+        subprocess.run(['ffmpeg','-y','-loglevel','error','-i',os.path.join(P,'sfx.wav'),'-i',os.path.join(P,'voice','voice.wav'),
+                        '-filter_complex','[1:a]aresample=44100,pan=stereo|c0=c0|c1=c0,asplit=2[v][vk];[0:a]aresample=44100,volume=0.55[s];'
+                        '[s][vk]sidechaincompress=threshold=0.03:ratio=4:attack=20:release=400[sd];[v][sd]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[o]',
+                        '-map','[o]',aud], check=True)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',lst,'-i',aud,
                     '-vf',f"subtitles={os.path.join(P,'subs.ass')}",'-map','0:v','-map','1:a','-c:v','libx264','-crf','23','-preset','veryfast',
-                    '-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-shortest',out], check=True)
+                    '-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest',out], check=True)
     return out, log
 if __name__ == '__main__':
     os.makedirs(os.path.join(P, VD), exist_ok=True)

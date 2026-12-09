@@ -139,3 +139,11 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Vẽ CHI TIẾT từng cảnh: đạo cụ đúng nghề (biển vật chứng, đèn flash pháp y, băng phong tỏa, đèn xe cảnh sát...), hành động cụ thể của từng người.
   Cảnh chết chóc: thi thể quấn bạt buộc dây (helpers.bundle), có thể lộ một bàn tay tái (hand_out) — không máu, không vết thương.
 - Tay buông: khuỷu luôn hơi ra SAU, bàn tay ở trước vai một chút (không bẻ ngược tay ra sau). Âm thanh: KHÔNG dùng tiếng đám đông xì xào cho cảnh họp/thảo luận (người dùng không thích).
+
+## Giọng đọc thật (người dùng gửi mp3)
+- File giọng đặt ở `<du_an>/voice/`. Khớp câu: `python scripts/voice_align.py <du_an> voice/a.mp3 1 voice/b.mp3 19`
+  (mỗi file kèm số đoạn kịch bản bắt đầu). Dò khoảng lặng: ≥0,95 s = ranh giới đoạn văn (phải khớp số đoạn văn), trong đoạn văn
+  chọn ranh giới câu bằng quy hoạch động theo số âm tiết. Ra `voice/voice.wav` + `voice/timing.json`, in câu nào lệch.
+- Có timing.json thì render tự lấy thời lượng cảnh + phụ đề theo giọng thật (mốc cảnh = giữa khoảng lặng), phải DỰNG LẠI mọi clip;
+  `finish` trộn giọng + hiệu ứng (hiệu ứng 55%, tự hạ khi có lời). Tắt: `VOICE=off`.
+- Người dùng dùng Vbee (giọng họ chọn tốn 2 điểm/ký tự). Khuyên tạo từng đoạn, dùng "Từ điển" cho tên riêng.
