@@ -17,7 +17,7 @@ S[98] = lambda: (rect(0, 0, 1280, 720, "#2A2E44") + path(f"M200 650 Q400 {360} {
 # ---------------- 16 Tóm tắt 9 ----------------
 S[100] = lambda: (office(False) + figure(640, 720, 1.2, "kitami", "sly", "stand") + poly([(640, 720), (1280, 680), (1280, 720)], "#141418", 0, 0.5)
                   + (circ(612, 300, 30, "#F4F6F6", 0, 0.8) if (tt() % 3) < 0.3 else ""))
-S[102] = lambda: (rect(0, 0, 1280, 720, "#1E2236") + figure(640, 790, 1.5, "kitami", "sly", "bust", arms=[(80, 60, 160, -80)]) + phone(830, 380, 0.9, False, True))
+S[102] = lambda: (rect(0, 0, 1280, 720, "#1E2236") + figure(640, 790, 1.5, "kitami", "sly", "bust", arms=[(80, 60, 120, -60, "phone")]))
 S[103] = lambda: (dark_room() + figure(420, 700, 1.0, "reiko", "angry", "squat") + cuffs(470, 560, 0.8) + figure(880, 700, 1.05, "kitami", "sly", "stand", flip=True, arms=[(40, 40, 230, 40, "point")])
                   + gun_shape(660, 450, 0.8, 180) + circ(640, 120, 60, "#F2E2A0", 0, 0.25 + 0.1 * math.sin(tt() * 5)))
 VG[103] = NOVORT
@@ -37,7 +37,7 @@ VG[114] = NOVORT
 # ---------------- 18 Tóm tắt 11 ----------------
 S[116] = lambda: (tokyo_night(False) + figure(walk(700, 50), 700, 0.9, "reiko", "stern", "stand") + figure(walk(380, 50), 700, 0.85, "ioka", "smile", "stand", nod=-6))
 VG[116] = dict(vortices=[(400, 120, 200, 1), (950, 140, 220, -1)])
-S[118] = lambda: (dark_room() + flashlight(1000, 360, 200 + 10 * math.sin(tt() * 2)) + figure(1000, 700, 1.0, "ioka", "angry", "stand", flip=True, arms=[(40, 40, 200, 0)])
+S[118] = lambda: (dark_room() + figure(1000, 700, 1.0, "ioka", "angry", "stand", flip=True, arms=[(40, 40, 130 + 10 * math.sin(tt() * 2), 110, "flashlight")])
                   + figure(1160, 700, 1.0, "gantetsu", "angry", "stand", flip=True) + figure(360, 700, 0.85, "reiko", "shock", "squat"))
 VG[118] = NOVORT
 S[120] = lambda: (dark_room() + figure(520 + min(120, tt() * 60), 700, 0.95, "yukari", "angry", "stand", nod=-14) + figure(860, 700, 1.0, "kitami", "shock", "stand", flip=True)
@@ -57,7 +57,7 @@ VG[129] = NOVORT
 S[132] = lambda: (rect(0, 0, 1280, 720, "#3A4256") + glow(820, 300, 360, "#FFD9A0", 0.5) + scales(820, 280, 1.5, 12 * math.sin(tt() * 1.4)) + label(640, 400, "luật lệ", 30) + label(1000, 400, "công lý", 30))
 
 # ---------------- 20 Bình phẩm 6 ----------------
-S[135] = lambda: (office(False) + badge(820, 220, 1.0) + figure(820, 720, 1.0, "kitami", "sly", "stand") + poly([(820, 720), (1280, 690), (1280, 720)], "#141418", 0, 0.5))
+S[135] = lambda: (office(False) + figure(820, 720, 1.0, "kitami", "sly", "stand", arms=[(40, 40, 100, 44, "badge")]) + poly([(820, 720), (1280, 690), (1280, 720)], "#141418", 0, 0.5))
 S[137] = lambda: (rect(0, 0, 1280, 720, "#3A3E58") + stairs_pair(460, 680, 5, 140, 90) + figure(1020, 320, 0.55, "kitami", "sly", "stand") + "".join(g(figure(0, 0, 0.3, w, "worry", "stand"), f"translate({x},700)") for x, w in [(500, "dan1"), (580, "reiko"), (660, "otsuka")]))
 S[138] = lambda: (rect(0, 0, 1280, 720, "#3A4256") + glow(820, 400, 380, "#FFD9A0", 0.4) + stairs_pair(460, 640, 4, 170, 110) + "".join(label(560 + i * 136, 610 - i * 110, t, 24) for i, t in enumerate(["nữ", "nam", "cơ sở", "tinh hoa"])))
 S[140] = lambda: (rect(0, 0, 1280, 720, "#2A2E44") + stairs_pair(460, 640, 4, 110, 100, "#6A88A8") + stairs_pair(840, 640, 4, 110, 100, "#A84A4A") + label(620, 120, "ngành cảnh sát", 26) + label(1020, 120, "kẻ giết người", 26))

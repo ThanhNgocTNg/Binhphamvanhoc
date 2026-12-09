@@ -30,7 +30,7 @@ S[17] = lambda: (rect(0, 0, 1280, 720, "#5A1820") + glow(640, 300, 520, "#FF3355
 
 # ---------------- 4 Tóm tắt 1 ----------------
 S[19] = lambda: (sky() + rect(560, 80, 520, 480, "#3A4458", 6) + "".join(rect(600 + i * 90, 120 + j * 70, 50, 40, "#F2D060" if (i * 3 + j) % 4 == 0 else "#2A3448", 0) for i in range(5) for j in range(6)) + glow(820, 300, 320, "#F2D060", 0.12)
-                 + rect(0, 560, 1280, 160, "#8A8A86") + figure(380, 700, 1.1, "reiko", "stern", "stand") + badge(500, 380, 0.4))
+                 + rect(0, 560, 1280, 160, "#8A8A86") + figure(380, 700, 1.1, "reiko", "stern", "stand", arms=[(40, 40, 104, 46, "badge")]))
 S[21] = lambda: (office() + desk(180, 520, 920) + "".join(figure(x, 540, 0.75, w, {"kikuta": "focus", "ishikura": "tired", "yuda": "think", "otsuka": "focus"}[w], "sit", nod=5 * math.sin(tt() + x)) for x, w in [(300, "kikuta"), (520, "ishikura"), (760, "yuda"), (980, "otsuka")])
                  + figure(1160, 700, 0.95, "reiko", "stern", "stand", flip=True))
 S[23] = lambda: (office() + figure(400, 720, 1.1, "kikuta", "calm", "stand", flip=False) + figure(880, 720, 1.05, "otsuka", "smile", "stand", flip=True, arms=[(40, 40, 130, 20)])
@@ -42,7 +42,7 @@ S[25] = lambda: (bg_rays(["#1E2C46", "#2C4066"], 640, 760) + glow(640, 330, 300,
 S[27] = lambda: (rect(0, 0, 1280, 720, "#1E2236") + glow(830, 260, 220, "#FFD9A0", 0.4) + badge(830, 260, 1.2) + label(830, 520, "TIỂU THUYẾT CẢNH SÁT", 28, "#E9DCC0"))
 # Các tổ tranh cãi trước bảng: Kikuta ôm tập hồ sơ, Gantetsu chỉ tay cãi lại, Yuda chống nạnh (không giơ tay thẳng)
 S[29] = lambda: (office() + board(520, 100, 560, 300)
-    + figure(600, 720, 0.8, "kikuta", "angry", "stand", arms=[(30, 40, 80, 110, "fist"), (-20, 40, 60, 120, "fist")]) + rect(620, 560, 70, 90, "#C8B48A", 4) + line(628, 580, 680, 580, 3) + line(628, 600, 670, 600, 3)
+    + figure(600, 720, 0.8, "kikuta", "angry", "stand", arms=[(30, 40, 62, 112, "folder"), (-20, 40, 58, 122, "fist")])
     + figure(860, 720, 0.8, "gantetsu", "angry", "stand", flip=True, arms=[(40, 40, 170, 30, "point")])
     + figure(1080, 720, 0.8, "yuda", "suspect", "stand", flip=True, arms=[(30, 40, 70, 130, "fist"), (-30, 40, -60, 130, "fist")]))
 S[30] = lambda: (rect(0, 0, 1280, 720, "#262E3E") + rect(560, 80, 160, 520, "#4A5468", 5) + glow(640, 520, 200, "#FFE0A0", 0.35) + rect(574, 520 - min(380, tt() * 120), 132, 140, "#E8C45A", 4) + label(640, 660, "tinh hoa", 30)

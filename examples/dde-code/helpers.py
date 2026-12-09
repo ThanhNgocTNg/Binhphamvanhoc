@@ -9,7 +9,7 @@ def tt(): return getattr(lib, "TL", lib.T)  # thời gian cục bộ của cản
 
 # Ngày/đêm theo tình tiết (câu đầu của cảnh -> "day" | "dawn" | "night"); mặc định "day".
 TOD_MAP = {
-    1: "dawn", 2: "dawn", 3: "dawn",          # sáng sớm phát hiện thi thể
+    1: "dawn", 2: "dawn", 3: "dawn", 35: "dawn",        # sáng sớm phát hiện thi thể
     5: "night", 6: "night", 7: "night",       # bí ẩn dưới đáy hồ, Tokyo về đêm
     21: "night",                               # tổ Himekawa làm việc khuya (đã duyệt)
     40: "night", 45: "night", 51: "night", 56: "night", 58: "night", 59: "night",
@@ -220,3 +220,27 @@ def neon(x, y, txt, col="#FF3355", size=34):
 def police_lights(x, y):
     k = (tt() * 2) % 1 < 0.5
     return glow(x - 30, y, 160, "#FF2A3A" if k else "#2A6AFF", 0.55, 90) + rect(x - 60, y - 10, 120, 22, "#1E1E26", 3) + rect(x - 56, y - 8, 52, 18, "#FF2A3A" if k else "#5A1A22", 0) + rect(x + 4, y - 8, 52, 18, "#2A6AFF" if not k else "#1A2A5A", 0)
+
+# ---- hiện trường: thi thể quấn bạt, bàn tay thò ra, biển vật chứng (không máu, không vết thương)
+def bundle(x, y, s=1.0):
+    import minhhoa as M
+    P = [(-200, -10), (-190, -40), (-150, -52), (-110, -44), (-80, -58), (40, -60), (150, -44), (210, -30), (236, -14), (232, 14), (200, 26), (40, 34), (-80, 30), (-150, 34), (-196, 22)]
+    out = M.shape(P, "#2E6AC0") + M.blob([(-150, 0), (40, 10), (200, 6), (190, 24), (40, 30), (-150, 28)], "#1E4A8A", 0.55)
+    for bx in (-120, -10, 120, 196):
+        out += M.stroke([(bx - 6, -52 if bx < 150 else -36), (bx + 4, 0), (bx - 2, 30 if bx < 150 else 22)], 6, "#C8B890")
+    out += M.stroke([(-180, -20), (-60, -40), (100, -42), (220, -20)], 3, "#9AC0F0", 0.6)
+    out += M.stroke([(-140, 10), (0, -6), (160, 0)], 3, "#1A3A70", 0.7)
+    return g(out, f"translate({x},{y}) scale({s})")
+
+def hand_out(x, y):
+    import minhhoa as M
+    pts = [(x, y - 8), (x + 30, y - 10), (x + 52, y - 4), (x + 74, y - 2), (x + 76, y + 6), (x + 52, y + 8), (x + 30, y + 10), (x, y + 8)]
+    return (M.shape(pts, "#D4CCC6", 4, off=False) + M.stroke([(x + 50, y - 3), (x + 72, y + 1)], 2.2) + M.stroke([(x + 48, y + 3), (x + 70, y + 5)], 2.2)
+            + M.stroke([(x + 36, y - 9), (x + 46, y - 16)], 3))
+
+def marker(x, y, n):
+    return poly([(x - 16, y), (x + 16, y), (x + 8, y - 34), (x - 8, y - 34)], "#F2C230", 3) + text(x, y - 8, str(n), 18, INK, bold=True)
+
+def camera_flash(x, y):
+    k = (tt() % 2.3) < 0.12
+    return glow(x, y, 260 if k else 150, "#EEF4FF", 0.7 if k else 0.22)

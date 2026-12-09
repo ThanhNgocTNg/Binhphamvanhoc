@@ -5,7 +5,7 @@ NOVORT = dict(vortices=[])
 
 # ---------------- 8 Bình phẩm 2 ----------------
 S[46] = lambda: (rect(0, 0, 820, 720, "#4A3024") + glow(640, 320, 320, "#FFD9A0", 0.45) + rect(820, 0, 460, 720, "#1A1E30") + figure(640, 790, 1.2, "reiko", "think", "bust") + text(640, 140, "?", 110, "#F2D060", bold=True)
-                 + figure(1060, 790, 1.2, "gantetsu", "sly", "bust", flip=True) + money(1060, 640, 0.6))
+                 + figure(1060, 790, 1.2, "gantetsu", "sly", "bust", flip=True, arms=[(60, 60, 120, 150, "money")]))
 S[48] = lambda: (rect(0, 0, 1280, 720, "#5A6070") + figure(walk(480, 80), 700, 0.9, "reiko", "angry", "stand", nod=-10) + figure(1080, 700, 0.95, "gantetsu", "sly", "stand", flip=True, arms=[(40, 40, 160, 40)])
                  + path(f"M900 520 Q1000 {420+30*math.sin(tt()*2)} 1280 480", w=5, col="#C9A06A"))
 S[51] = lambda: (rect(0, 0, 1280, 720, "#141626") + ell(840, 380, 300, 200, "#1E2236", 0) + "".join(g(ell(0, 0, 50, 22, "#E8E4D8", 3) + circ(0, 0, 12, "#141418", 0), f"translate({x},{y})", 0.6 + 0.4 * abs(math.sin(tt() + x)))
@@ -33,7 +33,7 @@ VG[63] = NOVORT
 
 # ---------------- 11 Tóm tắt 6 ----------------
 S[65] = lambda: (sky(True) + buildings(560) + rect(300, 220, 680, 340, "#3A3E58", 6) + text(640, 290, "LIVE HOUSE", 46, "#6A6E88", bold=True) + rect(580, 400, 120, 160, "#141626", 4)
-                 + rect(0, 560, 1280, 160, "#2A2A36") + figure(walk(200, 60), 700, 0.85, "otsuka", "focus", "stand", arms=[(40, 40, 110, -40)]) + phone(walk(310, 60), 410, 0.4))
+                 + rect(0, 560, 1280, 160, "#2A2A36") + figure(walk(200, 60), 700, 0.85, "otsuka", "focus", "stand", arms=[(40, 40, 14, -40, "phone")]))
 S[68] = lambda: (live_house(True) + (circ(700, 360, 80 + 30 * math.sin(tt() * 20), "#F8EEB0", 0, 0.6) if 1.5 < tt() < 1.8 else "") + rect(640, min(600, 360 + tt() * 80), 70, 50, "#C9A06A", 3))
 VG[68] = NOVORT
 S[70] = lambda: (live_house(True, min(0.6, 0.1 + tt() * 0.05)) + "".join(line(820 - i * 90, 650, 860 - i * 90, 650, 6, "#8A8EA8") for i in range(3)))

@@ -133,3 +133,8 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Khuỷu luôn gập tối thiểu (~136°), kể cả khi chỉ tay thẳng: đốt tay tự dài ra để giữ đúng điểm chạm.
 - Ví dụ đầy đủ theo chuẩn mới: `examples/dde-code/` (Dâu Đêm Đoạt Mệnh: script.py có GRADE, helpers.py có TOD_MAP + đèn, scenes_*.py, sketch.py).
 - Bảng nhân vật / biểu cảm để người dùng duyệt: dựng bằng `lib.figure` + `styles.tron` (xem cách làm trong phiên 09/12/2026), gửi trước khi vẽ đủ cảnh của tác phẩm mới.
+- **Đồ vật phải được CẦM bằng tay, không lơ lửng.** Tay khai báo phần tử thứ 5 là tên đồ vật: pen, notebook, folder, flashlight (tự rọi chùm sáng theo cánh tay),
+  phone, money, envelope, badge (thẻ ngành), paper, cup; "glove" = bàn tay đeo găng cao su xanh (pháp y). Ghi chép: tay PHẢI cầm bút (tay gần khi nhân vật
+  quay sang phải), tay kia cầm sổ: `arms=[(30,40,46,104,"pen"), (40,40,66,132,"notebook")]`. Người dẫn chuyện: tay phải cầm bút khoa, tay trái ôm sách.
+- Vẽ CHI TIẾT từng cảnh: đạo cụ đúng nghề (biển vật chứng, đèn flash pháp y, băng phong tỏa, đèn xe cảnh sát...), hành động cụ thể của từng người.
+  Cảnh chết chóc: thi thể quấn bạt buộc dây (helpers.bundle), có thể lộ một bàn tay tái (hand_out) — không máu, không vết thương.

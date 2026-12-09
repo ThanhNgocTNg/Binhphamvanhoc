@@ -360,6 +360,53 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     return lib.g("".join(out), f"translate({x},{y}) scale({sx},{s}) rotate({nod} 0 140)", op)
 
 # ---------------------------------------------------------------- TAY
+PROPS = ("pen", "notebook", "folder", "flashlight", "phone", "money", "envelope", "badge", "paper", "cup")
+
+def _prop(kind, x, y, a, P):
+    """Đồ vật cầm trên tay. Trả về (phần nằm sau ngón tay, phần nằm trước)."""
+    I = lib.INK
+    if kind == "notebook":   # sổ tay gáy lò xo, cầm ở mép dưới
+        b = shape([(x - 22, y - 78), (x + 38, y - 82), (x + 42, y + 4), (x - 18, y + 8)], "#ECE4D0", 4, off=False)
+        b += "".join(stroke([(x - 12, y - 60 + i * 14), (x + 30, y - 62 + i * 14)], 2, "#8A98B0") for i in range(5))
+        b += "".join(lib.circ(x - 18 + i * 10, y - 80, 3.2, "none", 2) for i in range(6))
+        return b, ""
+    if kind == "pen":        # bút bi: thân dài, ngòi chĩa xuống phía trước
+        d = stroke([P(-26, -26), P(14, 18)], 7, "#2A3A6A") + stroke([P(14, 18), P(22, 26)], 3.5, I)
+        return "", d
+    if kind == "folder":
+        b = shape([(x - 10, y - 96), (x + 62, y - 96), (x + 66, y + 10), (x - 6, y + 14)], "#C8A868", 4, off=False)
+        b += shape([(x + 4, y - 104), (x + 30, y - 104), (x + 34, y - 94), (x + 2, y - 94)], "#C8A868", 3, off=False)
+        b += "".join(stroke([(x + 4, y - 74 + i * 16), (x + 50, y - 74 + i * 16)], 2, "#8A7040") for i in range(3))
+        return b, ""
+    if kind == "flashlight":
+        b = stroke([P(-6, 0), P(70, 0)], 20, I) + stroke([P(-4, 0), P(68, 0)], 13, "#3A3E4A") + stroke([P(70, 0), P(80, 0)], 26, I) + stroke([P(70, 0), P(78, 0)], 19, "#FFF2C0")
+        return b, ""
+    if kind == "phone":      # điện thoại dựng đứng, màn hình sáng
+        b = shape([(x - 4, y - 64), (x + 26, y - 64), (x + 28, y + 2), (x - 2, y + 2)], "#1E2028", 4, off=False)
+        b += lib.rect(x + 1, y - 58, 22, 48, "#8EC8F0", 0) + lib.circ(x + 12, y - 4, 2.5, "#5A5E6A", 0)
+        return b, ""
+    if kind == "money":      # xấp tiền có đai
+        b = "".join(shape([(x - 18, y - 30 + i * 6), (x + 58, y - 34 + i * 6), (x + 60, y + 2 + i * 6), (x - 16, y + 6 + i * 6)], "#D8DCC0", 3, off=False) for i in range(3))
+        b += lib.rect(x + 14, y - 26, 14, 44, "#B84A3A", 0) + lib.circ(x + 44, y - 10, 8, "none", 2)
+        return b, ""
+    if kind == "envelope":
+        b = shape([(x - 14, y - 46), (x + 60, y - 50), (x + 62, y + 4), (x - 12, y + 8)], "#C9A06A", 4, off=False)
+        b += stroke([(x - 14, y - 46), (x + 24, y - 18), (x + 60, y - 50)], 2.5)
+        return b, ""
+    if kind == "badge":      # thẻ ngành cảnh sát Nhật: bìa da đen mở, huy hiệu vàng, ảnh thẻ
+        b = shape([(x - 6, y - 74), (x + 46, y - 76), (x + 48, y + 2), (x - 4, y + 4)], "#16141A", 4, off=False)
+        b += lib.rect(x + 2, y - 68, 36, 26, "#E8E2D4", 2) + lib.circ(x + 21, y - 22, 13, "#D8B44A", 3) + lib.circ(x + 21, y - 22, 5, "#8A6A20", 0)
+        return b, ""
+    if kind == "paper":
+        b = shape([(x - 14, y - 84), (x + 46, y - 86), (x + 50, y + 6), (x - 10, y + 8)], "#F4F0E4", 4, off=False)
+        b += "".join(stroke([(x - 4, y - 70 + i * 12), (x + 38, y - 72 + i * 12)], 2, "#9A9A9A") for i in range(6))
+        return b, ""
+    if kind == "cup":
+        b = shape([(x - 6, y - 36), (x + 34, y - 36), (x + 30, y + 6), (x - 2, y + 6)], "#ECE6DA", 4, off=False)
+        b += stroke([(x + 4, y - 50), (x + 8, y - 60), (x + 4, y - 70)], 2.5, "#C8C8C8", 0.7)
+        return b, ""
+    return "", ""
+
 def _elbow(x1, y1, x2, y2, L):
     d = math.hypot(x2 - x1, y2 - y1)
     L = max(L, d / 2 / 0.93)   # luôn gập khuỷu tối thiểu (~136°), kể cả khi chỉ tay thẳng
@@ -372,6 +419,7 @@ def _elbow(x1, y1, x2, y2, L):
 def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877", kind="open", L=None):
     """Tay hai đốt: vai → khuỷu → cổ tay (L = độ dài mỗi đốt; khoảng cách ngắn thì khuỷu gập)."""
     w = w * 0.78
+    if kind == "glove": skin, kind = "#7AA8D8", "open"     # găng tay cao su xanh (pháp y)
     if L is None: L = math.hypot(x2 - x1, y2 - y1) / 2 * 1.04
     ex, ey = _elbow(x1, y1, x2, y2, L)
     d1 = f"M{x1:.1f} {y1:.1f} L{ex:.1f} {ey:.1f}"; d2 = f"M{ex:.1f} {ey:.1f} L{x2:.1f} {y2:.1f}"
@@ -388,8 +436,17 @@ def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877", kind="open", L=Non
     out += (f'<line x1="{cx1:.1f}" y1="{cy1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{lib.INK}" stroke-width="{w*0.9+9:.1f}" stroke-linecap="round"/>'
             f'<line x1="{cx1:.1f}" y1="{cy1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{CUFF}" stroke-width="{w*0.9-1:.1f}" stroke-linecap="round"/>')
     if hand:
+        if kind == "flashlight": a = math.atan2(y2 - y1, x2 - x1)   # đèn pin chĩa theo cả cánh tay (rọi xuống)
         ca, sa = math.cos(a), math.sin(a)
         def P(u, v): return (x2 + ca * u - sa * v, y2 + sa * u + ca * v)
+        if kind in PROPS:      # cầm đồ vật: đồ vật + nắm tay ôm lấy nó
+            back, front = _prop(kind, x2, y2, a, P)
+            fist = shape([P(4, -12), P(24, -13), P(32, -2), P(26, 12), P(8, 12)], skin, 4, off=False) + stroke([P(18, -8), P(20, 8)], 2.2)
+            beam = ""
+            if kind == "flashlight":
+                ex, ey = P(78, 0); bx, by = P(720, 0); px, py = -sa * 150, ca * 150
+                beam = f'<path d="M{ex:.1f} {ey:.1f} L{bx+px:.1f} {by+py:.1f} L{bx-px:.1f} {by-py:.1f}Z" fill="#F8EEB0" opacity="0.3"/>'
+            return beam + out + back + fist + front
         if kind == "point":    # nắm tay, ngón trỏ chỉ
             out += shape([P(4, -11), P(22, -12), P(30, -4), P(28, 10), P(10, 12)], skin, 4, off=False)
             out += shape([P(24, -10), P(52, -9), P(54, -3), P(26, -2)], skin, 3.5, off=False)
@@ -700,15 +757,15 @@ def narrator_front(t, talking=False, who="nv2"):
     out.append(shape([(-26, 0), (-24, -40), (24, -40), (26, 0)], sk, 4))
     out.append(shape([(-44, -8), (44, -8), (30, 14), (-30, 14)], CUFF, 4, off=False))
     out.append(lib.g(face_front(who, "calm", talking, t), f"translate(0,-150) scale(0.82) rotate({tilt:.2f} 0 140)"))
-    # tay trái (phía khán giả nhìn bên trái) ôm sách
+    # tay TRÁI của nhân vật (bên phải màn hình) ôm sách
     bob = 4 * math.sin(t * 1.1)
-    out.append(arm(-150, 60, -120, 200 + bob, coat, w=40, hand=False))
-    out.append(lib.g(lib.book_prop(0, 0, 0.9), f"translate(-95,{235+bob:.1f})"))
-    # tay phải cầm bút, khoa theo nhịp nói
+    out.append(arm(150, 60, 120, 200 + bob, coat, w=40, hand=False))
+    out.append(lib.g(lib.book_prop(0, 0, 0.9), f"translate(95,{235+bob:.1f})"))
+    # tay PHẢI của nhân vật (bên trái màn hình) cầm bút, khoa theo nhịp nói
     if talking:
-        hx = 175 + 30 * math.sin(t * 2.7); hy = 40 - 55 * abs(math.sin(t * 2.1)); pr = 25 + 25 * math.sin(t * 3.3)
+        hx = -135 - 25 * math.sin(t * 2.7); hy = 40 - 55 * abs(math.sin(t * 2.1)); pr = -25 - 25 * math.sin(t * 3.3)
     else:
-        hx = 160 + 4 * math.sin(t); hy = 150; pr = 20
-    out.append(arm(150, 60, hx, hy, coat, w=40))
-    out.append(lib.g(lib.pen_prop(0, 0, 1.1, pr), f"translate({hx+18:.1f},{hy+4:.1f})"))
+        hx = -140 - 4 * math.sin(t); hy = 150; pr = -20
+    out.append(arm(-150, 60, hx, hy, coat, w=40))
+    out.append(lib.g(lib.pen_prop(0, 0, 1.1, pr), f"translate({hx-18:.1f},{hy+4:.1f}) scale(-1,1)"))
     return "".join(out)
