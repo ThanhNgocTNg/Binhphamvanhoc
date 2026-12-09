@@ -581,7 +581,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
     kk = 1.9 if pose == "bust" else 1.0
     shk = B[0] * kk; sy = top + 30 * kk
     L = (70 if pose == "sit" else 78 * h) * kk
-    N = (-0.45 * shk, sy); F = (0.5 * shk, sy)
+    N = (-0.8 * shk, sy + 6 * kk); F = (0.72 * shk, sy + 4 * kk)   # khớp vai, không sát cổ
     cw = 34 * B[5] * (1.4 if pose == "bust" else 1.0); fc = _mix(coat, "#000000", 0.25); fs = _mix(sk, "#000000", 0.12)
     A = list(arms or [])
     # tay khai báo kiểu "buông xuôi hơi chếch" (cảnh cũ) → để tay tự nhiên có khuỷu thay vì một đường chéo ngang ngực
@@ -593,15 +593,15 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
         near = arm(N[0], N[1], a0[2] + dx, top + a0[3] + dy, coat, w=cw, skin=sk, kind=a0[4] if len(a0) > 4 else "open", L=max(L, 0))
     elif pose in ("stand", "sit"):
         if talk:   # khoa tay: cẳng tay gập lên ở khuỷu, đưa ra trước theo nhịp
-            hx = 0.25 * shk + 34 + 22 * math.sin(lib.T * 2.6); hy = sy + 70 - 36 * abs(math.sin(lib.T * 3.1))
+            hx = 0.1 * shk + 40 + 22 * math.sin(lib.T * 2.6); hy = sy + 70 - 36 * abs(math.sin(lib.T * 3.1))
         else:
-            hx = -0.55 * shk - B[3] * 0.3; hy = sy + 1.78 * L + 3 * math.sin(lib.T * 1.1)
+            hx = -0.92 * shk - B[3] * 0.3; hy = sy + 1.78 * L + 3 * math.sin(lib.T * 1.1)
         near = arm(N[0], N[1], hx, hy, coat, w=cw, skin=sk, L=L)
     if len(A) > 1:
         a1 = A[1]; dx, dy = jig(1)
         far = arm(F[0], F[1], a1[2] + dx * 0.6, top + a1[3] + dy * 0.6, fc, w=cw * 0.95, skin=fs, kind=a1[4] if len(a1) > 4 else "open", L=L)
     elif pose in ("stand", "sit"):
-        far = arm(F[0], F[1], 0.62 * shk + B[3] * 0.2, sy + 1.76 * L + 3 * math.sin(lib.T * 1.2 + 1), fc, w=cw * 0.95, skin=fs, L=L)
+        far = arm(F[0], F[1], 0.8 * shk + B[3] * 0.2, sy + 1.76 * L + 3 * math.sin(lib.T * 1.2 + 1), fc, w=cw * 0.95, skin=fs, L=L)
     br = 1 + 0.012 * math.sin(lib.T * 2.0 + lib._ph(x, y))
     return lib.g(lo + far + up + near, f"translate({x},{y}) scale({f*s},{s*br})", op)
 
