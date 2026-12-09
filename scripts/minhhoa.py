@@ -360,18 +360,33 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     return lib.g("".join(out), f"translate({x},{y}) scale({sx},{s}) rotate({nod} 0 140)", op)
 
 # ---------------------------------------------------------------- TAY
-def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877", kind="open"):
+def _elbow(x1, y1, x2, y2, L):
+    d = math.hypot(x2 - x1, y2 - y1)
+    L = max(L, d / 2 * 1.001)
+    a = math.atan2(y2 - y1, x2 - x1); th = math.acos(min(1.0, d / (2 * L)))
+    c1 = (x1 + L * math.cos(a + th), y1 + L * math.sin(a + th))
+    c2 = (x1 + L * math.cos(a - th), y1 + L * math.sin(a - th))
+    if abs(c1[1] - c2[1]) > 6: return c1 if c1[1] > c2[1] else c2     # khuỷu chĩa xuống
+    return c1 if c1[0] < c2[0] else c2                                 # tay buông: khuỷu hơi ra sau
+
+def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877", kind="open", L=None):
+    """Tay hai đốt: vai → khuỷu → cổ tay (L = độ dài mỗi đốt; khoảng cách ngắn thì khuỷu gập)."""
     w = w * 0.78
-    a = math.atan2(y2 - y1, x2 - x1); L = math.hypot(x2 - x1, y2 - y1)
-    # khuỷu hơi cong
-    mx, my = (x1 + x2) / 2 - math.sin(a) * L * 0.08, (y1 + y2) / 2 + math.cos(a) * L * 0.08
-    d = f"M{x1:.1f} {y1:.1f} Q{mx:.1f} {my:.1f} {x2:.1f} {y2:.1f}"
-    out = (f'<path d="{d}" fill="none" stroke="{lib.INK}" stroke-width="{w+11:.1f}" stroke-linecap="round"/>'
-           f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{w:.1f}" stroke-linecap="round" transform="translate(3,2)"/>')
-    # cổ tay áo trắng
+    if L is None: L = math.hypot(x2 - x1, y2 - y1) / 2 * 1.04
+    ex, ey = _elbow(x1, y1, x2, y2, L)
+    d1 = f"M{x1:.1f} {y1:.1f} L{ex:.1f} {ey:.1f}"; d2 = f"M{ex:.1f} {ey:.1f} L{x2:.1f} {y2:.1f}"
+    out = (f'<path d="{d1}" stroke="{lib.INK}" stroke-width="{w+11:.1f}" stroke-linecap="round" fill="none"/>'
+           f'<path d="{d2}" stroke="{lib.INK}" stroke-width="{w+9:.1f}" stroke-linecap="round" fill="none"/>'
+           f'<path d="{d1}" stroke="{col}" stroke-width="{w:.1f}" stroke-linecap="round" fill="none" transform="translate(2,1.5)"/>'
+           f'<path d="{d2}" stroke="{col}" stroke-width="{w*0.9:.1f}" stroke-linecap="round" fill="none" transform="translate(2,1.5)"/>')
+    # nếp nhăn ở khuỷu
+    bx, by = (x1 + x2) / 2, (y1 + y2) / 2
+    if math.hypot(ex - bx, ey - by) > 8:
+        out += stroke([(ex + (bx - ex) * 0.25 - 4, ey + (by - ey) * 0.25 - 2), (ex + (bx - ex) * 0.12, ey + (by - ey) * 0.12 + 4)], 2.2, None, 0.6)
+    a = math.atan2(y2 - ey, x2 - ex)
     cx1, cy1 = x2 - math.cos(a) * 10, y2 - math.sin(a) * 10
-    out += (f'<line x1="{cx1:.1f}" y1="{cy1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{lib.INK}" stroke-width="{w+9:.1f}" stroke-linecap="round"/>'
-            f'<line x1="{cx1:.1f}" y1="{cy1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{CUFF}" stroke-width="{w-1:.1f}" stroke-linecap="round"/>')
+    out += (f'<line x1="{cx1:.1f}" y1="{cy1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{lib.INK}" stroke-width="{w*0.9+9:.1f}" stroke-linecap="round"/>'
+            f'<line x1="{cx1:.1f}" y1="{cy1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{CUFF}" stroke-width="{w*0.9-1:.1f}" stroke-linecap="round"/>')
     if hand:
         ca, sa = math.cos(a), math.sin(a)
         def P(u, v): return (x2 + ca * u - sa * v, y2 + sa * u + ca * v)
@@ -546,18 +561,6 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
     upper.insert(0, shape([(-nk, cy + 8), (-nk * 0.9, cy - 26 * kk), (nk, cy - 26 * kk), (nk * 1.1, cy + 8)], sk, 4))
     # ---- tương tác: thay phiên nói, khoa tay, người nghe gật đầu
     talk, beat = _turn(s, pose, op)
-    given = arms is not None
-    nga = len(arms or [])
-    if pose in ("stand", "sit") and nga < 2:   # tay phía sau: buông thõng sau thân
-        bx2, by2 = B[0] * 0.5 + B[3] * 0.2, 170 * h if pose == "stand" else 140
-        if talk and not given: bx2, by2 = B[0] * 0.4, 150 * h if pose == "stand" else 125
-        upper.insert(0, arm(neck[0] + B[0] * 0.4, neck[1] + 30, neck[0] + bx2, neck[1] + by2 + 3 * math.sin(lib.T * 1.2), _mix(coat, "#000000", 0.25), w=34 * B[5] * 0.95, skin=_mix(sk, "#000000", 0.12)))
-    if not given and pose in ("stand", "sit"):
-        ex2, ey2 = -B[0] * 0.55 - B[3] * 0.4, 175 * h if pose == "stand" else 150
-        if talk:   # khoa tay khi nói: cẳng tay đưa ra trước, lên xuống theo nhịp
-            ex2 = -B[0] * 0.55 - B[3] * 0.4 - 60 - 22 * math.sin(lib.T * 2.6)
-            ey2 = 95 - 38 * abs(math.sin(lib.T * 3.1))
-        upper.append(arm(neck[0] - B[0] * 0.45, neck[1] + 30, neck[0] + ex2, neck[1] + ey2, coat, w=34 * B[5], skin=sk))
     hs = 0.5 if pose != "bust" else 0.84
     if not talk and beat: nod = nod + 5 * math.sin(lib.TL * 3.0)   # người nghe gật gù
     _TALK[0] = talk
@@ -569,19 +572,38 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
     st = m.get("stoop", 0)
     up = "".join(upper)
     if st and pose == "stand": up = lib.g(up, f"rotate({-st} 0 {-0.5*340*h})")
-    # Quy ước cảnh: nhân vật không lật nhìn sang phải (+x), tay khai báo trong cảnh cũng chĩa +x.
-    # Thân và mặt vẽ hướng -x nên lật gương lại; tay khai báo giữ nguyên.
+    # Quy ước cảnh: nhân vật không lật nhìn sang phải (+x); thân + mặt vẽ hướng -x nên lật gương.
     up = lib.g(up, "scale(-1,1)")
     lo = "".join(lower)
     if pose == "stand": lo = lib.g(lo, "scale(-1,1)")
-    ga = ""
-    for a in (arms or []) if given else []:
-        dx = (14 * math.sin(lib.T * 2.8) if talk else 2 * math.sin(lib.T * 1.3))
-        dy = (10 * math.sin(lib.T * 3.6) if talk else 0)
-        kind = a[4] if len(a) > 4 else "open"
-        ga += arm(neck[0] + a[0], neck[1] + a[1], neck[0] + a[2] + dx, neck[1] + a[3] + dy, coat, w=34 * B[5], skin=sk, kind=kind)
+    # ---- hai tay (hệ toạ độ cuối, mặt nhìn +x, thân 3/4):
+    # tay GẦN (phía người xem) ở mép sau của thân, vẽ đè lên thân; tay XA ở mép trước, nằm sau thân.
+    kk = 1.9 if pose == "bust" else 1.0
+    shk = B[0] * kk; sy = top + 30 * kk
+    L = (70 if pose == "sit" else 78 * h) * kk
+    N = (-0.45 * shk, sy); F = (0.5 * shk, sy)
+    cw = 34 * B[5] * (1.4 if pose == "bust" else 1.0); fc = _mix(coat, "#000000", 0.25); fs = _mix(sk, "#000000", 0.12)
+    A = list(arms or [])
+    # tay khai báo kiểu "buông xuôi hơi chếch" (cảnh cũ) → để tay tự nhiên có khuỷu thay vì một đường chéo ngang ngực
+    A = [a for a in A if not (len(a) == 4 and a[3] >= 110 and a[2] <= 120)]
+    near = far = ""
+    jig = lambda k: (14 * math.sin(lib.T * 2.8) if talk else 2 * math.sin(lib.T * 1.3 + k), 10 * math.sin(lib.T * 3.6) if talk else 0)
+    if A:
+        a0 = A[0]; dx, dy = jig(0)
+        near = arm(N[0], N[1], a0[2] + dx, top + a0[3] + dy, coat, w=cw, skin=sk, kind=a0[4] if len(a0) > 4 else "open", L=max(L, 0))
+    elif pose in ("stand", "sit"):
+        if talk:   # khoa tay: cẳng tay gập lên ở khuỷu, đưa ra trước theo nhịp
+            hx = 0.25 * shk + 34 + 22 * math.sin(lib.T * 2.6); hy = sy + 70 - 36 * abs(math.sin(lib.T * 3.1))
+        else:
+            hx = -0.55 * shk - B[3] * 0.3; hy = sy + 1.78 * L + 3 * math.sin(lib.T * 1.1)
+        near = arm(N[0], N[1], hx, hy, coat, w=cw, skin=sk, L=L)
+    if len(A) > 1:
+        a1 = A[1]; dx, dy = jig(1)
+        far = arm(F[0], F[1], a1[2] + dx * 0.6, top + a1[3] + dy * 0.6, fc, w=cw * 0.95, skin=fs, kind=a1[4] if len(a1) > 4 else "open", L=L)
+    elif pose in ("stand", "sit"):
+        far = arm(F[0], F[1], 0.62 * shk + B[3] * 0.2, sy + 1.76 * L + 3 * math.sin(lib.T * 1.2 + 1), fc, w=cw * 0.95, skin=fs, L=L)
     br = 1 + 0.012 * math.sin(lib.T * 2.0 + lib._ph(x, y))
-    return lib.g(lo + (ga if pose != "bust" else "") + up + (ga if pose == "bust" else ""), f"translate({x},{y}) scale({f*s},{s*br})", op)
+    return lib.g(lo + far + up + near, f"translate({x},{y}) scale({f*s},{s*br})", op)
 
 # ---- lượt nói trong cảnh: đếm số nhân vật "chính" vẽ trong mỗi khung, chia lượt theo thời gian
 _TALK = [False]
