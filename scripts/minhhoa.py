@@ -72,6 +72,15 @@ MH = {
     "sata":     dict(build="average", h=0.96, outfit="uniform", coat="#2A3A5E", skirt="#1E2A4A"),
     "yukari":   dict(nose="nho", build="slender", h=0.97, outfit="blouse", coat="#6A6A72", skirt="#3A3A40", hair="bob"),
     "bannu":    dict(nose="hech", build="average", h=0.95, outfit="blouse", coat="#E08AA0", skirt="#4A3A5A", hair="short_fem"),
+    # Lão Hạc (Nam Cao, 1943) — làng Vũ Đại, nông thôn Bắc Bộ trước Cách mạng
+    "lao":      dict(nose="to", shape="dai", build="thin", h=0.9, outfit="aocanh", coat="#7A5A3E", pants="#5E4A38", hair="khan_brown", stoop=12, barefoot=True, skin_leg="#C99868", patch="#8E7050"),
+    "giao":     dict(nose="thang", shape="oval", build="slim", h=1.02, outfit="shirt", coat="#E8E2D2", pants="#3A3A44", hair="sidepart"),
+    "bagiao":   dict(nose="nho", shape="tron", build="slender", h=0.93, outfit="aocanh", coat="#6E5640", skirt="#22201E", hair="moqua", longskirt=True, barefoot=True, skin_leg="#D8AA7E"),
+    "binhtu":   dict(nose="hech", shape="vuong", build="stocky", h=0.96, outfit="aocanh", coat="#2A2622", pants="#26221E", hair="khanxep", barefoot=True, skin_leg="#B8865A"),
+    "conlh":    dict(nose="thang", shape="oval", build="slim", h=1.03, outfit="aocanh", coat="#8A6A48", pants="#4E4034", hair="crew", barefoot=True, skin_leg="#C99868"),
+    "cogai":    dict(nose="nho", shape="oval", build="slender", h=0.95, outfit="aocanh", coat="#B06A4A", skirt="#1E1C1A", hair="long_low", longskirt=True, barefoot=True, skin_leg="#E2B48A"),
+    "muc":      dict(nose="to", shape="vuong", build="broad", h=1.0, outfit="aocanh", coat="#4E5A4A", pants="#3A3A34", hair="khan_brown", barefoot=True, skin_leg="#B8865A"),
+    "xien":     dict(nose="hech", shape="dai", build="thin", h=1.04, outfit="aocanh", coat="#5A4A5A", pants="#34303A", hair="spiky", barefoot=True, skin_leg="#C49264"),
     "nhavan":   dict(nose="thang", shape="oval", build="average", outfit="suit", coat="#5A4636", hair="sidepart"),
 }
 
@@ -312,6 +321,10 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     if c.get("beard"):
         bc = c.get("bc", "#EFE8DA")
         out.append(shape([(-56, 116), (-30, 150), (20, 220), (50, 180), (60, 110), (20, 140)], bc))
+    if c.get("goatee"):   # chòm râu dê mảnh dưới cằm (ông lão nông thôn)
+        bc = c.get("bc", "#EFE8DA")
+        out.append(shape([(-74, 114), (-38, 110), (-40, 140), (-50, 178), (-58, 186), (-64, 150)], bc, 3.5))
+        out.append(stroke([(-56, 124), (-54, 168)], 2, _mix(bc, "#000000", 0.25), 0.7))
     if c.get("stubble"):
         for i in range(7):
             out.append(lib.circ(-40 + i * 13, 120 + (i % 2) * 8, 2.2, lib.INK, 0, 0.55))
@@ -343,7 +356,11 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
                  "closed": [(-66, 94), (-52, 96), (-40, 94)], "worry": [(-66, 96), (-56, 92), (-46, 96), (-38, 92)]}.get(expr)
         if expr in EXP and EXP[expr][8]: mouth = EXP[expr][8]
     if c.get("mustache"):
-        out.append(shape([(-84, 72), (-62, 66), (-40, 74), (-58, 82)], c.get("hc", "#2A2420"), 3, off=False))
+        mc = c.get("mc", c.get("hc", "#2A2420"))
+        if c.get("thin_mustache"):
+            out.append(shape([(-80, 82), (-66, 74), (-52, 78), (-38, 74), (-26, 82), (-40, 84), (-52, 82), (-66, 86)], mc, 2.5, off=False))
+        else:
+            out.append(shape([(-84, 72), (-62, 66), (-40, 74), (-58, 82)], mc, 3, off=False))
     if expr not in ("closed", "cry", "shock", "smile") and _TALK[0] and math.sin(lib.T * 14) > -0.2:
         out.append(f'<ellipse cx="-52" cy="96" rx="9" ry="{5 + 3 * abs(math.sin(lib.T * 9)):.1f}" fill="#5E2A22" stroke="{lib.INK}" stroke-width="3.5"/>')
         if c.get("lipstick"): out.append(f'<ellipse cx="-52" cy="96" rx="10" ry="7" fill="none" stroke="#C0392B" stroke-width="3"/>')
@@ -503,6 +520,7 @@ def _upper(c, m, who, fem, top, waist_y, B, k=1.0, pose="stand"):
     if pose == "bust": hem = 10
     elif long_: hem = waist_y + H * 1.0
     elif of in ("blouson", "sailor", "blouse", "cardigan"): hem = waist_y + H * 0.14
+    elif of == "aocanh": hem = waist_y + H * 0.24
     else: hem = waist_y + H * 0.3
     if pose == "sit" and long_: hem = waist_y + H * 0.35
     P = _torso(top, waist_y, hem, sh, wa, hip, belly, 1.08 if long_ else 1.0)
@@ -558,6 +576,16 @@ def _upper(c, m, who, fem, top, waist_y, B, k=1.0, pose="stand"):
     elif of == "turtleneck":
         out.append(shape([(-sh * 0.42, top + 6), (sh * 0.4, top + 4), (sh * 0.36, top - 26 * k), (-sh * 0.4, top - 24 * k)], _mix(coat, "#FFFFFF", 0.1), 4))
         for i in range(3): out.append(stroke([(-sh * 0.36, top - 18 * k + i * 9 * k), (sh * 0.32, top - 18 * k + i * 9 * k)], 2, None, 0.5))
+    elif of == "aocanh":
+        nk = _mix(coat, "#000000", 0.3)
+        out.append(stroke([(-sh * 0.34, top + 2), (-sh * 0.12, top + 22 * k), (sh * 0.12, top + 18 * k), (sh * 0.3, top)], 3.5, nk))
+        out.append(stroke([(-sh * 0.04, top + 20 * k), (-sh * 0.06 - belly * 0.5, hem - 4)], 2.5, nk, 0.8))
+        if pose != "bust":
+            for i in range(4): out.append(lib.circ(-sh * 0.05 - belly * 0.12 * i, top + 34 * k + i * (hem - top - 50) / 4, 3.2 * k, _mix(coat, "#FFFFFF", 0.35), 1.5))
+            for px in (-hip * 0.5, hip * 0.3):
+                out.append(stroke([(px - 13, hem - 40), (px + 13, hem - 40), (px + 12, hem - 18), (px - 12, hem - 18), (px - 13, hem - 40)], 2.2, _mix(coat, "#000000", 0.35), 0.8))
+        if m.get("patch"):   # miếng vá
+            out.append(shape([(sh * 0.2, top + H * 0.45), (sh * 0.55, top + H * 0.42), (sh * 0.58, top + H * 0.68), (sh * 0.22, top + H * 0.7)], m["patch"], 2.5, off=False))
     else:  # sơ mi
         out.append(shape([(-sh * 0.36, top + 2), (sh * 0.3, top), (sh * 0.1, top + 26), (-sh * 0.2, top + 24)], _mix(coat, "#FFFFFF", 0.3), 4, off=False))
     return out, hem
@@ -570,6 +598,15 @@ def _legs(m, fem, of, hip_y, B, pants, shoe, skirt):
         return out, True
     # quần
     x1, x2 = -hip * 0.62, hip * 0.38
+    if m.get("barefoot"):   # quần ống rộng xắn gấu, cẳng chân trần
+        sl = m.get("skin_leg", "#C9966A"); cuff_y = -58
+        for xx, col in ((x1, pants), (x2, _mix(pants, "#000000", 0.18))):
+            out.append(shape([(xx - lt * 0.55, cuff_y + 4), (xx + lt * 0.5, cuff_y + 4), (xx + lt * 0.45, -14), (xx - lt * 0.5, -14)], _mix(sl, "#000000", 0.08 if col == pants else 0.2), 3.5))
+            out.append(shape([(xx - lt * 1.1, hip_y), (xx + lt * 1.1, hip_y), (xx + lt * 1.05, cuff_y), (xx - lt * 1.15, cuff_y)], col))
+            out.append(shape([(xx - lt * 1.2, cuff_y - 14), (xx + lt * 1.1, cuff_y - 14), (xx + lt * 1.1, cuff_y + 2), (xx - lt * 1.2, cuff_y + 2)], _mix(col, "#FFFFFF", 0.12), 3, off=False))
+        for xx in (x1, x2):
+            out.append(shape([(xx - lt - 24, -10), (xx - lt * 0.2, -18), (xx + lt * 0.6, -14), (xx + lt * 0.7, 2), (xx - lt - 26, 3)], _mix(sl, "#000000", 0.05), 3.5))
+        return out, False
     out.append(shape([(x1 - lt, hip_y), (x1 + lt, hip_y), (x1 + lt * 0.7, -14), (x1 - lt * 0.8, -14)], pants))
     out.append(shape([(x2 - lt, hip_y), (x2 + lt, hip_y), (x2 + lt * 0.7, -14), (x2 - lt * 0.8, -14)], _mix(pants, "#000000", 0.18)))
     heel = fem
@@ -588,13 +625,14 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
     h = m.get("h", 1.0)
     of = m.get("outfit", "suit" if c.get("tie") else ("blouse" if fem else "shirt"))
     coat = m.get("coat", c["shirt"])
-    pants = m.get("pants", "#2A2624"); shoe = "#16120E"; skirt = m.get("skirt", c.get("skirt", "#2E2722"))
+    pants = m.get("pants", "#2A2624"); shoe = _mix(m.get("skin_leg", c["skin"]), "#000000", 0.06) if m.get("barefoot") else "#16120E"; skirt = m.get("skirt", c.get("skirt", "#2E2722"))
     lower = []; upper = []; REST = None
     if pose == "stand":
         top = -340 * h; waist_y = -0.6 * 340 * h; hip_y = -0.5 * 340 * h
         legs, bare = _legs(m, fem, of, hip_y, B, pants, shoe, skirt)
         if bare:  # váy + chân trần
             hl = -0.2 * 340 * h if of != "sailor" else -0.26 * 340 * h
+            if m.get("longskirt"): hl = -44
             for xx in (-12, 14):
                 lower.append(shape([(xx - 9, hl - 10), (xx + 9, hl - 10), (xx + 7, -10), (xx - 6, -10)], sk, 4))
                 lower.append(shape([(xx - 26, -12), (xx + 6, -16), (xx + 7, 2), (xx - 20, 2)], shoe, 4))
@@ -819,3 +857,67 @@ def narrator_front(t, talking=False, who="nv2"):
     out.append(arm(-150, 60, hx, hy, coat, w=40))
     out.append(lib.g(lib.pen_prop(0, 0, 1.1, pr), f"translate({hx-18:.1f},{hy+4:.1f}) scale(-1,1)"))
     return "".join(out)
+
+# ---------------------------------------------------------------- CHÓ (cậu Vàng) — cùng nét vẽ minh họa
+def cho(x, y, s=1.0, flip=False, pose="stand", mood="happy", col="#D9A441", op=1):
+    """Chó vàng ta: thân thon, tai dựng hơi gập chóp, đuôi cong. pose: stand | eat | sit | lie | bound (bị trói).
+    mood: happy (vẫy đuôi nhanh) | calm | sad (đuôi cụp, tai rủ, mày chau)."""
+    T = lib.T; dk = _mix(col, "#000000", 0.28); lt = _mix(col, "#FFFFFF", 0.38)
+    wag = {"happy": 22 * math.sin(T * 14), "calm": 8 * math.sin(T * 3), "sad": 3 * math.sin(T * 1.5)}.get(mood, 0)
+    o = []
+    hx, hy = 104, -168          # tâm đầu
+    if pose == "eat": hx, hy = 140, -78
+    if pose == "sit": hx, hy = 70, -196
+    if pose in ("lie", "bound"): hx, hy = 112, -84
+    # đuôi
+    tb = (-92, -132) if pose not in ("sit", "lie", "bound") else (-104, -40)
+    tail_up = mood != "sad"
+    tp = [tb, (tb[0] - 34, tb[1] - (40 if tail_up else -30)), (tb[0] - 14, tb[1] - (70 if tail_up else -60))]
+    o.append(f'<g transform="rotate({wag:.1f} {tb[0]} {tb[1]})">' + stroke(tp, 15, col) + stroke(tp, 4) + '</g>')
+    # chân
+    if pose in ("stand", "eat"):
+        st = 10 * math.sin(T * 6) if mood == "happy" and pose == "stand" else 0
+        for lx, far in ((-80, True), (44, True), (-56, False), (70, False)):
+            c2 = dk if far else col; d = (st if far else -st) * 0.4
+            o.append(shape([(lx - 13, -100), (lx + 12, -100), (lx + 7 + d, -12), (lx + 18 + d, -8), (lx + 18 + d, 2), (lx - 8 + d, 2), (lx - 7 + d, -12)], c2, 3.5))
+    elif pose == "sit":
+        o.append(shape([(-60, -110), (20, -96), (24, -10), (-74, -4), (-90, -50)], dk, 3.5))
+        for lx in (40, 66):
+            o.append(shape([(lx - 12, -120), (lx + 12, -120), (lx + 10, -8), (lx + 20, -6), (lx + 20, 2), (lx - 12, 2)], col, 3.5))
+    elif pose in ("lie", "bound"):
+        o.append(shape([(30, -26), (150, -22), (152, -6), (30, -6)], col, 3.5))
+    # thân
+    if pose == "sit":
+        body = [(-90, -40), (-80, -120), (-10, -170), (60, -200), (96, -170), (80, -96), (30, -20)]
+    elif pose in ("lie", "bound"):
+        body = [(-120, -20), (-110, -76), (-20, -96), (80, -92), (120, -60), (100, -10), (0, -4)]
+    else:
+        body = [(-104, -118), (-80, -160), (0, -156), (70, -170), (104, -146), (92, -100), (54, -86), (-20, -92), (-92, -92)]
+    o.append(shape(body, col))
+    o.append(blob([(p[0] * 0.8, p[1] * 0.5 - 10) for p in body[-4:]], lt, 0.5))
+    if pose == "bound":   # dây trói ở chân, không đau đớn trực diện
+        for rx in (-40, 60, 120): o.append(stroke([(rx - 10, -50), (rx + 12, -2)], 5, "#8A6A3A"))
+    # đầu
+    sad = mood == "sad"
+    head = [(hx - 46, hy + 10), (hx - 40, hy - 30), (hx - 6, hy - 46), (hx + 30, hy - 34), (hx + 44, hy - 10), (hx + 78, hy + 2), (hx + 80, hy + 22), (hx + 40, hy + 34), (hx - 14, hy + 40)]
+    # tai (rủ khi buồn)
+    ea = 34 if sad else 0
+    for ex0, cc in ((hx - 30, dk), (hx - 2, col)):
+        o.append(f'<g transform="rotate({ea} {ex0} {hy - 30})">' + shape([(ex0 - 14, hy - 30), (ex0 - 2, hy - 86), (ex0 + 18, hy - 34)], cc, 3.5) + '</g>')
+    o.append(shape(head, col))
+    o.append(blob([(hx + 36, hy + 6), (hx + 76, hy + 8), (hx + 72, hy + 26), (hx + 30, hy + 30)], lt, 0.8))   # mõm sáng
+    o.append(lib.ell(hx + 78, hy + 6, 9, 7, lib.INK, 0))                                                    # mũi
+    o.append(stroke([(hx + 74, hy + 22), (hx + 56, hy + 28), (hx + 40, hy + 24)], 3))                       # miệng
+    if mood == "happy" and pose != "eat":
+        o.append(shape([(hx + 50, hy + 26), (hx + 64, hy + 26), (hx + 60, hy + 46), (hx + 52, hy + 44)], "#D86A6A", 2.5))  # lưỡi
+    # mắt kiểu B
+    ex, ey = hx + 12, hy - 10
+    if getattr(lib, "STILL", False) or math.sin(T * 1.7 + x * 0.01) < 0.96:
+        o.append(lib.ell(ex, ey, 9, 10, "#F8F2E6", 0) + lib.circ(ex + 2, ey + 1, 6, lib.INK, 0) + lib.circ(ex + 4, ey - 2, 2, "#FFFFFF", 0))
+    else:
+        o.append(stroke([(ex - 8, ey + 2), (ex + 8, ey + 2)], 3))
+    if sad: o.append(stroke([(ex - 12, ey - 20), (ex + 10, ey - 12)], 3))
+    o.append(f'<path d="M{ex-9},{ey-1} A9,10 0 0 1 {ex+9},{ey-1}" fill="none" stroke="{lib.INK}" stroke-width="3"/>')
+    sx = -s if flip else s
+    br = 1 + 0.015 * math.sin(T * (3 if mood == "happy" else 1.4))
+    return lib.g("".join(o), f"translate({x},{y}) scale({sx},{s * br})", op)
