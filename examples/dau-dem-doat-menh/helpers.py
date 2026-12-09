@@ -160,3 +160,36 @@ def hands(x, y, s=1, grip=1.0):
     big = poly([(-260, 40), (-80, 20), (-40, -10), (0, 0), (-30, 40), (-260, 90)], "#E8C29C")
     small = g(poly([(260, 40), (90, 24), (60, -4), (30, 6), (60, 40), (260, 80)], "#F0CCA8"), f"translate({-60*grip},0)")
     return g(big + small, f"translate({x},{y}) scale({s})")
+
+# ---------- ánh sáng (cho cảnh u tối) ----------
+_LID = [0]
+def glow(x, y, r, col="#FFD9A0", op=0.75, ry=None):
+    """Quầng sáng tròn/elip mờ dần (radialGradient)."""
+    _LID[0] += 1; i = f"gl{_LID[0]}"
+    return (f'<defs><radialGradient id="{i}"><stop offset="0" stop-color="{col}" stop-opacity="{op}"/>'
+            f'<stop offset="0.4" stop-color="{col}" stop-opacity="{op*0.6}"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient></defs>'
+            f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{ry or r}" fill="url(#{i})"/>')
+
+def cone(x, y, w_top, w_bot, h, col="#FFE2A8", op=0.45):
+    """Chùm sáng từ đèn chiếu xuống (mờ dần theo chiều cao)."""
+    _LID[0] += 1; i = f"cn{_LID[0]}"
+    return (f'<defs><linearGradient id="{i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{col}" stop-opacity="{op}"/>'
+            f'<stop offset="1" stop-color="{col}" stop-opacity="0.02"/></linearGradient></defs>'
+            f'<polygon points="{x-w_top/2},{y} {x+w_top/2},{y} {x+w_bot/2},{y+h} {x-w_bot/2},{y+h}" fill="url(#{i})"/>')
+
+def shade(x, y, r, op=0.55, col="#0E1826", ry=None):
+    """Vùng tối mềm (bóng đổ, góc phòng) – xanh đen chứ không đen tuyền."""
+    return glow(x, y, r, col, op, ry)
+
+def streetlamp(x, y, s=1, on=True):
+    out = rect(x - 6, y - 330 * s, 12, 330 * s, "#2A2E3A", 3) + path(f"M{x} {y-330*s} q0 -30 40 -30 h20", w=8, col="#2A2E3A") + rect(x + 50, y - 368 * s, 40, 14, "#2A2E3A", 3)
+    if on: out += cone(x + 70, y - 354 * s, 40, 300, 360 * s) + glow(x + 70, y - 356 * s, 70, "#FFE7B0", 0.9) + glow(x + 70, y, 170, "#FFD9A0", 0.35, 40)
+    return out
+
+def neon(x, y, txt, col="#FF3355", size=34):
+    k = 0.85 + 0.15 * math.sin(tt() * 7 + x)
+    return glow(x, y - size * 0.3, size * 3.2, col, 0.45 * k, size * 1.6) + rect(x - len(txt) * size * 0.36 - 14, y - size, len(txt) * size * 0.72 + 28, size * 1.35, "#14121C", 3) + text(x, y, txt, size, col, bold=True)
+
+def police_lights(x, y):
+    k = (tt() * 2) % 1 < 0.5
+    return glow(x - 30, y, 160, "#FF2A3A" if k else "#2A6AFF", 0.55, 90) + rect(x - 60, y - 10, 120, 22, "#1E1E26", 3) + rect(x - 56, y - 8, 52, 18, "#FF2A3A" if k else "#5A1A22", 0) + rect(x + 4, y - 8, 52, 18, "#2A6AFF" if not k else "#1A2A5A", 0)

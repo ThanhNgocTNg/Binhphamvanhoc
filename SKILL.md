@@ -60,6 +60,12 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Không nhạc nền, không tiếng ù: âm nền lọc bỏ dải trầm (<250 Hz).
 - Giọng đọc: người dùng tự tạo (FPT.AI, Vbee, ElevenLabs) theo sheet "Phụ đề - Voice"; không nhân bản giọng người khác khi chưa được phép.
 
+## Quy trình duyệt (người dùng chốt 09/12/2026) — BẮT BUỘC
+1. Viết kịch bản + phân cảnh → **phác thảo 4–6 cảnh tiêu biểu** (ảnh tĩnh, đúng phong cách + tông màu) → gửi, CHỜ người dùng chốt.
+2. Chốt xong → vẽ **đủ ảnh tĩnh mọi phân cảnh** (`render.py <du_an> stills`) → gửi bảng ảnh, CHỜ duyệt từng cảnh.
+3. Chỉ khi người dùng OK hết ảnh mới dựng video (render → finish).
+- U tối ≠ phủ đen: dùng nguồn sáng thật trong cảnh (helpers: glow, cone, shade, streetlamp, neon, police_lights), vùng tối ngả xanh lạnh (GRADE split), sáng ấm, giữ điểm đỏ.
+
 ## Tên kênh
 - Kênh tên **Bình phẩm văn học**. Lời chào trong kịch bản: "Chào mừng các bạn đến với Bình phẩm văn học." Không để chỗ trống [tên kênh].
 

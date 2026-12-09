@@ -188,8 +188,11 @@ STYLES = {"dongho": dongho, "sonmai": sonmai, "bieuhien": bieuhien}
 
 # ---------------------------------------------------------------- Tròn (nét tay mềm, giấy vân cọ)
 ROUND_CSS = '<style>*{stroke-linejoin:round;stroke-linecap:round}</style>'
-def grade(col, mute=0.14, gain=1.0, contrast=1.0, tint=(18, 12, 0), vignette=0.0, keep_red=False, red_boost=1.0, lift=0.0):
-    """Chỉnh tông màu theo tác phẩm. col: mảng float HxWx3."""
+def grade(col, mute=0.14, gain=1.0, contrast=1.0, tint=(18, 12, 0), vignette=0.0, keep_red=False, red_boost=1.0, lift=0.0,
+          split=None, curve=0.0):
+    """Chỉnh tông màu theo tác phẩm. col: mảng float HxWx3.
+    split=(màu_vùng_tối, màu_vùng_sáng, độ_mạnh): tách tông — vùng tối ngả lạnh, vùng sáng ngả ấm (không phủ đen).
+    curve: đường cong S tăng tương phản mềm."""
     h, w = col.shape[:2]
     grey = col.mean(-1, keepdims=True)
     red = None
@@ -200,6 +203,14 @@ def grade(col, mute=0.14, gain=1.0, contrast=1.0, tint=(18, 12, 0), vignette=0.0
     col = col * (1 - mute) + (grey * 0.9 + np.array(tint)) * mute
     col = (col - 128) * contrast + 128
     col = col * gain + lift
+    if split:
+        sh, hi, k = split
+        L = np.clip(col.mean(-1, keepdims=True) / 255, 0, 1)
+        col = col + (np.array(sh) - col) * ((1 - L) ** 2) * k
+        col = col + (np.array(hi) - col) * (L ** 3) * k * 0.6
+    if curve:
+        x = np.clip(col / 255, 0, 1); s = x * x * (3 - 2 * x)
+        col = (x * (1 - curve) + s * curve) * 255
     if vignette:
         yy, xx = np.mgrid[0:h, 0:w]
         v = 1 - vignette * np.clip(((xx / w - 0.5) ** 2 + (yy / h - 0.5) ** 2) * 2.6, 0, 1)

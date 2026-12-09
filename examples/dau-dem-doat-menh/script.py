@@ -1,5 +1,5 @@
 TITLE = 'Dâu Đêm Đoạt Mệnh (Strawberry Night): Ai đang xem bóng tối? | Tóm tắt & bình phẩm tiểu thuyết của Honda Tetsuya'
-GRADE = dict(mute=0.5, gain=0.80, lift=6, contrast=1.08, tint=(-8, -2, 14), vignette=0.45, keep_red=True, red_boost=1.2)  # u tối trinh thám, giữ màu đỏ
+GRADE = dict(mute=0.35, tint=(-6, 0, 10), split=((16, 36, 56), (255, 214, 168), 0.42), curve=0.25, vignette=0.12, keep_red=True, red_boost=1.15)  # u tối trinh thám: bóng xanh lạnh, sáng ấm, giữ đỏ
 SEG = [
 (1, 'Mở đầu (hook)', 'Một thi thể không nằm đúng chỗ',
  'Một buổi sáng ở Tokyo, người ta tìm thấy một thi thể được quấn kín trong tấm bạt nhựa màu xanh, nằm trong bụi cây cạnh một cái hồ ở công viên. Các cảnh sát có mặt đều nghĩ đây là một vụ án mạng, dù tàn nhẫn, nhưng vẫn là một vụ đơn lẻ.\n\n'
