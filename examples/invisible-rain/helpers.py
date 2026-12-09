@@ -9,6 +9,7 @@ def tt(): return getattr(lib, "TL", lib.T)  # thời gian cục bộ của cản
 
 # Ngày/đêm theo tình tiết (câu đầu của cảnh -> "day" | "dawn" | "night"); mặc định "day".
 TOD_MAP = {   # Cơn mưa vô hình: phần lớn là đêm mưa; ngày (xám mưa) cho văn phòng, kho hồ sơ; bình minh cho cảnh kết
+    31: "day", 71: "day", 183: "day", 52: "day", 240: "dawn", 244: "dawn", 246: "dawn",
 }
 TOD_DEFAULT = "night"
 def TOD(): return TOD_MAP.get(getattr(lib, "SCENE", 0), TOD_DEFAULT)
