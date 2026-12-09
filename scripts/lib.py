@@ -504,6 +504,12 @@ def narrator(t, talking=False, slide=0.0, side="left", who=None):
     old = T; T = t
     who = who or NARRATOR
     if FIG == "minhhoa":
+        import minhhoa
+        body = minhhoa.narrator_front(t, talking, who)
+        T = old
+        dx = -420 * slide if side == "left" else 420 * slide
+        x0 = 210 if side == "left" else 1070
+        return g(body, f"translate({x0 + dx},500) scale(0.85)")
         expr = ("talk" if math.sin(t * 13) > 0.0 else "calm") if talking else "calm"
     else:
         expr = ("shock" if math.sin(t * 13) > 0.2 else "smile") if talking else "smile"

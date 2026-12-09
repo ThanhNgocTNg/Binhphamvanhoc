@@ -109,3 +109,10 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Người dẫn chuyện = hình ảnh chủ kênh, dùng chung mọi tập: `lib.NARRATOR = "nv2"` (nam trung niên, tóc hoa râm chải ngược,
   ria mép, kính tròn, vest nâu, cầm sách + bút máy). Xuất hiện ở cảnh có lời chào "Chào mừng các bạn…", các đoạn "Bình phẩm…" và "Kết".
   Khi nói: miệng mở/khép (biểu cảm talk/calm). Ảnh tĩnh của các cảnh này cũng có người dẫn chuyện; vẽ lại riêng bằng `ONLY=narr`.
+- Người dẫn chuyện (FIG=minhhoa) vẽ NHÌN THẲNG (`minhhoa.narrator_front`): thân trong vòng tròn, đầu nhô lên khỏi vành,
+  tay phải cầm bút khoa theo lời nói, tay trái ôm sách, miệng mấp máy, lông mày nhướng khi nhấn giọng, mắt chớp và liếc.
+- Hướng nhìn: nhân vật không lật (flip=False) nhìn sang PHẢI (+x), đúng quy ước tay khai báo trong cảnh. Hai người đối thoại:
+  người bên trái flip=False, người bên phải flip=True.
+- Tương tác tự động trong video: cảnh có ≥2 nhân vật chính (scale ≥0.5) thì họ thay phiên nói mỗi 2,6 giây
+  (miệng mở/khép, tay khoa hoặc tay khai báo nhấp nhô), người nghe gật gù. Ảnh tĩnh không áp dụng.
+- Dựng thử vài clip: `VIDDIR=video_test ONLY=2,17,35 FIG=minhhoa STYLE=tron PAINT_RES=720 python render.py <dự án> 0 1`.

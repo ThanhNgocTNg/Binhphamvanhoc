@@ -15,6 +15,7 @@ from shots import SHOTS
 S = {}
 for f in sorted(glob.glob(os.path.join(P, "scenes_*.py"))):
     S.update(importlib.import_module(os.path.basename(f)[:-3]).S)
+VD = os.environ.get("VIDDIR", "video")   # thư mục clip (đổi khi dựng thử)
 STYLE = os.environ.get("STYLE", "flat")   # flat | tron (nét tròn vẽ tay, mặc định từ 09/12/2026) | vg_tho | dongho | sonmai | bieuhien
 W, H, WPM = 1920, 1080, int(os.environ.get("WPM", 220))
 FPS = int(os.environ.get("FPS", 15 if STYLE in ("flat", "tron") else 10))
@@ -95,7 +96,7 @@ def render(n):
     z0, z1 = (1.08, 1.0) if "lùi" in SHOTS[n-1][5] else (1.0, 1.08)
     ims = [(capimg(p), x, y) for p, x, y in caps]
     static = None if a in S else Image.open(os.path.join(P, f"anh/phan-canh/canh_{n:03d}.png")).convert('RGB')
-    N = int(round(dur*FPS)); out = os.path.join(P, "video", f"c{n:03d}"); tmp = out+".tmp.mp4"
+    N = int(round(dur*FPS)); out = os.path.join(P, VD, f"c{n:03d}"); tmp = out+".tmp.mp4"
     p = subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-r','30','-c:v','libx264','-crf','24','-preset','veryfast','-pix_fmt','yuv420p',tmp], stdin=subprocess.PIPE)
     dark = Image.new('RGB', (W, H), (14, 12, 10))
     for i in range(N):
@@ -165,7 +166,7 @@ def finish(name, clipdir="video"):
                     '-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-shortest',out], check=True)
     return out, log
 if __name__ == '__main__':
-    os.makedirs(os.path.join(P, "video"), exist_ok=True)
+    os.makedirs(os.path.join(P, VD), exist_ok=True)
     if sys.argv[2] == "finish":
         out, log = finish(sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "video")
         print(out, len(log), "hiệu ứng")
@@ -179,5 +180,7 @@ if __name__ == '__main__':
             if SHOTS[n-1][0] in S: still(n, os.path.join(od, f"canh_{n:03d}.png"))
     else:
         off, step = int(sys.argv[2]), int(sys.argv[3])
+        only = {int(v) for v in os.environ.get("ONLY", "").split(",") if v.strip().isdigit()}
         for n in range(1+off, len(SHOTS)+1, step):
-            if not os.path.exists(os.path.join(P, "video", f"c{n:03d}.mp4")): render(n)
+            if only and n not in only: continue
+            if not os.path.exists(os.path.join(P, VD, f"c{n:03d}.mp4")): render(n)

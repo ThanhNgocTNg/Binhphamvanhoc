@@ -334,7 +334,10 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
         if expr in EXP and EXP[expr][8]: mouth = EXP[expr][8]
     if c.get("mustache"):
         out.append(shape([(-84, 72), (-62, 66), (-40, 74), (-58, 82)], c.get("hc", "#2A2420"), 3, off=False))
-    if expr == "talk":
+    if expr not in ("closed", "cry", "shock", "smile") and _TALK[0] and math.sin(lib.T * 14) > -0.2:
+        out.append(f'<ellipse cx="-52" cy="96" rx="9" ry="{5 + 3 * abs(math.sin(lib.T * 9)):.1f}" fill="#5E2A22" stroke="{lib.INK}" stroke-width="3.5"/>')
+        if c.get("lipstick"): out.append(f'<ellipse cx="-52" cy="96" rx="10" ry="7" fill="none" stroke="#C0392B" stroke-width="3"/>')
+    elif expr == "talk":
         out.append(f'<ellipse cx="-52" cy="96" rx="9" ry="7" fill="#5E2A22" stroke="{lib.INK}" stroke-width="3.5"/>')
     elif expr == "shock":
         out.append(f'<ellipse cx="-52" cy="98" rx="8" ry="11" fill="#5E2A22" stroke="{lib.INK}" stroke-width="4"/>')
@@ -533,17 +536,143 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
     cy = neck[1]; kk = 2.0 if pose == "bust" else 1.0
     nk = 12 * kk * (1.25 if m.get("build") == "fat" else 1.0)
     upper.insert(0, shape([(-nk, cy + 8), (-nk * 0.9, cy - 26 * kk), (nk, cy - 26 * kk), (nk * 1.1, cy + 8)], sk, 4))
-    if arms is None and pose in ("stand", "sit"):
-        arms = [(-B[0] * 0.45, 30, -B[0] * 0.55 - B[3] * 0.4, 175 * h if pose == "stand" else 150)]
-    for a in (arms or []):
-        upper.append(arm(neck[0] + a[0], neck[1] + a[1], neck[0] + a[2], neck[1] + a[3], coat, w=34 * B[5], skin=sk))
+    # ---- tương tác: thay phiên nói, khoa tay, người nghe gật đầu
+    talk, beat = _turn(s, pose, op)
+    given = arms is not None
+    if not given and pose in ("stand", "sit"):
+        ex2, ey2 = -B[0] * 0.55 - B[3] * 0.4, 175 * h if pose == "stand" else 150
+        if talk:   # khoa tay khi nói: cẳng tay đưa ra trước, lên xuống theo nhịp
+            ex2 = -B[0] * 0.55 - B[3] * 0.4 - 60 - 22 * math.sin(lib.T * 2.6)
+            ey2 = 95 - 38 * abs(math.sin(lib.T * 3.1))
+        upper.append(arm(neck[0] - B[0] * 0.45, neck[1] + 30, neck[0] + ex2, neck[1] + ey2, coat, w=34 * B[5], skin=sk))
     hs = 0.5 if pose != "bust" else 0.84
+    if not talk and beat: nod = nod + 5 * math.sin(lib.TL * 3.0)   # người nghe gật gù
+    _TALK[0] = talk
     upper.append(face(neck[0] - 6 * hs, neck[1] - 140 * hs, hs, who, expr, nod=nod))
+    _TALK[0] = False
     if c.get("collar"):
         k2 = hs / 0.5
         upper.append(shape([(-60 * k2, cy + 10), (64 * k2, cy + 10), (72 * k2, cy - 70 * k2), (20 * k2, cy - 40 * k2), (-50 * k2, cy - 62 * k2)], c.get("cc", coat)))
     st = m.get("stoop", 0)
     up = "".join(upper)
     if st and pose == "stand": up = lib.g(up, f"rotate({-st} 0 {-0.5*340*h})")
+    # Quy ước cảnh: nhân vật không lật nhìn sang phải (+x), tay khai báo trong cảnh cũng chĩa +x.
+    # Thân và mặt vẽ hướng -x nên lật gương lại; tay khai báo giữ nguyên.
+    up = lib.g(up, "scale(-1,1)")
+    lo = "".join(lower)
+    if pose == "stand": lo = lib.g(lo, "scale(-1,1)")
+    ga = ""
+    for a in (arms or []) if given else []:
+        dx = (14 * math.sin(lib.T * 2.8) if talk else 2 * math.sin(lib.T * 1.3))
+        dy = (10 * math.sin(lib.T * 3.6) if talk else 0)
+        ga += arm(neck[0] + a[0], neck[1] + a[1], neck[0] + a[2] + dx, neck[1] + a[3] + dy, coat, w=34 * B[5], skin=sk)
     br = 1 + 0.012 * math.sin(lib.T * 2.0 + lib._ph(x, y))
-    return lib.g("".join(lower) + up, f"translate({x},{y}) scale({f*s},{s*br})", op)
+    return lib.g(lo + (ga if pose != "bust" else "") + up + (ga if pose == "bust" else ""), f"translate({x},{y}) scale({f*s},{s*br})", op)
+
+# ---- lượt nói trong cảnh: đếm số nhân vật "chính" vẽ trong mỗi khung, chia lượt theo thời gian
+_TALK = [False]
+_FR = {"key": None, "i": 0, "scene": None}
+_NF = {}
+def _turn(s, pose, op):
+    if getattr(lib, "STILL", False) or s < 0.5 or op < 0.9 or pose not in ("stand", "sit", "bust"):
+        return False, False
+    key = (getattr(lib, "SCENE", None), round(getattr(lib, "TL", 0.0), 4))
+    if key != _FR["key"]:
+        if _FR["scene"] is not None: _NF[_FR["scene"]] = _FR["i"]
+        _FR.update(key=key, i=0, scene=key[0])
+    idx = _FR["i"]; _FR["i"] += 1
+    n = max(_NF.get(key[0], 1), idx + 1)
+    if n < 2: return False, False          # một mình: không tự nói (lời kể đã do người dẫn chuyện)
+    slot = 2.6; tl = getattr(lib, "TL", 0.0)
+    who = int(tl / slot) % n
+    return (who == idx and (tl % slot) < 2.0), True
+
+# ---------------------------------------------------------------- NGƯỜI DẪN CHUYỆN NHÌN THẲNG
+def _front_eye(ex, ey, expr, gx, gy, I):
+    if expr == "closed":
+        return stroke([(ex - 13, ey), (ex, ey + 6), (ex + 13, ey)], 4.5)
+    r = 13
+    o = f'<circle cx="{ex}" cy="{ey}" r="{r}" fill="#F6F0E2" stroke="{I}" stroke-width="3"/>'
+    px, py = ex + gx, ey + gy
+    o += lib.circ(px, py, 7.5, "#2A2018", 0) + lib.circ(px - 3, py - 3.5, 2.4, "#FFFFFF", 0)
+    o += f'<path d="M{ex-r} {ey-1} A{r} {r} 0 0 1 {ex+r} {ey-1}" fill="none" stroke="{I}" stroke-width="4" stroke-linecap="round"/>'
+    return o
+
+def face_front(who, expr="calm", talking=False, t=0.0):
+    """Mặt nhìn thẳng ra khán giả (gốc toạ độ = tâm đầu)."""
+    c = lib.WHO[who]; m = MH.get(who, {}); sk = c["skin"]; I = lib.INK
+    hc = c.get("hc", "#6A6660"); lt = _mix(hc, "#FFFFFF", 0.3)
+    out = []
+    # tai
+    for sx in (-1, 1):
+        out.append(f'<path d="M{sx*104} -14 C{sx*134} -26,{sx*142} 20,{sx*108} 40" fill="{sk}" stroke="{I}" stroke-width="3.5"/>')
+        out.append(stroke([(sx * 112, -4), (sx * 124, 10), (sx * 112, 26)], 2.2, None, 0.6))
+    head = [(0, -150), (78, -134), (110, -66), (110, 24), (86, 98), (42, 140), (0, 150), (-42, 140), (-86, 98), (-110, 24), (-110, -66), (-78, -134)]
+    out.append(shape(head, sk))
+    out.append(blob([(70, -110), (106, -40), (100, 60), (70, 110), (84, 20)], c["dark"], 0.35))
+    for sx in (-1, 1): out.append(blob([(sx * 46, 30), (sx * 82, 26), (sx * 86, 62), (sx * 50, 66)], CHEEK, 0.5))
+    # tóc chải ngược hoa râm
+    out.append(shape([(-114, -30), (-112, -104), (-64, -158), (0, -172), (64, -158), (112, -104), (114, -30), (98, -40), (92, -92), (50, -122), (0, -130), (-50, -122), (-92, -92), (-98, -40)], hc))
+    for i in range(-3, 4): out.append(stroke([(i * 22, -128), (i * 26, -150), (i * 30, -164)], 2.5, lt, 0.8))
+    # lông mày (nhướng lên khi nhấn giọng)
+    up = 8 * max(0.0, math.sin(t * 1.7)) if talking else 0
+    for sx in (-1, 1):
+        out.append(stroke([(sx * 18, -44 - up * 0.6), (sx * 40, -52 - up), (sx * 62, -46 - up * 0.8)], 5))
+    # mắt: nhìn khán giả, thỉnh thoảng liếc sang nội dung bên phải
+    u = (t * 0.2) % 1.0
+    gx = 5 * math.sin((u - 0.55) / 0.25 * math.pi) if 0.55 < u < 0.8 else 0.0
+    blink = (t % 3.7) < 0.12
+    for sx in (-1, 1): out.append(_front_eye(sx * 40, -12, "closed" if blink else expr, gx, 0, I))
+    # kính tròn
+    for sx in (-1, 1):
+        out.append(f'<circle cx="{sx*40}" cy="-12" r="27" fill="#FFFFFF" fill-opacity="0.1" stroke="{I}" stroke-width="4"/>')
+        out.append(stroke([(sx * 67, -16), (sx * 106, -22)], 3.5))
+    out.append(f'<path d="M-13 -14 Q0 -22 13 -14" fill="none" stroke="{I}" stroke-width="4"/>')
+    # mũi
+    out.append(stroke([(-4, 6), (-12, 36), (-2, 46), (10, 42)], 4))
+    # ria mép
+    if c.get("mustache"):
+        out.append(shape([(-40, 66), (-16, 54), (0, 60), (16, 54), (40, 66), (18, 72), (0, 66), (-18, 72)], _mix(hc, "#000000", 0.25), 3, off=False))
+    # miệng: mấp máy khi nói
+    if talking and math.sin(t * 14) > -0.2:
+        oy = 6 + 5 * abs(math.sin(t * 9))
+        out.append(f'<ellipse cx="0" cy="{88+oy*0.3:.1f}" rx="{16 - oy*0.3:.1f}" ry="{oy:.1f}" fill="#5E2A22" stroke="{I}" stroke-width="3.5"/>')
+        out.append(f'<ellipse cx="0" cy="{88+oy*0.8:.1f}" rx="7" ry="{oy*0.35:.1f}" fill="#C8605A"/>')
+    else:
+        out.append(stroke([(-22, 84), (0, 92), (22, 84)], 4.5))
+    return "".join(out)
+
+def narrator_front(t, talking=False, who="nv2"):
+    """Người dẫn chuyện nhìn thẳng: thân trong vòng tròn, đầu nhô lên khỏi vành, tay cầm bút khoa theo lời nói, tay kia cầm sách."""
+    c = lib.WHO[who]; m = MH.get(who, {}); I = lib.INK
+    coat = m.get("coat", c["shirt"]); dk = _mix(coat, "#000000", 0.25); sk = c["skin"]
+    tiec = "#A33A2A"
+    out = []
+    out.append(lib.ell(0, 40, 250, 250, "#F4EAD6", 0, 0.94))
+    # thân (cắt trong vòng tròn)
+    body = (shape([(-56, -10), (56, -10), (150, 40), (196, 120), (220, 320), (-220, 320), (-196, 120), (-150, 40)], coat)
+            + blob([(40, 0), (150, 40), (196, 130), (210, 300), (110, 300), (90, 120)], dk, 0.45)
+            + shape([(-44, -8), (44, -8), (0, 120)], CUFF, 4, off=False)
+            + shape([(-12, 4), (12, 4), (18, 120), (0, 140), (-18, 120)], tiec, 3)
+            + stroke([(-44, -8), (-80, 70), (-4, 150)], 4) + stroke([(44, -8), (80, 70), (4, 150)], 4)
+            + lib.circ(-10, 190, 6, "#1E1A16", 0) + lib.circ(-10, 236, 6, "#1E1A16", 0))
+    out.append('<clipPath id="narbody"><ellipse cx="0" cy="40" rx="246" ry="246"/></clipPath>')
+    out.append(f'<g clip-path="url(#narbody)">{body}</g>')
+    out.append(f'<circle cx="0" cy="40" r="250" fill="none" stroke="{I}" stroke-width="8"/>')
+    # cổ + đầu (nhô ra khỏi vòng tròn)
+    tilt = 3 * math.sin(t * 1.3) + (2.5 * math.sin(t * 4.2) if talking else 0)
+    out.append(shape([(-26, 0), (-24, -40), (24, -40), (26, 0)], sk, 4))
+    out.append(shape([(-44, -8), (44, -8), (30, 14), (-30, 14)], CUFF, 4, off=False))
+    out.append(lib.g(face_front(who, "calm", talking, t), f"translate(0,-150) scale(0.82) rotate({tilt:.2f} 0 140)"))
+    # tay trái (phía khán giả nhìn bên trái) ôm sách
+    bob = 4 * math.sin(t * 1.1)
+    out.append(arm(-150, 60, -120, 200 + bob, coat, w=40, hand=False))
+    out.append(lib.g(lib.book_prop(0, 0, 0.9), f"translate(-95,{235+bob:.1f})"))
+    # tay phải cầm bút, khoa theo nhịp nói
+    if talking:
+        hx = 175 + 30 * math.sin(t * 2.7); hy = 40 - 55 * abs(math.sin(t * 2.1)); pr = 25 + 25 * math.sin(t * 3.3)
+    else:
+        hx = 160 + 4 * math.sin(t); hy = 150; pr = 20
+    out.append(arm(150, 60, hx, hy, coat, w=40))
+    out.append(lib.g(lib.pen_prop(0, 0, 1.1, pr), f"translate({hx+18:.1f},{hy+4:.1f})"))
+    return "".join(out)
