@@ -190,22 +190,107 @@ def _mix(a, b, t):
     ca = [int(a[i:i + 2], 16) for i in (0, 2, 4)]; cb = [int(b[i:i + 2], 16) for i in (0, 2, 4)]
     return "#" + "".join(f"{int(ca[i] + (cb[i] - ca[i]) * t):02X}" for i in range(3))
 
+_SK = ["#E0B890"]
+_GL = [0.0, 0.0]
+# biểu cảm: (lông mày [trong→ngoài, phía trong là phía mũi], mí phủ, hệ số mí trong, hệ số mí ngoài, nhìn x, nhìn y, cỡ con ngươi, cỡ mắt, miệng)
+def _b(i, m, o): return [(-20, i), (0, m), (18, o)]
+EXP = {
+    "neutral": (_b(-28, -34, -30), 0, 1, 1, -3, 0, 1.0, 1.0, [(-66, 94), (-52, 96), (-40, 92)]),
+    "calm":    (_b(-30, -36, -32), 0.28, 1, 1, -3, 1, 1.0, 1.0, [(-66, 92), (-52, 97), (-40, 91)]),
+    "focus":   (_b(-24, -32, -30), 0.22, 1.2, 0.9, -5, 1, 0.95, 1.0, [(-66, 95), (-40, 94)]),
+    "stern":   (_b(-24, -26, -28), 0.36, 1, 1, -5, 0, 0.9, 0.95, [(-66, 95), (-38, 95)]),
+    "think":   (_b(-30, -40, -46), 0.12, 1, 1, -3, -6, 1.0, 1.0, [(-60, 95), (-50, 93), (-44, 96)]),
+    "suspect": (_b(-22, -28, -36), 0.5, 1.1, 0.9, 5, 1, 0.9, 0.95, [(-66, 97), (-52, 95), (-38, 90)]),
+    "tired":   (_b(-34, -32, -26), 0.5, 0.9, 1.15, -2, 4, 0.95, 1.0, [(-66, 96), (-52, 97), (-40, 97)]),
+    "fear":    (_b(-40, -44, -36), 0, 1, 1, 5, -1, 0.6, 1.2, [(-64, 92), (-58, 98), (-50, 94), (-42, 99)]),
+    "sad":     (_b(-38, -30, -24), 0.3, 0.8, 1.3, -2, 5, 1.0, 1.0, [(-66, 98), (-52, 92), (-38, 98)]),
+    "worry":   (_b(-40, -32, -30), 0.18, 0.8, 1.2, -4, 2, 0.95, 1.05, [(-66, 96), (-56, 92), (-46, 96), (-38, 92)]),
+    "angry":   (_b(-22, -28, -40), 0.42, 1.35, 0.6, -6, 0, 0.85, 0.95, [(-68, 98), (-52, 92), (-38, 98)]),
+    "sly":     (_b(-24, -28, -36), 0.55, 1, 1, 5, 2, 0.9, 0.95, [(-68, 96), (-52, 96), (-36, 86)]),
+    "shock":   (_b(-40, -50, -44), 0, 1, 1, -2, 0, 1.0, 1.3, None),
+    "smile":   (_b(-30, -38, -34), 0, 1, 1, 0, 0, 1, 1, [(-68, 88), (-54, 100), (-38, 92)]),
+    "closed":  (_b(-28, -34, -30), 0, 1, 1, 0, 0, 1, 1, [(-66, 94), (-52, 96), (-40, 94)]),
+}
+
+def _glance(ph, expr):
+    """Liếc mắt: mỗi ~4,5 giây con ngươi đảo sang một hướng rồi trở lại (chỉ ở các biểu cảm tĩnh)."""
+    if expr not in ("neutral", "calm", "focus", "stern", "think", "worry", "suspect", "tired"): return (0.0, 0.0)
+    u = (lib.T * 0.22 + ph * 0.37) % 1.0
+    if 0.5 < u < 0.78:
+        k = math.sin((u - 0.5) / 0.28 * math.pi)
+        n = int(lib.T * 0.22 + ph * 0.37) % 3
+        d = [(6, -1), (-2, 4), (4, -4)][n]
+        return (d[0] * k, d[1] * k)
+    return (0.0, 0.0)
+EYE = __import__("os").environ.get("EYE", "B")
+
+def _eye(ex, ey, expr, fem, style=None):
+    st = style or EYE; I = lib.INK; o = []
+    if expr == "closed":
+        return stroke([(ex - 14, ey), (ex, ey + 6), (ex + 14, ey)], 4.5) + (stroke([(ex - 14, ey), (ex - 20, ey + 4)], 3) if fem else "")
+    if expr == "smile":
+        return stroke([(ex - 14, ey + 3), (ex, ey - 7), (ex + 14, ey + 3)], 4.5)
+    big = 1.35 if expr == "shock" else 1.0
+    if st == "B":   # tròn to, có chấm sáng, ánh mắt theo biểu cảm + liếc nhìn theo thời gian
+        lid, li, lo, gx, gy, ps, big2 = EXP.get(expr, EXP["neutral"])[1:8]
+        r = 12 * big * big2
+        gx2, gy2 = gx + _GL[0], gy + _GL[1]
+        o.append(f'<circle cx="{ex}" cy="{ey}" r="{r:.1f}" fill="#F6F0E2"/>')
+        pr = 7.5 * ps * (0.65 if expr == "shock" else 1)
+        px, py = ex + gx2 * r / 12, ey + gy2 * r / 12
+        o.append(lib.circ(px, py, pr, "#2A2018", 0) + lib.circ(px - pr * 0.4, py - pr * 0.45, max(1.6, pr * 0.32), "#FFFFFF", 0))
+        if lid:   # mí trên phủ màu da, đường mí có thể xếch (giận) hoặc cụp (buồn)
+            yi = ey - r + 2 * r * lid * li; yo = ey - r + 2 * r * lid * lo
+            o.append(f'<path d="M{ex-r-3} {ey-r-3} L{ex+r+3} {ey-r-3} L{ex+r+3} {yo} L{ex-r-3} {yi}Z" fill="{_SK[0]}"/>')
+            o.append(f'<circle cx="{ex}" cy="{ey}" r="{r:.1f}" fill="none" stroke="{I}" stroke-width="3"/>')
+            o.append(stroke([(ex - r, yi), (ex + r, yo)], 4.5 if fem else 3.8))
+            lx, ly = ex + r * 0.85, yo
+        else:
+            o.append(f'<circle cx="{ex}" cy="{ey}" r="{r:.1f}" fill="none" stroke="{I}" stroke-width="3"/>')
+            o.append(f'<path d="M{ex-r} {ey-1} A{r:.1f} {r:.1f} 0 0 1 {ex+r} {ey-1}" fill="none" stroke="{I}" stroke-width="{5 if fem else 4}" stroke-linecap="round"/>')
+            lx, ly = ex + r * 0.92, ey - r * 0.38
+        if fem:   # lông mi cong ở đuôi mắt
+            for i, (dx, dy) in enumerate([(9, -8), (11, -3), (10, 2)]):
+                bx, by = lx - i * 4, ly - (4 - i * 3 if not lid else 0) - (0 if lid else i * 3)
+                o.append(f'<path d="M{bx:.1f} {by:.1f} q{dx*0.6:.1f} {dy-2:.1f} {dx:.1f} {dy:.1f}" fill="none" stroke="{I}" stroke-width="2.6" stroke-linecap="round"/>')
+            o.append(f'<path d="M{ex-r*0.2:.1f} {ey+r+1:.1f} q4 3 8 1" fill="none" stroke="{I}" stroke-width="1.6" opacity="0.6"/>')
+        return "".join(o)
+    # A: hạnh nhân (mặc định) / C: mắt dài mí nặng
+    w, hgt = (15, 8) if st == "A" else (17, 5.5)
+    w *= big; hgt *= big * (1.6 if expr == "shock" else 1)
+    tilt = {"sad": 4, "worry": 4, "angry": -4}.get(expr, 0)   # đuôi mắt (phía sau, +x) cụp / xếch
+    top = [(ex - w, ey + 1), (ex - w * 0.3, ey - hgt), (ex + w * 0.5, ey - hgt * 0.9), (ex + w, ey + tilt)]
+    bot = [(ex + w, ey + tilt), (ex + w * 0.2, ey + hgt * 0.9), (ex - w * 0.6, ey + hgt * 0.6)]
+    o.append(f'<path d="{smooth(top + bot[1:])}" fill="#F6F0E2"/>')
+    iy = ey + (2 if expr == "sly" else 0)
+    o.append(lib.circ(ex - w * 0.22, iy, (hgt + 1.5) if st == "A" else hgt + 0.5, "#2A2018", 0))
+    o.append(lib.circ(ex - w * 0.32, iy - 2.5, 1.8, "#FFFFFF", 0))
+    if expr == "sly":
+        top = [(ex - w, ey + 1), (ex, ey - 1), (ex + w, ey + tilt)]
+    o.append(stroke(top, 4.5 if st == "A" else 6))
+    o.append(stroke(bot, 2.2, None, 0.7))
+    if fem:
+        o.append(stroke([(ex + w * 0.9, ey + tilt - 1), (ex + w + 7, ey + tilt - 7)], 3))
+        o.append(stroke([(ex + w * 0.6, ey - hgt * 0.7), (ex + w * 0.7 + 5, ey - hgt - 6)], 2.5))
+    return "".join(o)
+
 def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     c = lib.WHO[who]; sk = c["skin"]; dk = c["dark"]
     sx = -s if flip else s
     ph = lib._ph(x, y); nod = nod + 2.5 * math.sin(lib.T * 1.4 + ph)
-    if expr not in ("closed", "cry") and lib._blink(ph) > 0.5: expr = "closed"
+    if expr not in ("closed", "cry") and not getattr(lib, "STILL", False) and lib._blink(ph) > 0.5: expr = "closed"
     hair = c.get("hair"); out = []
     if hair in ("long", "bob", "scarf"):   # tóc dài phía sau đầu vẽ trước
         pass
-    m = MH.get(who, {}); fem = c.get("female") or who in FEMALE
+    m = MH.get(who, {}); fem = c.get("female") or who in FEMALE; _SK[0] = sk
     nose = m.get("nose", "nho" if fem else "thang")
     out.append(shape(_head(m.get("shape", "oval")), sk))
     out.append(_nose(nose, sk))
     out.append(blob([(70, -90), (104, -60), (100, 30), (66, 100), (40, 60), (60, -20)], dk, 0.45))   # mảng tối phía sau
     out.append(blob([(-30, 22), (6, 20), (12, 56), (-24, 64)], CHEEK, 0.55))                          # má hồng
-    out.append(shape([(46, -8), (74, -16), (80, 14), (70, 40), (50, 36)], sk, 4))                      # tai
-    out.append(stroke([(58, 2), (68, 10), (60, 24)], 3))
+    # tai: dáng chữ C mềm, nét mảnh, một nét cong bên trong
+    out.append(f'<path d="M50 -6 C66 -18,84 -8,80 12 C78 30,66 40,52 34" fill="{sk}" stroke="{lib.INK}" stroke-width="3.5" stroke-linecap="round"/>')
+    out.append(f'<path d="M60 2 C70 0,72 14,64 22" fill="none" stroke="{lib.INK}" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>')
     if c.get("ugly"):
         out.append(lib.circ(-104, 40, 12, dk, 4))
     # râu
@@ -225,6 +310,7 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
         out.append(f'<path d="M{ex} {ey+14+ty} c-8 12,-8 20,0 22 c8 -2,8 -10,0 -22z" fill="#6FA3C7" stroke="{lib.INK}" stroke-width="2"/>')
         mouth = [(-66, 96), (-52, 90), (-38, 96)]
     else:
+        _GL[0], _GL[1] = _glance(ph, expr)
         brow = {"neutral": [(ex - 20, ey - 28), (ex, ey - 34), (ex + 18, ey - 30)],
                 "smile": [(ex - 20, ey - 30), (ex, ey - 38), (ex + 18, ey - 34)],
                 "angry": [(ex - 22, ey - 22), (ex, ey - 28), (ex + 20, ey - 40)],
@@ -232,22 +318,15 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
                 "sly": [(ex - 20, ey - 24), (ex, ey - 28), (ex + 18, ey - 36)],
                 "sad": [(ex - 20, ey - 38), (ex, ey - 30), (ex + 18, ey - 24)],
                 "worry": [(ex - 20, ey - 40), (ex, ey - 32), (ex + 18, ey - 30)],
-                "closed": [(ex - 20, ey - 28), (ex, ey - 34), (ex + 18, ey - 30)]}[expr]
+                "closed": [(ex - 20, ey - 28), (ex, ey - 34), (ex + 18, ey - 30)]}.get(expr, [])
+        if expr in EXP: brow = [(ex + a, ey + b) for a, b in EXP[expr][0]]
         out.append(stroke(brow, 5))
-        if expr in ("closed",):
-            out.append(stroke([(ex - 14, ey), (ex, ey + 6), (ex + 14, ey)], 4.5))
-        elif expr == "smile":
-            out.append(stroke([(ex - 14, ey + 2), (ex, ey - 8), (ex + 14, ey + 2)], 4.5))
-        elif expr == "shock":
-            out.append(lib.circ(ex, ey, 14, "#F6F0E2", 4) + lib.circ(ex - 3, ey, 5, lib.INK, 0))
-        elif expr == "sly":
-            out.append(stroke([(ex - 14, ey - 4), (ex + 14, ey - 6)], 4) + lib.circ(ex - 6, ey + 2, 5, lib.INK, 0))
-        else:
-            out.append(stroke([(ex - 14, ey - 6), (ex, ey - 11), (ex + 12, ey - 6)], 3.5) + lib.circ(ex - 2, ey + 1, 6.5, lib.INK, 0))
+        out.append(_eye(ex, ey, expr, fem))
         mouth = {"neutral": [(-66, 94), (-52, 96), (-40, 92)], "smile": [(-68, 88), (-54, 100), (-38, 92)],
                  "angry": [(-68, 98), (-52, 92), (-38, 98)], "shock": [(-64, 90), (-52, 104), (-42, 90)],
                  "sly": [(-68, 96), (-52, 96), (-36, 86)], "sad": [(-66, 98), (-52, 92), (-38, 98)],
-                 "closed": [(-66, 94), (-52, 96), (-40, 94)], "worry": [(-66, 96), (-56, 92), (-46, 96), (-38, 92)]}[expr]
+                 "closed": [(-66, 94), (-52, 96), (-40, 94)], "worry": [(-66, 96), (-56, 92), (-46, 96), (-38, 92)]}.get(expr)
+        if expr in EXP and EXP[expr][8]: mouth = EXP[expr][8]
     if c.get("mustache"):
         out.append(shape([(-84, 72), (-62, 66), (-40, 74), (-58, 82)], c.get("hc", "#2A2420"), 3, off=False))
     if expr == "shock":

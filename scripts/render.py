@@ -124,7 +124,7 @@ def still(n, path):
     """Xuất ảnh tĩnh 2560x1440 của cảnh n (để duyệt / lưu thư mục anh)."""
     a = SHOTS[n-1][0]
     mid = min(6.0, clip_durations()[n-1] * 0.7) if 'clip_durations' in globals() else 4.0
-    lib.T = mid + n * 0.37; lib.TL = mid; lib.SCENE = a   # khung giữa cảnh: các chi tiết hiện dần đã hiện đủ
+    lib.T = mid + n * 0.37; lib.TL = mid; lib.SCENE = a; lib.STILL = True   # khung giữa cảnh: các chi tiết hiện dần đã hiện đủ
     open(path[:-4]+".svg", "w").write(lib.svg(S[a]()))
     subprocess.run(['rsvg-convert', path[:-4]+".svg", '-o', path], check=True); os.remove(path[:-4]+".svg")
     if STYLE != "flat":

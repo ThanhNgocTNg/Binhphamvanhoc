@@ -148,6 +148,7 @@ WHO = {
 def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     if FIG == "minhhoa":
         import minhhoa; return minhhoa.face(x, y, s, who, expr, flip, nod, op)
+    expr = {"calm": "neutral", "focus": "neutral", "stern": "neutral", "think": "neutral", "suspect": "sly", "tired": "sad", "fear": "shock"}.get(expr, expr)
     c = WHO[who]
     sk, dk, lt = c["skin"], c["dark"], c["light"]
     sx = -s if flip else s

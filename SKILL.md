@@ -95,3 +95,14 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Người dùng muốn mỗi tác vụ được làm TRỌN (kịch bản đủ dài, phân cảnh, vẽ, dựng video, Excel, lưu máy) — không dừng giữa chừng vì lo token; nếu hết lượt thì họ chờ.
 - Mục tiêu độ dài: ≥3.200 âm tiết (≥15 phút). Đếm bằng script trước khi chia cảnh, thiếu thì thêm đoạn tóm tắt/bình.
 - Lưu `code/` của từng tập về máy người dùng để phiên sau làm tiếp.
+
+## Nhân vật kiểu minh họa cổ điển (FIG=minhhoa, mặc định từ Dâu Đêm)
+- Chạy kèm `FIG=minhhoa STYLE=tron`. Code: `scripts/minhhoa.py` (thay lib.face/figure/arm, giữ nguyên chữ ký hàm).
+- Mỗi nhân vật có hình tượng riêng theo tác phẩm trong `MH`: nose (nho/thang/tron/to/hech), shape (oval/tron/dai/vuong),
+  build (thin/slender/slim/average/broad/stocky/fat), h (chiều cao), outfit (suit/pantsuit/sailor/cardigan/blouson/trench/labcoat/uniform/blouse/shirt),
+  coat/inner/pants/skirt, hair (crew/sidepart/slick/spiky/thinning/receding/bald_side/long_straight/ponytail/short_fem/bob…), stoop, checked, tiec.
+  Tác phẩm mới: thêm mục MH cho từng nhân vật theo mô tả trong truyện, không để ai trùng dáng.
+- Mắt kiểu B (tròn, chấm sáng), nữ có lông mi. Biểu cảm trong `EXP`: neutral, calm, focus, stern, think, suspect, tired, fear, sad, worry,
+  angry, sly, shock, smile, closed, cry — mỗi cái có lông mày, mí mắt, hướng nhìn và miệng riêng; mắt tự liếc theo thời gian.
+  Mỗi phân cảnh chọn biểu cảm theo tình tiết, tránh "neutral". Ảnh tĩnh (stills) không chớp mắt (lib.STILL).
+- `render.py stills` nhận `ONLY=2,3,13` và `OUT=thư_mục` để vẽ thử vài cảnh.
