@@ -1,0 +1,87 @@
+# Sinh shots.py: mỗi đoạn kịch bản chia đều câu cho các cảnh mô tả dưới đây (không vượt ranh giới đoạn)
+import re, importlib.util
+s=importlib.util.spec_from_file_location('m','script.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+rng={}; i=0
+for sg in m.SEG:
+    n=sum(len([x for x in re.split(r'(?<=[.?!])\s+',p) if x.strip()]) for p in sg[3].split("\n\n")); rng[sg[0]]=(i+1,i+n); i+=n
+D = {
+1:[("Toàn","Phố Tokyo mưa đêm, neon nhòe trên mặt đường ướt","Mưa rơi","Bay vào","Mưa"),
+   ("Trung","Cửa căn hộ có dây phong tỏa, biển vật chứng, đèn pin rọi","Đèn pin quét","Đẩy chậm","Mưa, cửa kẹt"),
+   ("Cận","Điện thoại bàn reo trong phòng ban chuyên án tối, đèn nháy","Đèn nháy","Cố định","Điện thoại reo"),
+   ("Trung","Reiko đứng trước bàn cấp trên Imaizumi, tờ giấy chữ YANAI bị gạch chéo","Gạch chéo","Đẩy vào","Im lặng"),
+   ("Toàn","Reiko đi một mình dưới mưa, ô đen, con phố dài","Đi bộ","Kéo lùi","Mưa, bước chân")],
+2:[("Trung","Người dẫn chuyện chào; phía sau phố mưa","Nói","Cố định","Mưa nhẹ"),
+   ("Trung","Kệ sách: Dâu Đêm, Linh hồn tội lỗi, Cơn mưa vô hình; nhãn Honda Tetsuya · 2009","Sách sáng","Đẩy chậm","Lật sách"),
+   ("Trung","Dải phim nhựa 2013 trong mưa; Reiko đối mặt tòa nhà sở cảnh sát","Phim chạy","Cố định","Mưa")],
+3:[("Trung","Biển cảnh báo vàng trong mưa; chữ SPOILER","Nhấp nháy","Cố định","Tích tắc"),
+   ("Trung","Người dẫn chuyện cầm sách, nhãn: nhạy cảm","Nói","Cố định","Mưa nhẹ")],
+4:[("Toàn","Căn hộ tối có dây phong tỏa, pháp y Kokuoku khám nghiệm bọc bạt, biển vật chứng","Đèn flash","Đẩy chậm","Mưa, máy ảnh"),
+   ("Trung","Ban chuyên án: tổ trọng án và phòng chống tội phạm có tổ chức ngồi hai bên bàn dài","Thảo luận","Cố định","Mưa ngoài cửa sổ"),
+   ("Trung","Bảng sơ đồ tập đoàn Ishido: hội Lục Long, các nhánh; Reiko chỉ tay","Sơ đồ hiện dần","Đẩy vào","Phấn")],
+5:[("Cận","Điện thoại reo, Yuda nghe máy, mặt sững lại","Nghe máy","Cố định","Điện thoại reo"),
+   ("Trung","Cấp trên Imaizumi nói với Reiko trong phòng kín, rèm kéo","Nói","Cố định","Đồng hồ"),
+   ("Cận","Tờ hồ sơ chữ YANAI bị đóng dấu đỏ, Reiko siết tay","Đóng dấu","Đẩy vào","Đóng dấu")],
+6:[("Trung","Người dẫn chuyện; ngã rẽ: bậc thang thăng tiến và con đường mưa tối","Nói","Cố định","Mưa nhẹ"),
+   ("Trung","Reiko đứng giữa ngã rẽ, nhìn hai phía","Quay đầu","Đẩy chậm","Mưa")],
+7:[("Trung","Kho hồ sơ bụi bặm, Reiko ghi chép dưới đèn bàn: tay phải cầm bút, tay trái giữ sổ","Lật hồ sơ","Đẩy chậm","Giấy lật, mưa"),
+   ("Cận","Tấm ảnh cũ một cô gái trẻ (Chie) trong khung","Ảnh sáng dần","Cố định","Mưa"),
+   ("Trung","Hành lang cũ chín năm trước: bóng người cha, khẩu súng chỉ gợi bằng bóng tối","Bóng run","Cố định","Tim đập"),
+   ("Trung","Kento trẻ đứng một mình trước cửa sở cảnh sát đóng kín","Mưa rơi","Kéo lùi","Mưa")],
+8:[("Toàn","Đêm mưa, xe đen đỗ bên đường, chớp trắng gợi phát súng","Chớp","Cố định","Tiếng súng xa, mưa"),
+   ("Trung","Đèn xe cảnh sát đỏ xanh, dây phong tỏa quanh xe","Đèn nháy","Đẩy chậm","Còi"),
+   ("Cận","Sợi chỉ đỏ nối hai tấm ảnh nạn nhân trên bảng","Chỉ kéo","Đẩy vào","Mưa")],
+9:[("Trung","Người dẫn chuyện; mưa rơi trên ô trong suốt","Nói","Cố định","Mưa"),
+   ("Trung","Tờ hồ sơ loang vết nước dần dần","Loang","Cố định","Mưa"),
+   ("Toàn","Phố Tokyo tháng sáu mưa phùn, cửa kính mờ hơi nước","Mưa","Bay vào","Mưa")],
+10:[("Toàn","Quán bar nhỏ trong mưa, đèn vàng; Reiko bước vào, gấp ô","Đi vào","Đẩy chậm","Mưa, cửa"),
+    ("Trung","Reiko và Makita ngồi cạnh quầy, hai ly rượu, nói chuyện","Nói","Cố định","Ly chạm"),
+    ("Cận","Makita lộ huy hiệu tập đoàn Ishido trên ve áo; Reiko sững người","Sững","Đẩy vào","Mưa")],
+11:[("Trung","Reiko và Makita đứng dưới chung một chiếc ô ở góc phố","Mưa","Cố định","Mưa"),
+    ("Trung","Reiko gọi điện cho Makita ở hành lang vắng","Nghe máy","Cố định","Mưa"),
+    ("Toàn","Reiko đi một mình dưới mưa; phía sau cửa sổ ban chuyên án sáng đèn có Kikuta","Đi bộ","Kéo lùi","Mưa, bước chân")],
+12:[("Trung","Người dẫn chuyện; hình chia đôi: Reiko ánh xanh lạnh, Makita ánh vàng ấm","Nói","Cố định","Mưa"),
+    ("Trung","Hai bóng người đứng hai bên một vạch kẻ luật pháp, mưa giữa","Mưa","Cố định","Mưa")],
+13:[("Trung","Kikuta ở hành lang ban chuyên án nhìn theo Reiko đi ra","Nhìn theo","Cố định","Bước chân"),
+    ("Trung","Kikuta cầm chiếc ô chưa kịp đưa, Reiko đã đi khuất","Cúi đầu","Kéo lùi","Mưa xa"),
+    ("Trung","Tổ trọng án ngồi họp, chiếc ghế của Reiko trống","Ghế trống","Đẩy chậm","Đồng hồ")],
+14:[("Trung","Người dẫn chuyện; chiếc ô che một người, người kia đứng ngoài mưa","Nói","Cố định","Mưa nhẹ"),
+    ("Trung","Gia đình ngồi bàn ăn, một người giấu lá thư sau lưng","Giấu","Cố định","Mưa nhẹ"),
+    ("Trung","Hai bàn tay cùng nâng một chiếc ô","Nâng","Đẩy chậm","Mưa nhẹ")],
+15:[("Cận","Khẩu súng trong túi vật chứng dưới đèn huỳnh quang","Đèn rung","Đẩy vào","Đèn huỳnh quang"),
+    ("Trung","Bảng chuyên án dán ảnh Kento với dấu hỏi đỏ; Reiko nhíu mày ghi chép","Dấu hỏi","Cố định","Mưa")],
+16:[("Trung","Kento gặp Makita trong phòng tối, đưa tấm ảnh cô em gái","Đưa ảnh","Cố định","Mưa"),
+    ("Trung","Makita nói với Kawakami; Kawakami gật đầu, đội mũ đi ra","Gật đầu","Cố định","Cửa"),
+    ("Trung","Sơ đồ chỉ đỏ: Kento → Makita → Kawakami → Kobayashi, Fujimoto","Chỉ kéo","Đẩy vào","Tim đập")],
+17:[("Toàn","Đêm mưa vây bắt: đèn xe cảnh sát đỏ xanh, Kikuta và Reiko chạy tới","Chạy","Cố định","Còi, mưa"),
+    ("Trung","Kawakami bị còng tay, Makita ngã xuống, Reiko quỳ bên (không máu)","Ngã","Đẩy chậm","Còi"),
+    ("Toàn","Hành lang bệnh viện trắng, Reiko ngồi một mình trên ghế","Đèn","Kéo lùi","Bước chân"),
+    ("Trung","Reiko cúi đầu dưới ánh đèn trắng lạnh","Run","Cố định","Im lặng")],
+18:[("Trung","Phòng họp báo trống, dãy ghế, micro tắt; lãnh đạo cúi đầu","Cúi","Cố định","Máy ảnh"),
+    ("Trung","Reiko ôm thùng giấy rời văn phòng, bàn làm việc trống","Đi ra","Kéo lùi","Mưa tạnh dần")],
+19:[("Trung","Người dẫn chuyện; tòa nhà lớn có vết nứt rỉ nước","Nói","Cố định","Mưa rỉ"),
+    ("Trung","Chuỗi domino đổ: hồ sơ đóng → hận thù → báo thù → âm mưu","Đổ","Cố định","Lách cách"),
+    ("Trung","Những người mặc vest quay lưng, mỗi người cầm một con dấu","Quay lưng","Đẩy chậm","Đóng dấu")],
+20:[("Trung","Người dẫn chuyện; Reiko trưởng thành và bóng Reiko 17 tuổi đứng song song trong mưa","Nói","Cố định","Mưa nhẹ"),
+    ("Trung","Reiko nhìn ảnh Kento, bàn tay chạm khung ảnh","Chạm","Đẩy vào","Mưa nhẹ")],
+21:[("Trung","Người dẫn chuyện; tấm gương: Reiko một bên, Makita bên kia","Nói","Cố định","Mưa"),
+    ("Trung","Makita và thuộc hạ cúi chào; Reiko và tổ trọng án đứng đối diện","Cúi chào","Cố định","Mưa"),
+    ("Trung","Kawakami đứng trong bóng tối sau lưng Makita","Bóng","Đẩy chậm","Tim đập"),
+    ("Trung","Chiếc ô đen nằm lại trên phố mưa","Mưa","Kéo lùi","Mưa")],
+22:[("Trung","Người dẫn chuyện; Kikuta đứng ngoài hiên cầm ô chờ","Nói","Cố định","Mưa"),
+    ("Trung","Kikuta và Reiko đi cạnh nhau, Kikuta che ô cho cô","Đi bộ","Kéo lùi","Mưa")],
+23:[("Trung","Người dẫn chuyện; kệ sách cả loạt, cuốn thứ tư sáng lên","Nói","Cố định","Lật sách"),
+    ("Trung","Dải phim nhựa trong mưa xám","Phim chạy","Cố định","Máy chiếu"),
+    ("Trung","Ba cuốn sách theo thứ tự: Dâu Đêm, Linh hồn tội lỗi, …, Cơn mưa vô hình","Sáng dần","Đẩy chậm","Lật sách")],
+24:[("Toàn","Reiko đứng dưới mái hiên khi mưa tạnh, trời hửng sáng","Mưa tạnh","Kéo lùi","Mưa tạnh, chim"),
+    ("Trung","Chiếc ô khép lại, Reiko bước ra phố","Đi","Cố định","Chim sáng"),
+    ("Trung","Người dẫn chuyện chào tạm biệt; chữ Hẹn gặp lại","Nói","Cố định","Chim sáng")],
+}
+out=["# (câu_đầu, câu_cuối, cỡ cảnh, hình ảnh, chuyển động, máy quay, âm thanh)",
+     "# Không vẽ máu, vết thương; cái chết chỉ gợi bằng bọc bạt, bóng, đèn. Không có tư thế giơ tay thẳng.", "SHOTS = ["]
+for k,(a,b) in rng.items():
+    L=D[k]; n=b-a+1; m=len(L); base=n//m; extra=n%m; cur=a
+    out.append(f"# {k} {[sg for sg in m.SEG if sg[0]==k][0][1] if False else ''}")
+    for j,(sz,desc,anim,cam,snd) in enumerate(L):
+        c=base+(1 if j<extra else 0); out.append(f"({cur},{cur+c-1},{sz!r},{desc!r},{anim!r},{cam!r},{snd!r}),"); cur+=c
+    assert cur==b+1
+out.append("]"); open('shots.py','w').write("\n".join(out)+"\n")

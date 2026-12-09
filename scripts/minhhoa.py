@@ -59,6 +59,15 @@ MH = {
     "gantetsu": dict(nose="to", shape="vuong", build="fat", h=0.97, outfit="trench", coat="#6E5E44", inner="#9A8A6E", pants="#3A3428", hair="receding"),
     "kitami":   dict(nose="thang", shape="dai", build="slender", h=1.08, outfit="suit", coat="#1A1E2A", pants="#14161E", hair="slick"),
     "kokuoku":  dict(nose="tron", shape="tron", build="thin", h=0.92, outfit="labcoat", coat="#EEEAE0", pants="#4A4A50", hair="bald_side", stoop=8),
+    # Invisible Rain — hình tượng theo tiểu thuyết
+    "makita":   dict(nose="thang", shape="oval", build="slim", h=1.08, outfit="suit", coat="#1C1C24", pants="#14141A", tiec="#6A1E2A", hair="slick"),        # thủ lĩnh Ishido: cao, điềm tĩnh, lịch lãm
+    "kawakami": dict(nose="to", shape="vuong", build="broad", h=1.02, outfit="blouson", coat="#2A2420", inner="#3A3A40", pants="#1E1C1A", hair="crew"),     # thuộc hạ tham vọng: vạm vỡ, áo da
+    "kento":    dict(nose="nho", shape="dai", build="thin", h=0.98, outfit="blouson", coat="#5A606A", inner="#D8D4CC", pants="#2E3038", hair="sidepart"),   # thanh niên gầy, mệt mỏi, ôm hận
+    "kobayashi":dict(nose="hech", shape="tron", build="average", h=0.96, outfit="shirt", coat="#B8862A", pants="#2A2622", hair="slick"),                 # đàn em Lục Long, áo hoa sặc sỡ
+    "fujimoto": dict(nose="tron", shape="vuong", build="stocky", h=0.95, outfit="suit", coat="#4A4A54", pants="#2E2E36", tiec="#C8A040", hair="bald_side"), # thủ lĩnh lớn tuổi
+    "chie":     dict(nose="nho", shape="oval", build="slender", h=0.95, outfit="blouse", coat="#C8D0DC", skirt="#4A5266", hair="long_straight"),         # em gái Kento (hồi tưởng)
+    "atsushi":  dict(nose="tron", shape="dai", build="slim", h=0.97, outfit="cardigan", coat="#6A5E50", inner="#D8D2C4", pants="#3A342E", hair="thinning", stoop=5, notie=True),
+    "imaizumi": dict(nose="thang", shape="oval", build="average", h=1.0, outfit="suit", coat="#3A4050", pants="#262A34", hair="sidepart"),                # cấp trên trực tiếp của Reiko
     "sata":     dict(build="average", h=0.96, outfit="uniform", coat="#2A3A5E", skirt="#1E2A4A"),
     "yukari":   dict(nose="nho", build="slender", h=0.97, outfit="blouse", coat="#6A6A72", skirt="#3A3A40", hair="bob"),
     "bannu":    dict(nose="hech", build="average", h=0.95, outfit="blouse", coat="#E08AA0", skirt="#4A3A5A", hair="short_fem"),
