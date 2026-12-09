@@ -64,7 +64,7 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Kênh tên **Bình phẩm văn học**. Lời chào trong kịch bản: "Chào mừng các bạn đến với Bình phẩm văn học." Không để chỗ trống [tên kênh].
 
 ## Người dẫn chuyện
-- Mặc định có **ông họa sĩ mũ rơm** (`lib.narrator`, nhân vật `hoasi`): tự trượt vào góc trái ở mọi cảnh thuộc đoạn có phần "Bình phẩm" hoặc "Kết", mấp máy miệng và vung cọ khi có phụ đề, trượt ra khi hết đoạn; phụ đề các cảnh đó tự lùi sang phải (MarginL 520). Tắt: `NARRATOR=none`.
+- Mặc định có **ông nhà văn đeo kính** (`lib.narrator`, nhân vật `nhavan`: kính, ria, vest nâu, cà vạt, tay cầm sách mở và bút máy; người dùng chọn 09/12/2026, thay ông họa sĩ mũ rơm `hoasi` — vẫn gọi được bằng `who="hoasi"`): tự trượt vào góc trái ở mọi cảnh thuộc đoạn có phần "Bình phẩm" hoặc "Kết", mấp máy miệng và vung cọ khi có phụ đề, trượt ra khi hết đoạn; phụ đề các cảnh đó tự lùi sang phải (MarginL 520). Tắt: `NARRATOR=none`.
 - Đây là nhân vật riêng của kênh, KHÔNG vẽ chân dung Van Gogh hay người thật, không gán lời bình cho người thật.
 
 - Thời gian trong cảnh: `lib.T` = t + n·0,37 (lệch pha để các cảnh không nhấp nháy giống nhau, chỉ dùng cho dao động sin); `lib.TL` = giây tính từ đầu cảnh — dùng cho mọi chuyển động tuyến tính / theo mốc (đi ngang, cửa mở, đèn tắt sau x giây). Trong helpers: `def tt(): return getattr(lib, "TL", lib.T)`.

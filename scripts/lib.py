@@ -109,6 +109,20 @@ WHO = {
     "hieutruong": dict(skin="#E8C4A0", dark="#C8A07C", light="#F4D8BC", hair="short", hc="#6A6A6A", glasses=True, beard=True, bc="#9A9A92", bc2="#7A7A72", shirt="#2A3A5A", shirt2="#3E5070"),
     "bagiaonga": dict(skin="#EEC8A6", dark="#CEA482", light="#F8DCC4", hair="bun", hc="#6A4A30", female=True, skirt="#4A3A6A", shirt="#7A5A9A", shirt2="#9474B4"),
     "mavra": dict(skin="#D8B08A", dark="#B88E68", light="#E8C8A4", hair="scarf", hc="#7A2E2E", wrinkle=True, female=True, skirt="#3A3A3A", shirt="#5A4A3A", shirt2="#746454"),
+    "reiko": dict(skin="#F0CCA8", dark="#D0A684", light="#FADCC0", hair="long", hc="#1E1A1E", lipstick=True, female=True, skirt="#262A36", shirt="#2E3446", shirt2="#444C64"),
+    "reiko17": dict(skin="#F0CCA8", dark="#D0A684", light="#FADCC0", hair="long", hc="#1E1A1E", female=True, skirt="#2A3550", shirt="#F4F0E8", shirt2="#2A3550"),
+    "kikuta": dict(skin="#DDB48C", dark="#BB9068", light="#ECCAA6", hair="short", hc="#1E1A16", tie=True, shirt="#5A6070", shirt2="#727A8C"),
+    "ishikura": dict(skin="#D8B08A", dark="#B68C66", light="#E8C6A2", hair="short", hc="#8A8A88", glasses=True, wrinkle=True, tie=True, shirt="#5A4A3A", shirt2="#746252"),
+    "yuda": dict(skin="#E2BA94", dark="#C09670", light="#F0D0AE", hair="short", hc="#3A2A1E", tie=True, shirt="#3A4A5A", shirt2="#526272"),
+    "otsuka": dict(skin="#E4BC94", dark="#C29870", light="#F2D2AE", hair="short", hc="#1E1A16", tie=True, shirt="#3E4E6E", shirt2="#56688A"),
+    "ioka": dict(skin="#E0B48A", dark="#BE9066", light="#EECAA2", hair="short", hc="#6A4A2A", tie=True, stubble=True, shirt="#6A6A5A", shirt2="#828272"),
+    "gantetsu": dict(skin="#C8986C", dark="#A6764A", light="#DCAE84", hair="short", hc="#4A4A48", stubble=True, wrinkle=True, scar=True, shirt="#5A4630", shirt2="#745E46"),
+    "kitami": dict(skin="#EEC8A2", dark="#CEA47E", light="#F8DCBE", hair="short", hc="#141418", glasses=True, tie=True, shirt="#1E2230", shirt2="#30364A"),
+    "yukari": dict(skin="#EEDCCC", dark="#CEBCAC", light="#F8EEE2", hair="bob", hc="#141418", female=True, skirt="#3A3A40", shirt="#6A6A72", shirt2="#7E7E88"),
+    "kokuoku": dict(skin="#E2C2A2", dark="#C4A484", light="#F0D8BE", hair="bald", glasses=True, wrinkle=True, shirt="#F2F0EA", shirt2="#D8D4CC"),
+    "sata": dict(skin="#E8C29C", dark="#C89E78", light="#F4D6B6", hair="kepi", female=True, skirt="#1E2A4A", shirt="#2A3A5E", shirt2="#40527A"),
+    "bannu": dict(skin="#EEC6A2", dark="#CEA27E", light="#F8DABE", hair="short", hc="#5A3A2A", female=True, skirt="#4A3A5A", shirt="#E08AA0", shirt2="#C8708A"),
+    "nhavan": dict(skin="#E6C2A0", dark="#C69E7C", light="#F4D8BC", hair="short", hc="#3A3634", glasses=True, mustache=True, shirt="#5A4636", shirt2="#74604E", tie=True),
     "phu":   dict(skin="#BF8C60", dark="#9C6E46", light="#D6A67C", hair="short", shirt="#2F3D3A", shirt2="#44544F"),
 }
 
@@ -438,15 +452,32 @@ def brush_prop(x, y, s=1, r=0):
     return g(rect(-5, -120, 10, 120, "#8A5A34", 3) + poly([(-7, -120), (7, -120), (4, -150), (-4, -150)], "#C9C3B0") + poly([(-5, -150), (5, -150), (0, -175)], "#C0392B", 3),
              f"translate({x},{y}) rotate({r}) scale({s})")
 
-def narrator(t, talking=False, slide=0.0, side="left"):
-    """Người dẫn chuyện (ông họa sĩ mũ rơm) ở góc dưới; slide 0..1 = mức trượt ra ngoài khung."""
+def book_prop(x, y, s=1, open_=True):
+    if open_:
+        out = (poly([(-110, 0), (0, 14), (0, -70), (-110, -84)], "#F4EADC") + poly([(110, 0), (0, 14), (0, -70), (110, -84)], "#EDE2CC")
+               + "".join(line(-94, -66 + k * 14, -16, -56 + k * 14, 3, "#8A7A66") for k in range(4)) + "".join(line(16, -56 + k * 14, 94, -66 + k * 14, 3, "#8A7A66") for k in range(4))
+               + poly([(-118, 4), (0, 20), (118, 4), (118, 12), (0, 28), (-118, 12)], "#8C3B2E"))
+    else:
+        out = rect(-70, -100, 140, 200, "#8C3B2E", 5) + rect(-56, -80, 112, 40, "#E9DCC0", 3)
+    return g(out, f"translate({x},{y}) scale({s})")
+
+def pen_prop(x, y, s=1, r=0):
+    return g(rect(-7, -130, 14, 110, "#1E1E26", 3) + rect(-8, -140, 16, 16, "#C9962E", 3) + poly([(-7, -20), (7, -20), (0, 10)], "#C9962E", 3),
+             f"translate({x},{y}) rotate({r}) scale({s})")
+
+def narrator(t, talking=False, slide=0.0, side="left", who="nhavan"):
+    """Người dẫn chuyện ở góc dưới: mặc định là ông nhà văn đeo kính, tay cầm sách và bút máy
+    (who="hoasi" = ông họa sĩ mũ rơm cũ). slide 0..1 = mức trượt ra ngoài khung."""
     global T
     old = T; T = t
     expr = ("shock" if math.sin(t * 13) > 0.2 else "smile") if talking else "smile"
-    wave = 18 * math.sin(t * 3.2) if talking else 4 * math.sin(t)
+    wave = 16 * math.sin(t * 3.2) if talking else 4 * math.sin(t)
+    if who == "hoasi":
+        props = palette_prop(-120, 210, 0.9) + g(brush_prop(0, 0, 1.0, 20 + wave), "translate(130,240)")
+    else:
+        props = book_prop(-95, 250, 0.9) + g(pen_prop(0, 0, 1.1, 25 + wave), "translate(135,250)")
     body = (ell(0, 40, 250, 250, "#F4EAD6", 0, 0.92) + ell(0, 40, 250, 250, "none", 8, 0.9)
-            + figure(0, 290, 0.95, "hoasi", expr, "bust", nod=3 * math.sin(t * 1.7))
-            + palette_prop(-120, 210, 0.9) + g(brush_prop(0, 0, 1.0, 20 + wave), "translate(130,240)"))
+            + figure(0, 290, 0.95, who, expr, "bust", nod=3 * math.sin(t * 1.7)) + props)
     T = old
     dx = -420 * slide if side == "left" else 420 * slide
     x0 = 210 if side == "left" else 1070
