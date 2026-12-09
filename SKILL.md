@@ -116,3 +116,4 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Tương tác tự động trong video: cảnh có ≥2 nhân vật chính (scale ≥0.5) thì họ thay phiên nói mỗi 2,6 giây
   (miệng mở/khép, tay khoa hoặc tay khai báo nhấp nhô), người nghe gật gù. Ảnh tĩnh không áp dụng.
 - Dựng thử vài clip: `VIDDIR=video_test ONLY=2,17,35 FIG=minhhoa STYLE=tron PAINT_RES=720 python render.py <dự án> 0 1`.
+- Nhân vật luôn có 2 tay (tay sau buông sau thân). Không vẽ tay duỗi thẳng giơ chéo lên với bàn tay xòe phẳng (dễ giống kiểu chào phát xít): chỉ trỏ thì dùng bàn tay "point" ngang tầm vai; tay khai báo có thể thêm phần tử thứ 5: "open" | "point" | "fist".

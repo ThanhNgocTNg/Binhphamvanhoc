@@ -54,7 +54,7 @@ S[82] = lambda: (live_house(False, 0.3) + figure(640, 700, 1.0, "reiko", "sad", 
 VG[82] = NOVORT
 S[84] = lambda: (rect(0, 0, 1280, 720, "#4A4048") + rect(0, 520, 1280, 200, "#3A3238") + glow(640, 360, 520, "#E8D8C0", 0.25)
                  + figure(520, 700, 0.85, "reiko17", "cry", "squat") + figure(760, 700, 1.0, "sata", "sad", "stand", flip=True, arms=[(40, 40, 180, 60)]))
-S[86] = lambda: (court() + figure(540, 640, 0.85, "reiko17", "worry", "stand") + rect(440, 470, 200, 100, "#7A5A40", 5) + figure(1000, 700, 1.0, "hieutruong", "sly", "stand", flip=True, arms=[(40, 40, 220, -40)])
+S[86] = lambda: (court() + figure(540, 640, 0.85, "reiko17", "worry", "stand") + rect(440, 470, 200, 100, "#7A5A40", 5) + figure(1000, 700, 1.0, "hieutruong", "sly", "stand", flip=True, arms=[(40, 40, 210, 0, "point")])
                  + figure(230, 520, 0.6, "sata", "calm", "sit"))
 S[87] = lambda: (rect(0, 0, 1280, 720, "#5A5060") + desk(380, 480, 520) + g(poly([(-90, 0), (-70, -70), (80, -76), (100, 0)], "#2A3A5E") + poly([(-110, 0), (120, 0), (100, 18), (-100, 18)], "#141418"), "translate(640,470)")
                  + flower(500, 330, 0.8) + figure(1020, 720, 1.0, "reiko17", "angry", "stand", flip=True, arms=[(40, 40, 60, 140)]))

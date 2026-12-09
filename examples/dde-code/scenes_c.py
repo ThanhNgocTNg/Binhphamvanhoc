@@ -18,7 +18,7 @@ S[98] = lambda: (rect(0, 0, 1280, 720, "#2A2E44") + path(f"M200 650 Q400 {360} {
 S[100] = lambda: (office(False) + figure(640, 720, 1.2, "kitami", "sly", "stand") + poly([(640, 720), (1280, 680), (1280, 720)], "#141418", 0, 0.5)
                   + (circ(612, 300, 30, "#F4F6F6", 0, 0.8) if (tt() % 3) < 0.3 else ""))
 S[102] = lambda: (rect(0, 0, 1280, 720, "#1E2236") + figure(640, 790, 1.5, "kitami", "sly", "bust", arms=[(80, 60, 160, -80)]) + phone(830, 380, 0.9, False, True))
-S[103] = lambda: (dark_room() + figure(420, 700, 1.0, "reiko", "angry", "squat") + cuffs(470, 560, 0.8) + figure(880, 700, 1.05, "kitami", "sly", "stand", flip=True, arms=[(40, 40, 230, 40)])
+S[103] = lambda: (dark_room() + figure(420, 700, 1.0, "reiko", "angry", "squat") + cuffs(470, 560, 0.8) + figure(880, 700, 1.05, "kitami", "sly", "stand", flip=True, arms=[(40, 40, 230, 40, "point")])
                   + gun_shape(660, 450, 0.8, 180) + circ(640, 120, 60, "#F2E2A0", 0, 0.25 + 0.1 * math.sin(tt() * 5)))
 VG[103] = NOVORT
 S[105] = lambda: (dark_room() + figure(380, 700, 0.9, "reiko", "shock", "squat") + figure(700, 700, 0.95, "kitami", "sly", "stand", flip=True)
@@ -30,7 +30,7 @@ S[108] = lambda: (rect(0, 0, 1280, 720, "#3A3E58") + mirror(640, 360, 360, 520) 
 S[110] = lambda: (hospital() + figure(560, 520, 0.85, "yukari", "cry", "squat", nod=3 * math.sin(tt() * 6)))
 S[112] = lambda: (rect(0, 0, 1280, 720, "#4A4030") + glow(640, 360, 420, "#FFD9A0", 0.4) + figure(520, 700, 1.0, "yukari", "smile", "stand") + g(figure(0, 0, 1.0, "bannu", "smile", "stand", flip=True), "translate(780,700)", max(0.15, 1 - tt() * 0.15))
                   + rect(640, 0, 640, 720, "#3A3E58", 0, min(0.7, tt() * 0.1)))
-S[114] = lambda: (rect(0, 0, 1280, 720, "#1E2236") + figure(460, 700, 1.0, "yukari", "sad", "stand") + figure(840, 700, 1.05, "kitami", "sly", "stand", flip=True, arms=[(40, 40, 230, 40)])
+S[114] = lambda: (rect(0, 0, 1280, 720, "#1E2236") + figure(460, 700, 1.0, "yukari", "sad", "stand") + figure(840, 700, 1.05, "kitami", "sly", "stand", flip=True, arms=[(40, 40, 230, 40, "point")])
                   + circ(640, 120, 70, "#F2E2A0", 0, 0.15))
 VG[114] = NOVORT
 

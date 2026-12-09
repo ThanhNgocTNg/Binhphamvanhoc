@@ -360,7 +360,7 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     return lib.g("".join(out), f"translate({x},{y}) scale({sx},{s}) rotate({nod} 0 140)", op)
 
 # ---------------------------------------------------------------- TAY
-def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877"):
+def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877", kind="open"):
     w = w * 0.78
     a = math.atan2(y2 - y1, x2 - x1); L = math.hypot(x2 - x1, y2 - y1)
     # khuỷu hơi cong
@@ -375,10 +375,18 @@ def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877"):
     if hand:
         ca, sa = math.cos(a), math.sin(a)
         def P(u, v): return (x2 + ca * u - sa * v, y2 + sa * u + ca * v)
-        pts = [P(6, -11), P(26, -12), P(46, -6), P(50, 2), P(40, 8), P(26, 13), P(8, 11)]
-        out += shape(pts, skin, 4, off=False)
-        out += stroke([P(28, -2), P(46, 0)], 2.5) + stroke([P(22, 5), P(38, 7)], 2.5)
-        out += stroke([P(20, -12), P(30, -22), P(36, -18)], 4)   # ngón cái
+        if kind == "point":    # nắm tay, ngón trỏ chỉ
+            out += shape([P(4, -11), P(22, -12), P(30, -4), P(28, 10), P(10, 12)], skin, 4, off=False)
+            out += shape([P(24, -10), P(52, -9), P(54, -3), P(26, -2)], skin, 3.5, off=False)
+            out += stroke([P(14, 0), P(26, 2)], 2.2) + stroke([P(12, 6), P(24, 8)], 2.2)
+        elif kind == "fist":
+            out += shape([P(4, -12), P(24, -13), P(32, -2), P(26, 12), P(8, 12)], skin, 4, off=False)
+            out += stroke([P(18, -8), P(20, 8)], 2.2) + stroke([P(26, -6), P(27, 6)], 2.2)
+        else:                  # bàn tay thả lỏng, ngón khép, cong nhẹ (không duỗi thẳng)
+            pts = [P(6, -11), P(24, -12), P(36, -6), P(40, 4), P(32, 11), P(16, 13), P(6, 11)]
+            out += shape(pts, skin, 4, off=False)
+            out += stroke([P(22, -2), P(34, 2)], 2.3) + stroke([P(18, 5), P(30, 8)], 2.3)
+            out += stroke([P(16, -12), P(24, -20), P(30, -17)], 3.8)
     return out
 
 # ---------------------------------------------------------------- THÂN
@@ -539,6 +547,11 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
     # ---- tương tác: thay phiên nói, khoa tay, người nghe gật đầu
     talk, beat = _turn(s, pose, op)
     given = arms is not None
+    nga = len(arms or [])
+    if pose in ("stand", "sit") and nga < 2:   # tay phía sau: buông thõng sau thân
+        bx2, by2 = B[0] * 0.5 + B[3] * 0.2, 170 * h if pose == "stand" else 140
+        if talk and not given: bx2, by2 = B[0] * 0.4, 150 * h if pose == "stand" else 125
+        upper.insert(0, arm(neck[0] + B[0] * 0.4, neck[1] + 30, neck[0] + bx2, neck[1] + by2 + 3 * math.sin(lib.T * 1.2), _mix(coat, "#000000", 0.25), w=34 * B[5] * 0.95, skin=_mix(sk, "#000000", 0.12)))
     if not given and pose in ("stand", "sit"):
         ex2, ey2 = -B[0] * 0.55 - B[3] * 0.4, 175 * h if pose == "stand" else 150
         if talk:   # khoa tay khi nói: cẳng tay đưa ra trước, lên xuống theo nhịp
@@ -565,7 +578,8 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
     for a in (arms or []) if given else []:
         dx = (14 * math.sin(lib.T * 2.8) if talk else 2 * math.sin(lib.T * 1.3))
         dy = (10 * math.sin(lib.T * 3.6) if talk else 0)
-        ga += arm(neck[0] + a[0], neck[1] + a[1], neck[0] + a[2] + dx, neck[1] + a[3] + dy, coat, w=34 * B[5], skin=sk)
+        kind = a[4] if len(a) > 4 else "open"
+        ga += arm(neck[0] + a[0], neck[1] + a[1], neck[0] + a[2] + dx, neck[1] + a[3] + dy, coat, w=34 * B[5], skin=sk, kind=kind)
     br = 1 + 0.012 * math.sin(lib.T * 2.0 + lib._ph(x, y))
     return lib.g(lo + (ga if pose != "bust" else "") + up + (ga if pose == "bust" else ""), f"translate({x},{y}) scale({f*s},{s*br})", op)
 
