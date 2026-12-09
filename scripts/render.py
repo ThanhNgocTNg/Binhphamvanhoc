@@ -8,14 +8,16 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib
 P = os.path.abspath(sys.argv[1]); sys.path.insert(0, P)
+import script as _scriptmod
 from script import SEG
+GRADE = getattr(_scriptmod, "GRADE", {})  # tông màu riêng của tác phẩm (dùng với STYLE=tron)
 from shots import SHOTS
 S = {}
 for f in sorted(glob.glob(os.path.join(P, "scenes_*.py"))):
     S.update(importlib.import_module(os.path.basename(f)[:-3]).S)
-STYLE = os.environ.get("STYLE", "flat")   # flat | vg_tho (Van Gogh nét thô, vẽ ở 720p rồi phóng lên)
+STYLE = os.environ.get("STYLE", "flat")   # flat | tron (nét tròn vẽ tay, mặc định từ 09/12/2026) | vg_tho | dongho | sonmai | bieuhien
 W, H, WPM = 1920, 1080, int(os.environ.get("WPM", 220))
-FPS = int(os.environ.get("FPS", 10 if STYLE != "flat" else 15))
+FPS = int(os.environ.get("FPS", 15 if STYLE in ("flat", "tron") else 10))
 # Phủ nét cọ ở 1080p gốc cho nét sắc; PAINT_RES=720 để dựng nháp nhanh gấp đôi (mềm hơn khi phóng)
 PW, PH = (1280, 720) if (STYLE != "flat" and os.environ.get("PAINT_RES") == "720") else (W, H)
 VG = {}
@@ -35,12 +37,17 @@ def stylize_keep_text(fr, svg, a, n, t):
     mk = Image.fromarray((m * 255).astype(np.uint8)).resize(out.size, Image.BILINEAR)
     out.paste(big, (0, 0), mk)
     return out
+if STYLE == "tron":
+    lib.ROUND = float(os.environ.get("ROUND", "16"))
+SVG_CSS = '<style>*{stroke-linejoin:round;stroke-linecap:round}</style>' if STYLE == "tron" else ""
 def stylize(fr, a, n, t):
     if STYLE == "flat": return fr
     import styles
     v = VG.get(a, {})
     vort = v.get("vortices", [(330, 120, 200, 1), (930, 150, 220, -1)]); stars = v.get("stars", [])
-    out = styles.vg_tho(fr, vort, stars, seed=n, t=t) if STYLE == "vg_tho" else styles.STYLES[STYLE](fr, seed=n, t=t)
+    if STYLE == "vg_tho": out = styles.vg_tho(fr, vort, stars, seed=n, t=t)
+    elif STYLE == "tron": out = styles.tron(fr, seed=n, t=t, **GRADE)
+    else: out = styles.STYLES[STYLE](fr, seed=n, t=t)
     return out.resize((W, H), Image.LANCZOS) if out.size != (W, H) else out
 BURN = os.environ.get("BURN_CAPTIONS") == "1"
 NARR = os.environ.get("NARRATOR", "on") != "none"  # người dẫn chuyện ở đoạn bình phẩm / kết  # mặc định: phụ đề ghép sau bằng file .ass
@@ -101,7 +108,7 @@ def render(n):
                 if first: sl = max(sl, 1 - min(1, t / 0.6))
                 if last: sl = max(sl, 1 - min(1, (dur - t) / 0.6))
                 nar = lib.narrator(t + n * 0.37, talking, sl * sl)
-            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{PW}" height="{PH}" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="{lib.PAPER}"/>'
+            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{PW}" height="{PH}" viewBox="0 0 1280 720">{SVG_CSS}<rect width="1280" height="720" fill="{lib.PAPER}"/>'
                    f'<g transform="translate(640 360) scale({z}) translate(-640 -360)">{S[a]()}</g>{nar}</svg>')
             fr = Image.open(io.BytesIO(subprocess.run(['rsvg-convert'], input=svg.encode(), capture_output=True, check=True).stdout)).convert('RGB')
             if STYLE != "flat":
@@ -119,7 +126,7 @@ def still(n, path):
     open(path[:-4]+".svg", "w").write(lib.svg(S[a]()))
     subprocess.run(['rsvg-convert', path[:-4]+".svg", '-o', path], check=True); os.remove(path[:-4]+".svg")
     if STYLE != "flat":
-        sv = lib.svg(S[a]()).replace('width="2560" height="1440"', f'width="{PW}" height="{PH}"')
+        sv = lib.svg(S[a]()).replace('width="2560" height="1440"', f'width="{PW}" height="{PH}"').replace('<rect', SVG_CSS + '<rect', 1)
         im = Image.open(io.BytesIO(subprocess.run(['rsvg-convert'], input=sv.encode(), capture_output=True, check=True).stdout)).convert('RGB')
         stylize_keep_text(im, sv, a, n, 0.0).resize((2560, 1440), Image.LANCZOS).save(path)
 def clip_durations():

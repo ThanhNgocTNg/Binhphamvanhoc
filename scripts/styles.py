@@ -188,20 +188,44 @@ STYLES = {"dongho": dongho, "sonmai": sonmai, "bieuhien": bieuhien}
 
 # ---------------------------------------------------------------- Tròn (nét tay mềm, giấy vân cọ)
 ROUND_CSS = '<style>*{stroke-linejoin:round;stroke-linecap:round}</style>'
-def tron(img, seed=1, t=0.0, mute=0.14):
+def grade(col, mute=0.14, gain=1.0, contrast=1.0, tint=(18, 12, 0), vignette=0.0, keep_red=False, red_boost=1.0, lift=0.0):
+    """Chỉnh tông màu theo tác phẩm. col: mảng float HxWx3."""
+    h, w = col.shape[:2]
+    grey = col.mean(-1, keepdims=True)
+    red = None
+    if keep_red:
+        r, g_, b = col[..., 0], col[..., 1], col[..., 2]
+        red = np.clip(((r - np.maximum(g_, b)) - 40) / 60, 0, 1)[..., None]
+        orig = col.copy()
+    col = col * (1 - mute) + (grey * 0.9 + np.array(tint)) * mute
+    col = (col - 128) * contrast + 128
+    col = col * gain + lift
+    if vignette:
+        yy, xx = np.mgrid[0:h, 0:w]
+        v = 1 - vignette * np.clip(((xx / w - 0.5) ** 2 + (yy / h - 0.5) ** 2) * 2.6, 0, 1)
+        col = col * v[..., None]
+    if red is not None:
+        rr = orig.copy(); rr[..., 0] = np.clip(rr[..., 0] * red_boost, 0, 255); rr[..., 1:] *= 0.85
+        col = col * (1 - red) + rr * red
+    return col
+
+def tron(img, seed=1, t=0.0, mute=0.14, **gr):
     """Dùng kèm ROUND=… (lib bo tròn góc ở SVG). Ở đây: tông trầm ấm, vệt cọ chéo mềm + hạt giấy ở mảng lớn,
     viền mực rung nhẹ như vẽ tay. Chi tiết nhỏ (miệng, mắt) giữ nguyên."""
     h, w = img.size[1], img.size[0]; k = w / 1920
     A = np.asarray(img).astype(float)
     ink = ink_mask(img, 42)
     grey = A.mean(-1, keepdims=True)
-    col = A * (1 - mute) + (grey * 0.85 + np.array([18, 12, 0])) * mute
-    # vệt cọ: nhiễu kéo dài theo hướng hơi chéo, nhẹ
+    col = A.copy()
+    # vệt cọ: nhiễu kéo dài theo hướng hơi chéo, nhẹ (cache theo kích thước + seed)
     yy, xx = np.mgrid[0:h, 0:w]
-    u = (xx * 0.94 + yy * 0.34); v = (-xx * 0.34 + yy * 0.94)
-    base = _noise((h, w), 6 * k, seed + 31)
-    streak = ndi.map_coordinates(base, [np.clip(v * 0.15 + h * 0.4, 0, h - 1), np.clip(u * 0.04 % w, 0, w - 1)], order=1, mode="wrap")
-    streak = ndi.gaussian_filter(streak, (1.2 * k, 6 * k))
+    ck = ("streak", h, w, seed)
+    if ck not in _NC:
+        u = (xx * 0.94 + yy * 0.34); v = (-xx * 0.34 + yy * 0.94)
+        base = _noise((h, w), 6 * k, seed + 31)
+        st = ndi.map_coordinates(base, [np.clip(v * 0.15 + h * 0.4, 0, h - 1), np.clip(u * 0.04 % w, 0, w - 1)], order=1, mode="wrap")
+        _NC[ck] = ndi.gaussian_filter(st, (1.2 * k, 6 * k))
+    streak = _NC[ck]
     grain = _noise((h, w), 1.3 * k, seed + 32)
     edges = ndi.sobel(grey[..., 0], 0) ** 2 + ndi.sobel(grey[..., 0], 1) ** 2
     flat = ndi.uniform_filter((edges < 40).astype(float), 31 * k)
@@ -216,5 +240,16 @@ def tron(img, seed=1, t=0.0, mute=0.14):
         _, (iy, ix) = ndi.distance_transform_edt(ink, return_indices=True)
         col[under] = col[iy[under], ix[under]]
     col[wob] = col[wob] * 0.15 + np.array([30, 26, 24]) * 0.85
+    col = grade(col, mute=mute, **gr)
     return Image.fromarray(np.clip(col, 0, 255).astype(np.uint8))
 STYLES["tron"] = tron
+
+# Tông màu gợi ý theo tác phẩm (đặt GRADE = {...} trong script.py của từng tập)
+GRADES = {
+    "u_toi_trinh_tham": dict(mute=0.5, gain=0.80, lift=6, contrast=1.08, tint=(-8, -2, 14), vignette=0.5, keep_red=True, red_boost=1.2),
+    "dat_nau_hien_thuc": dict(mute=0.32, gain=0.92, contrast=1.05, tint=(26, 12, -10), vignette=0.25),
+    "sepia_xot_xa": dict(mute=0.42, gain=0.95, contrast=1.0, tint=(30, 16, -6), vignette=0.3),
+    "xam_lanh_ngot_ngat": dict(mute=0.45, gain=0.9, contrast=1.05, tint=(-4, 2, 10), vignette=0.3),
+    "chieu_do_bi_kich": dict(mute=0.3, gain=0.88, contrast=1.1, tint=(20, 0, -6), vignette=0.35, keep_red=True),
+    "tuoi_trao_phung": dict(mute=0.08, gain=1.0, contrast=1.05, tint=(10, 6, 0), vignette=0.1),
+}
