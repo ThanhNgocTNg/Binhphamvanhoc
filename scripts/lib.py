@@ -15,6 +15,7 @@ def g(body, tf="", op=1, extra=""):
     t = f' transform="{tf}"' if tf else ""
     return f'<g{t}{o}{extra}>{body}</g>'
 
+FIG = os.environ.get("FIG", "")  # "minhhoa": nhân vật kiểu tranh minh họa cổ điển (minhhoa.py)
 ROUND = float(os.environ.get("ROUND", "0") or 0)  # >0: bo tròn góc đa giác/hình chữ nhật (bán kính tối đa, đơn vị viewBox)
 
 def _round_d(pts, r):
@@ -145,6 +146,8 @@ WHO = {
 }
 
 def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
+    if FIG == "minhhoa":
+        import minhhoa; return minhhoa.face(x, y, s, who, expr, flip, nod, op)
     c = WHO[who]
     sk, dk, lt = c["skin"], c["dark"], c["light"]
     sx = -s if flip else s
@@ -270,6 +273,8 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     return g("".join(out), f"translate({x},{y}) scale({sx},{s}) rotate({nod} 0 140)", op)
 
 def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877"):
+    if FIG == "minhhoa":
+        import minhhoa; return minhhoa.arm(x1, y1, x2, y2, col, w, hand, skin)
     a = math.atan2(y2 - y1, x2 - x1); nx, ny = -math.sin(a) * w / 2, math.cos(a) * w / 2
     out = poly([(x1 + nx, y1 + ny), (x2 + nx * 0.8, y2 + ny * 0.8), (x2 - nx * 0.8, y2 - ny * 0.8), (x1 - nx, y1 - ny)], col)
     if hand:
@@ -278,6 +283,8 @@ def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877"):
     return out
 
 def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=None, op=1, nod=0):
+    if FIG == "minhhoa":
+        import minhhoa; return minhhoa.figure(x, y, s, who, expr, pose, flip, arms, op, nod)
     """(x,y) = feet center for stand/sit/lie; arms: list of (dx1,dy1,dx2,dy2) in local units relative to neck."""
     c = WHO[who]; sh, sh2, sk = c["shirt"], c["shirt2"], c["skin"]
     f = -1 if flip else 1

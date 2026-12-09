@@ -167,9 +167,11 @@ if __name__ == '__main__':
         print(out, len(log), "hiệu ứng")
         sys.exit()
     if sys.argv[2] == "stills":
-        os.makedirs(os.path.join(P, "anh/phan-canh"), exist_ok=True)
+        od = os.environ.get("OUT") or os.path.join(P, "anh/phan-canh"); os.makedirs(od, exist_ok=True)
+        only = {int(v) for v in os.environ.get("ONLY", "").split(",") if v.strip()}
         for n in range(1, len(SHOTS)+1):
-            if SHOTS[n-1][0] in S: still(n, os.path.join(P, f"anh/phan-canh/canh_{n:03d}.png"))
+            if only and n not in only: continue
+            if SHOTS[n-1][0] in S: still(n, os.path.join(od, f"canh_{n:03d}.png"))
     else:
         off, step = int(sys.argv[2]), int(sys.argv[3])
         for n in range(1+off, len(SHOTS)+1, step):

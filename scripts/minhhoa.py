@@ -1,0 +1,460 @@
+"""Nhân vật kiểu tranh minh họa cổ điển giữa thế kỷ 20 (FIG=minhhoa).
+Dáng thon dài, mặt nghiêng, viền mực bút lông, màu phẳng in lệch khỏi nét viền, má hồng.
+Giữ nguyên chữ ký hàm của lib.face / lib.figure / lib.arm để mọi cảnh cũ dùng được ngay."""
+import math
+import lib
+
+OFF = (6, 4)          # độ lệch màu so với nét viền (in lệch)
+CHEEK = "#E27A66"
+CUFF = "#F2ECDD"
+
+def smooth(pts, closed=True, k=0.5):
+    """Đường cong Catmull-Rom qua các điểm → path SVG cubic."""
+    n = len(pts)
+    if n < 3: return "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+    P = (lambda i: pts[i % n]) if closed else (lambda i: pts[max(0, min(n - 1, i))])
+    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
+    for i in range(n if closed else n - 1):
+        p0, p1, p2, p3 = P(i - 1), P(i), P(i + 1), P(i + 2)
+        c1 = (p1[0] + (p2[0] - p0[0]) * k / 3, p1[1] + (p2[1] - p0[1]) * k / 3)
+        c2 = (p2[0] - (p3[0] - p1[0]) * k / 3, p2[1] - (p3[1] - p1[1]) * k / 3)
+        d += f" C{c1[0]:.1f} {c1[1]:.1f},{c2[0]:.1f} {c2[1]:.1f},{p2[0]:.1f} {p2[1]:.1f}"
+    return d + (" Z" if closed else "")
+
+def ink(d, w=6, op=1):
+    """Nét bút lông: một nét chính + một nét mảnh lệch nhẹ cho cảm giác đậm nhạt."""
+    return (f'<path d="{d}" fill="none" stroke="{lib.INK}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" opacity="{op}"/>'
+            f'<path d="{d}" fill="none" stroke="{lib.INK}" stroke-width="{w*0.45:.1f}" transform="translate(1.6,1.2)" stroke-linecap="round" opacity="{0.55*op}"/>')
+
+def shape(pts, fill, w=6, closed=True, off=True, op=1):
+    d = smooth(pts, closed)
+    ox, oy = OFF if off else (0, 0)
+    f = f'<path d="{d}" fill="{fill}" transform="translate({ox},{oy})" opacity="{op}"/>' if fill != "none" else ""
+    return f + (ink(d, w, op) if w else "")
+
+def blob(pts, fill, op=1):
+    return f'<path d="{smooth(pts)}" fill="{fill}" opacity="{op}"/>'
+
+def stroke(pts, w=5, col=None, op=1):
+    col = col or lib.INK
+    return f'<path d="{smooth(pts, False)}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" opacity="{op}"/>'
+
+def _var(who):
+    return sum(map(ord, who)) % 4
+
+# ---------------------------------------------------------------- MẶT (nhìn sang trái)
+HEAD = [(104, -70), (100, 30), (66, 104), (16, 150), (-30, 150), (-52, 130), (-58, 108), (-66, 92), (-70, 70),
+        (-78, 40), (-80, 0), (-78, -34), (-70, -100), (-30, -142), (40, -148), (90, -118)]
+
+# Hình tượng từng nhân vật theo mô tả trong tác phẩm: kiểu mũi, khuôn mặt, vóc người (độ rộng thân)
+MH = {
+    # Dâu Đêm Đoạt Mệnh — hình tượng theo tiểu thuyết
+    "reiko":    dict(nose="nho", shape="oval", build="slender", h=1.06, outfit="pantsuit", coat="#2A2E3C", inner="#ECE6DA", pants="#20222C", hair="long_straight"),
+    "reiko17":  dict(nose="nho", shape="tron", build="slender", h=0.93, outfit="sailor", coat="#F2EEE6", skirt="#1E2A4A", hair="ponytail"),
+    "kikuta":   dict(nose="thang", shape="vuong", build="broad", h=1.1, outfit="suit", coat="#4A5262", pants="#2E3440", hair="crew"),
+    "ishikura": dict(nose="tron", shape="tron", build="stocky", h=0.93, outfit="cardigan", coat="#7A6448", inner="#DCD6C8", pants="#4A4038", hair="thinning", stoop=4),
+    "yuda":     dict(nose="hech", shape="tron", build="average", h=0.98, outfit="blouson", coat="#3A5C7E", inner="#E8E6E0", pants="#2A2C34", hair="spiky", loose_tie=True),
+    "otsuka":   dict(nose="nho", shape="oval", build="slim", h=1.0, outfit="suit", coat="#2E3C5A", pants="#232A3C", hair="sidepart"),
+    "ioka":     dict(nose="tron", shape="dai", build="thin", h=0.9, outfit="suit", coat="#8A7440", pants="#3A3226", checked="#4A3A1E", tiec="#D8B030", hair="slick"),
+    "gantetsu": dict(nose="to", shape="vuong", build="fat", h=0.97, outfit="trench", coat="#6E5E44", inner="#9A8A6E", pants="#3A3428", hair="receding"),
+    "kitami":   dict(nose="thang", shape="dai", build="slender", h=1.08, outfit="suit", coat="#1A1E2A", pants="#14161E", hair="slick"),
+    "kokuoku":  dict(nose="tron", shape="tron", build="thin", h=0.92, outfit="labcoat", coat="#EEEAE0", pants="#4A4A50", hair="bald_side", stoop=8),
+    "sata":     dict(build="average", h=0.96, outfit="uniform", coat="#2A3A5E", skirt="#1E2A4A"),
+    "yukari":   dict(nose="nho", build="slender", h=0.97, outfit="blouse", coat="#6A6A72", skirt="#3A3A40", hair="bob"),
+    "bannu":    dict(nose="hech", build="average", h=0.95, outfit="blouse", coat="#E08AA0", skirt="#4A3A5A", hair="short_fem"),
+    "nhavan":   dict(nose="thang", shape="oval", build="average", outfit="suit", coat="#5A4636", hair="sidepart"),
+}
+
+# vóc người: vai, eo, hông (nửa bề rộng), bụng nhô, độ dày chân, độ dày tay
+BUILD = {
+    "thin":    (48, 36, 38, 0, 14, 0.7),
+    "slender": (54, 38, 42, 0, 16, 0.76),
+    "slim":    (56, 42, 42, 0, 17, 0.8),
+    "average": (62, 50, 48, 0, 19, 0.88),
+    "broad":   (78, 58, 52, 0, 23, 1.02),
+    "stocky":  (68, 62, 58, 12, 22, 0.96),
+    "fat":     (76, 82, 74, 40, 25, 1.08),
+}
+
+def _head(shape):
+    P = list(HEAD)
+    if shape == "tron":  P = [(x * 1.06, y * 0.93) for x, y in P]
+    elif shape == "dai": P = [(x * 0.93, y * 1.1) for x, y in P]
+    elif shape == "vuong":
+        P = [(x * 1.06, y) for x, y in P]
+        P[2] = (88, 118); P[3] = (36, 160); P[4] = (-34, 160); P[5] = (-58, 138)
+    return P
+
+NOSE = {
+    "nho":   [(-78, 22), (-90, 44), (-86, 56), (-70, 58)],
+    "thang": [(-80, 0), (-98, 44), (-92, 56), (-72, 58)],
+    "tron":  [(-80, 24), (-94, 28), (-104, 46), (-94, 62), (-72, 60)],
+    "to":    [(-80, 8), (-104, 26), (-118, 52), (-102, 74), (-72, 68)],
+    "hech":  [(-78, 26), (-90, 46), (-98, 44), (-92, 58), (-72, 58)],
+}
+
+def _nose(kind, sk):
+    P = NOSE[kind]
+    return (f'<path d="{smooth(P + [(-60, 40)])}" fill="{sk}"/>' + stroke(P, 5)
+            + stroke([(P[-2][0] + 6, P[-2][1] - 2), (P[-1][0] - 2, P[-1][1] - 4)], 2.5, None, 0.6))
+
+def _hair(c, who, hair):
+    hc = c.get("hc", "#1E1A16"); out = []; lt = _mix(hc, "#FFFFFF", 0.28)
+    extra = _hair2(c, who, hair, hc, lt)
+    if extra is not None: return extra
+    if hair in ("short", "bun", "bob", "long"):
+        v = _var(who)
+        if v == 0:   # chải ngược gọn
+            P = [(-74, -92), (-40, -146), (40, -156), (100, -122), (118, -60), (112, 0), (88, 10), (80, -50), (30, -92), (-30, -98)]
+        elif v == 1:  # rẽ ngôi, mái hất
+            P = [(-80, -70), (-66, -128), (-10, -160), (70, -150), (114, -96), (116, -10), (90, 4), (74, -60), (10, -100), (-50, -82)]
+        elif v == 2:  # tóc cắt ngắn sát
+            P = [(-70, -100), (-20, -148), (60, -146), (108, -106), (112, -30), (92, -24), (70, -90), (0, -112)]
+        else:         # tóc bồng xoăn nhẹ
+            P = [(-82, -86), (-60, -150), (0, -172), (70, -166), (120, -116), (126, -20), (96, 6), (84, -62), (24, -102), (-44, -96)]
+        if hair == "long":
+            out.append(shape([(-40, -130), (60, -158), (128, -100), (142, 20), (150, 170), (130, 260), (74, 250), (60, 120), (64, 0)], hc))
+        if hair == "bob":
+            out.append(shape([(-60, -120), (60, -160), (130, -90), (140, 60), (112, 120), (64, 110), (70, 10)], hc))
+        out.append(shape(P, hc))
+        for i in range(3):   # nét chải
+            out.append(stroke([(-30 + i * 34, -120 + i * 6), (20 + i * 30, -136 + i * 10), (70 + i * 14, -110 + i * 22)], 3, lt, 0.8))
+        if hair == "bun":
+            out.append(shape([(84, -150), (130, -170), (156, -130), (120, -104)], hc))
+    elif hair == "bald":
+        out.append(shape([(70, -60), (104, -70), (112, 0), (92, 6), (84, -40)], c.get("hc", "#8A8A84")))
+    elif hair == "kepi":
+        out.append(shape([(-66, -110), (-56, -176), (80, -184), (104, -110)], "#2A3756"))
+        out.append(shape([(-118, -106), (100, -114), (96, -94), (-104, -86)], "#16141A"))
+        out.append(lib.circ(10, -150, 9, "#D8B44A", 3))
+    elif hair == "bowler":
+        out.append(shape([(-72, -104), (-58, -170), (0, -200), (70, -190), (104, -120)], "#1E1E26"))
+        out.append(shape([(-110, -102), (126, -112), (118, -88), (-100, -86)], "#14141C"))
+    elif hair == "cap":
+        out.append(shape([(-74, -100), (-50, -170), (60, -180), (110, -110)], "#5A5A3A"))
+        out.append(shape([(-150, -98), (-60, -112), (-60, -92), (-140, -86)], "#2A2A1E"))
+    elif hair == "beret":
+        out.append(shape([(-92, -96), (-40, -170), (80, -176), (148, -110), (100, -90)], "#1E1A16"))
+    elif hair == "strawhat":
+        out.append(shape([(-170, -100), (0, -128), (200, -104), (0, -76)], "#E4C05A"))
+        out.append(shape([(-60, -110), (-40, -196), (90, -200), (112, -110)], "#E4C05A"))
+        out.append(lib.rect(-60, -130, 172, 16, "#3C5AA8"))
+    elif hair == "non":
+        out.append(shape([(-150, -92), (20, -250), (180, -92), (20, -78)], "#D2AA52"))
+    elif hair == "crown":
+        out.append(shape([(-60, -110), (-50, -200), (-14, -150), (20, -220), (56, -150), (90, -200), (100, -110)], "#E8C24E"))
+    elif hair in ("khan", "khan_brown", "red_khan", "khanxep", "moqua", "scarf"):
+        col = {"khan": "#EDE3CF", "khan_brown": "#7A5A3A", "red_khan": "#A33A2A", "khanxep": "#16120E", "moqua": "#16120E",
+               "scarf": c.get("hc", "#A33A2A")}[hair]
+        if hair == "scarf":
+            out.append(shape([(-96, 30), (-84, -110), (-10, -174), (90, -160), (132, -70), (118, 20), (84, -40), (40, -104), (-30, -112), (-64, -60)], col))
+        else:
+            out.append(shape([(-80, -80), (-50, -150), (40, -170), (112, -130), (124, -60), (96, -76), (20, -104), (-40, -100)], col))
+            out.append(stroke([(-60, -120), (20, -150), (110, -100)], 3, _mix(col, "#FFFFFF", 0.3)))
+        if hair == "moqua":
+            out.append(shape([(10, -160), (34, -206), (58, -160)], col))
+    return "".join(out)
+
+def _hair2(c, who, hair, hc, lt):
+    S = lambda P, col=hc: shape(P, col)
+    if hair == "crew":
+        o = S([(-72, -96), (-30, -152), (50, -156), (104, -114), (110, -50), (96, -40), (80, -96), (0, -122), (-50, -106)])
+        return o + "".join(lib.circ(-40 + i * 22, -128 + (i % 3) * 8, 2.5, lt, 0, 0.7) for i in range(7))
+    if hair == "sidepart":
+        return S([(-80, -70), (-66, -128), (-10, -160), (70, -150), (114, -96), (116, -10), (90, 4), (74, -60), (10, -100), (-50, -82)]) + stroke([(-10, -158), (30, -110)], 3, lt)
+    if hair == "slick":
+        return (S([(-76, -92), (-50, -142), (30, -162), (100, -132), (122, -60), (112, 10), (92, 12), (86, -60), (30, -106), (-40, -102)])
+                + stroke([(-50, -128), (30, -150), (96, -118)], 5, "#FFFFFF", 0.35) + stroke([(-40, -112), (40, -132), (106, -90)], 2.5, lt, 0.8))
+    if hair == "spiky":
+        return S([(-76, -92), (-74, -150), (-40, -142), (-22, -186), (8, -150), (40, -190), (60, -150), (98, -172), (100, -120), (122, -100), (112, -30), (92, -20), (80, -90), (0, -114), (-50, -100)])
+    if hair == "thinning":
+        return S([(40, -124), (100, -112), (116, -30), (96, 10), (80, -40), (64, -92)], c.get("hc", "#9A9690")) + "".join(stroke([(-30 + i * 22, -146 + i * 2), (10 + i * 22, -152), (50 + i * 16, -136)], 2.5, c.get("hc", "#9A9690")) for i in range(3))
+    if hair == "receding":
+        return S([(-6, -150), (60, -158), (112, -122), (120, -30), (96, 4), (80, -60), (40, -112), (4, -132)]) + stroke([(10, -146), (70, -150), (110, -110)], 4, "#FFFFFF", 0.3)
+    if hair == "bald_side":
+        g = c.get("hc", "#C8C4BC")
+        return S([(70, -70), (106, -80), (114, 0), (92, 10), (84, -40)], g) + stroke([(-20, -134), (40, -146)], 4, "#FFFFFF", 0.35)
+    if hair == "long_straight":
+        return (S([(-50, -128), (60, -160), (132, -100), (146, 40), (152, 220), (128, 290), (70, 280), (62, 120), (66, 0)])
+                + S([(-82, -60), (-70, -132), (-10, -164), (70, -156), (118, -100), (104, -40), (60, -96), (0, -112), (-56, -60)]))
+    if hair == "ponytail":
+        return (S([(96, -120), (150, -110), (186, -40), (176, 60), (150, 120), (150, 20), (130, -70)])
+                + S([(-74, -90), (-40, -152), (50, -162), (112, -122), (114, -40), (90, -30), (70, -100), (0, -122), (-50, -98)])
+                + lib.circ(118, -112, 10, "#B83A2E", 3))
+    if hair == "short_fem":
+        return S([(-82, -70), (-66, -134), (0, -166), (80, -152), (122, -90), (116, 20), (84, 30), (78, -60), (10, -104), (-50, -78)])
+    return None
+
+def _mix(a, b, t):
+    a = a.lstrip("#"); b = b.lstrip("#")
+    ca = [int(a[i:i + 2], 16) for i in (0, 2, 4)]; cb = [int(b[i:i + 2], 16) for i in (0, 2, 4)]
+    return "#" + "".join(f"{int(ca[i] + (cb[i] - ca[i]) * t):02X}" for i in range(3))
+
+def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
+    c = lib.WHO[who]; sk = c["skin"]; dk = c["dark"]
+    sx = -s if flip else s
+    ph = lib._ph(x, y); nod = nod + 2.5 * math.sin(lib.T * 1.4 + ph)
+    if expr not in ("closed", "cry") and lib._blink(ph) > 0.5: expr = "closed"
+    hair = c.get("hair"); out = []
+    if hair in ("long", "bob", "scarf"):   # tóc dài phía sau đầu vẽ trước
+        pass
+    m = MH.get(who, {}); fem = c.get("female") or who in FEMALE
+    nose = m.get("nose", "nho" if fem else "thang")
+    out.append(shape(_head(m.get("shape", "oval")), sk))
+    out.append(_nose(nose, sk))
+    out.append(blob([(70, -90), (104, -60), (100, 30), (66, 100), (40, 60), (60, -20)], dk, 0.45))   # mảng tối phía sau
+    out.append(blob([(-30, 22), (6, 20), (12, 56), (-24, 64)], CHEEK, 0.55))                          # má hồng
+    out.append(shape([(46, -8), (74, -16), (80, 14), (70, 40), (50, 36)], sk, 4))                      # tai
+    out.append(stroke([(58, 2), (68, 10), (60, 24)], 3))
+    if c.get("ugly"):
+        out.append(lib.circ(-104, 40, 12, dk, 4))
+    # râu
+    if c.get("beard"):
+        bc = c.get("bc", "#EFE8DA")
+        out.append(shape([(-56, 116), (-30, 150), (20, 220), (50, 180), (60, 110), (20, 140)], bc))
+    if c.get("stubble"):
+        for i in range(7):
+            out.append(lib.circ(-40 + i * 13, 120 + (i % 2) * 8, 2.2, lib.INK, 0, 0.55))
+    out.append(_hair(c, who, m.get("hair", hair)))
+    # mắt + mày
+    ex, ey = -44, -12
+    if expr == "cry":
+        out.append(stroke([(ex - 18, ey - 30), (ex, ey - 22), (ex + 16, ey - 30)], 5))
+        out.append(stroke([(ex - 14, ey), (ex, ey + 6), (ex + 14, ey)], 5))
+        ty = ((lib.T * 0.8 + ph) % 1.0) * 110
+        out.append(f'<path d="M{ex} {ey+14+ty} c-8 12,-8 20,0 22 c8 -2,8 -10,0 -22z" fill="#6FA3C7" stroke="{lib.INK}" stroke-width="2"/>')
+        mouth = [(-66, 96), (-52, 90), (-38, 96)]
+    else:
+        brow = {"neutral": [(ex - 20, ey - 28), (ex, ey - 34), (ex + 18, ey - 30)],
+                "smile": [(ex - 20, ey - 30), (ex, ey - 38), (ex + 18, ey - 34)],
+                "angry": [(ex - 22, ey - 22), (ex, ey - 28), (ex + 20, ey - 40)],
+                "shock": [(ex - 20, ey - 40), (ex, ey - 50), (ex + 18, ey - 44)],
+                "sly": [(ex - 20, ey - 24), (ex, ey - 28), (ex + 18, ey - 36)],
+                "sad": [(ex - 20, ey - 38), (ex, ey - 30), (ex + 18, ey - 24)],
+                "worry": [(ex - 20, ey - 40), (ex, ey - 32), (ex + 18, ey - 30)],
+                "closed": [(ex - 20, ey - 28), (ex, ey - 34), (ex + 18, ey - 30)]}[expr]
+        out.append(stroke(brow, 5))
+        if expr in ("closed",):
+            out.append(stroke([(ex - 14, ey), (ex, ey + 6), (ex + 14, ey)], 4.5))
+        elif expr == "smile":
+            out.append(stroke([(ex - 14, ey + 2), (ex, ey - 8), (ex + 14, ey + 2)], 4.5))
+        elif expr == "shock":
+            out.append(lib.circ(ex, ey, 14, "#F6F0E2", 4) + lib.circ(ex - 3, ey, 5, lib.INK, 0))
+        elif expr == "sly":
+            out.append(stroke([(ex - 14, ey - 4), (ex + 14, ey - 6)], 4) + lib.circ(ex - 6, ey + 2, 5, lib.INK, 0))
+        else:
+            out.append(stroke([(ex - 14, ey - 6), (ex, ey - 11), (ex + 12, ey - 6)], 3.5) + lib.circ(ex - 2, ey + 1, 6.5, lib.INK, 0))
+        mouth = {"neutral": [(-66, 94), (-52, 96), (-40, 92)], "smile": [(-68, 88), (-54, 100), (-38, 92)],
+                 "angry": [(-68, 98), (-52, 92), (-38, 98)], "shock": [(-64, 90), (-52, 104), (-42, 90)],
+                 "sly": [(-68, 96), (-52, 96), (-36, 86)], "sad": [(-66, 98), (-52, 92), (-38, 98)],
+                 "closed": [(-66, 94), (-52, 96), (-40, 94)], "worry": [(-66, 96), (-56, 92), (-46, 96), (-38, 92)]}[expr]
+    if c.get("mustache"):
+        out.append(shape([(-84, 72), (-62, 66), (-40, 74), (-58, 82)], c.get("hc", "#2A2420"), 3, off=False))
+    if expr == "shock":
+        out.append(f'<ellipse cx="-52" cy="98" rx="8" ry="11" fill="#5E2A22" stroke="{lib.INK}" stroke-width="4"/>')
+    else:
+        out.append(stroke(mouth, 4.5))
+        if c.get("lipstick"):
+            out.append(stroke(mouth, 8, "#C0392B", 0.9))
+    if c.get("glasses"):
+        out.append(f'<circle cx="{ex}" cy="{ey}" r="24" fill="#FFFFFF" fill-opacity="0.12" stroke="{lib.INK}" stroke-width="4"/>')
+        out.append(stroke([(ex + 24, ey - 4), (50, -6)], 4))
+        out.append(stroke([(ex - 24, ey - 2), (-80, -8)], 4))
+    if c.get("darkglasses"):
+        out.append(f'<circle cx="{ex}" cy="{ey}" r="24" fill="#14141C" stroke="{lib.INK}" stroke-width="4"/>')
+        out.append(stroke([(ex + 24, ey - 4), (50, -6)], 4))
+    if c.get("scar"):
+        out.append(stroke([(-20, -30), (0, 20), (10, 40)], 4, "#7A2A22"))
+    if c.get("wrinkle"):
+        out.append(stroke([(-60, -70), (-30, -76), (0, -72)], 2.5, None, 0.7))
+        out.append(stroke([(-14, 60), (-4, 82)], 2.5, None, 0.7))
+    return lib.g("".join(out), f"translate({x},{y}) scale({sx},{s}) rotate({nod} 0 140)", op)
+
+# ---------------------------------------------------------------- TAY
+def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877"):
+    w = w * 0.78
+    a = math.atan2(y2 - y1, x2 - x1); L = math.hypot(x2 - x1, y2 - y1)
+    # khuỷu hơi cong
+    mx, my = (x1 + x2) / 2 - math.sin(a) * L * 0.08, (y1 + y2) / 2 + math.cos(a) * L * 0.08
+    d = f"M{x1:.1f} {y1:.1f} Q{mx:.1f} {my:.1f} {x2:.1f} {y2:.1f}"
+    out = (f'<path d="{d}" fill="none" stroke="{lib.INK}" stroke-width="{w+11:.1f}" stroke-linecap="round"/>'
+           f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{w:.1f}" stroke-linecap="round" transform="translate(3,2)"/>')
+    # cổ tay áo trắng
+    cx1, cy1 = x2 - math.cos(a) * 10, y2 - math.sin(a) * 10
+    out += (f'<line x1="{cx1:.1f}" y1="{cy1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{lib.INK}" stroke-width="{w+9:.1f}" stroke-linecap="round"/>'
+            f'<line x1="{cx1:.1f}" y1="{cy1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{CUFF}" stroke-width="{w-1:.1f}" stroke-linecap="round"/>')
+    if hand:
+        ca, sa = math.cos(a), math.sin(a)
+        def P(u, v): return (x2 + ca * u - sa * v, y2 + sa * u + ca * v)
+        pts = [P(6, -11), P(26, -12), P(46, -6), P(50, 2), P(40, 8), P(26, 13), P(8, 11)]
+        out += shape(pts, skin, 4, off=False)
+        out += stroke([P(28, -2), P(46, 0)], 2.5) + stroke([P(22, 5), P(38, 7)], 2.5)
+        out += stroke([P(20, -12), P(30, -22), P(36, -18)], 4)   # ngón cái
+    return out
+
+# ---------------------------------------------------------------- THÂN
+FEMALE = ("bagiao", "cogai", "bahac", "dan2", "thino", "baco", "baba", "phodoan", "bavanminh", "tuyet", "dam", "chidau", "caity", "banghi", "balao")
+_CLIP = [0]
+
+def _torso(top, waist_y, hem, sh, wa, hip, belly, flare=1.0):
+    ysh = top + 24; ych = top + 0.35 * (waist_y - top)
+    hb = hip * flare
+    return [(-sh * 0.4, top), (sh * 0.4, top - 2), (sh, ysh), (sh * 0.98, ych), (wa, waist_y), (hb, hem),
+            (-hb - belly * 0.3, hem), (-wa - belly, waist_y - 6), (-sh - belly * 0.4, ych), (-sh, ysh)]
+
+def _checked(pts, col, who):
+    _CLIP[0] += 1; cid = f"ck{who}{_CLIP[0]}"
+    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+    ln = "".join(f'<line x1="{x}" y1="{min(ys)}" x2="{x}" y2="{max(ys)}" stroke="{col}" stroke-width="4" opacity="0.6"/>' for x in range(int(min(xs)), int(max(xs)), 22))
+    ln += "".join(f'<line x1="{min(xs)}" y1="{y}" x2="{max(xs)}" y2="{y}" stroke="{col}" stroke-width="4" opacity="0.6"/>' for y in range(int(min(ys)), int(max(ys)), 22))
+    return f'<clipPath id="{cid}"><path d="{smooth(pts)}" transform="translate({OFF[0]},{OFF[1]})"/></clipPath><g clip-path="url(#{cid})">{ln}</g>'
+
+def _upper(c, m, who, fem, top, waist_y, B, k=1.0, pose="stand"):
+    """Thân trên + trang phục. top = y cổ; waist_y = y eo; k = hệ số phóng (bust)."""
+    sh, wa, hip, belly = B[0] * k, B[1] * k, B[2] * k, B[3] * k
+    if fem: wa -= 6 * k; hip += 6 * k
+    of = m.get("outfit", "suit" if c.get("tie") else "shirt")
+    coat = m.get("coat", c["shirt"]); dk = _mix(coat, "#000000", 0.22); inner = m.get("inner", CUFF)
+    H = waist_y - top
+    long_ = of in ("trench", "labcoat")
+    if pose == "bust": hem = 10
+    elif long_: hem = waist_y + H * 1.0
+    elif of in ("blouson", "sailor", "blouse", "cardigan"): hem = waist_y + H * 0.14
+    else: hem = waist_y + H * 0.3
+    if pose == "sit" and long_: hem = waist_y + H * 0.35
+    P = _torso(top, waist_y, hem, sh, wa, hip, belly, 1.08 if long_ else 1.0)
+    out = [shape(P, coat)]
+    if m.get("checked"): out.append(_checked(P, m["checked"], who))
+    out.append(blob([(sh * 0.3, top + 4), (sh * 0.95, top + 26), (sh * 0.9, waist_y), (hip * 0.8, hem - 6), (sh * 0.35, hem - 6), (sh * 0.5, top + H * 0.5)], dk, 0.45))
+    vy = top + H * (0.62 if of in ("suit", "trench", "labcoat", "pantsuit") else 0.3)
+    tie = (c.get("tie") or of in ("suit", "cardigan") and not fem) and of not in ("labcoat",) and not m.get("notie")
+    if of == "sailor":
+        out.append(shape([(-sh * 0.7, top + 4), (sh * 0.9, top - 2), (sh * 1.0, top + H * 0.35), (sh * 0.2, top + H * 0.4)], m.get("skirt", "#1E2A4A"), 4))
+        out.append(stroke([(-sh * 0.6, top + 14), (sh * 0.15, top + H * 0.3)], 3, "#F2EEE6"))
+        out.append(shape([(-sh * 0.6, top + 6), (-sh * 0.05, top + 6), (-sh * 0.3, top + H * 0.38)], "#F2EEE6", 4, off=False))
+        out.append(shape([(-sh * 0.42, top + H * 0.28), (-sh * 0.12, top + H * 0.3), (-sh * 0.32, top + H * 0.6)], "#B83A2E", 3))
+    elif of in ("suit", "trench", "labcoat", "pantsuit", "cardigan"):
+        out.append(shape([(-sh * 0.36, top + 2), (sh * 0.3, top), (-sh * 0.05, vy)], inner, 4, off=False))
+        if tie:
+            tc = m.get("tiec", "#A33A2A")
+            if m.get("loose_tie"):
+                out.append(shape([(-sh * 0.12, top + 18), (sh * 0.02, top + 18), (sh * 0.06, vy + 30), (-sh * 0.06, vy + 40), (-sh * 0.16, vy + 26)], tc, 3))
+            else:
+                out.append(shape([(-7 * k, top + 6), (7 * k, top + 6), (10 * k, vy - 6), (0, vy + 8 * k), (-10 * k, vy - 6)], tc, 3))
+        lap = 1.5 if of == "trench" else 1.0
+        out.append(stroke([(-sh * 0.4, top + 2), (-sh * 0.4 - 14 * lap * k, top + H * 0.3), (-sh * 0.05, vy)], 4))
+        out.append(stroke([(sh * 0.34, top), (sh * 0.34 + 10 * lap * k, top + H * 0.3), (-sh * 0.05, vy)], 4))
+        if of == "cardigan":
+            for i in range(4): out.append(lib.circ(-sh * 0.05 - 2 * i, vy + 16 + i * (hem - vy - 20) / 4, 4 * k, "#3A2E22", 0))
+            out.append(stroke([(-hip, hem - 10), (hip, hem - 10)], 3, None, 0.6))
+        elif pose != "bust":
+            out.append(stroke([(-sh * 0.05, vy), (-sh * 0.08 - belly * 0.6, waist_y), (-hip * 0.2 - belly * 0.3, hem)], 3, None, 0.75))
+            for i in range(2 if of != "trench" else 3):
+                out.append(lib.circ(-sh * 0.12 - belly * 0.6, vy + 20 + i * 26 * k, 4 * k, "#1E1A16", 0))
+        if of == "trench" and pose != "bust":
+            out.append(shape([(-wa - belly, waist_y - 10), (wa, waist_y - 10), (wa, waist_y + 6), (-wa - belly, waist_y + 4)], dk, 3, off=False))
+            out.append(lib.rect(-12, waist_y - 12, 22, 18, "#C8A050", 3))
+        if of == "labcoat" and pose != "bust":
+            out.append(stroke([(sh * 0.1, waist_y + 20), (sh * 0.6, waist_y + 20)], 3))
+            out.append(lib.rect(-sh * 0.62, top + H * 0.45, 18, 30, "#2A4A8A", 2))
+    elif of == "blouson":
+        out.append(shape([(-sh * 0.34, top + 2), (sh * 0.3, top), (-sh * 0.02, top + H * 0.32)], inner, 4, off=False))
+        if c.get("tie") or m.get("loose_tie"):
+            out.append(shape([(-sh * 0.14, top + 16), (sh * 0.02, top + 16), (sh * 0.04, top + H * 0.5), (-sh * 0.08, top + H * 0.56), (-sh * 0.18, top + H * 0.44)], m.get("tiec", "#A33A2A"), 3))
+        out.append(stroke([(-sh * 0.4, top + 4), (-sh * 0.52, top + 30), (-sh * 0.1, top + 40)], 4))
+        out.append(stroke([(-sh * 0.1, top + H * 0.3), (-sh * 0.12 - belly * 0.5, hem)], 3, "#C8C8C0"))
+        out.append(shape([(-hip - 4, hem - 16), (hip + 4, hem - 16), (hip + 2, hem), (-hip - 2, hem)], dk, 3, off=False))
+    elif of == "uniform":
+        out.append(shape([(-sh * 0.3, top + 2), (sh * 0.3, top), (0, top + 26)], inner, 4, off=False))
+        for i in range(4): out.append(lib.circ(-sh * 0.1, top + 40 + i * (H - 40) / 4, 5 * k, "#D8B44A", 2))
+        out.append(lib.rect(sh * 0.5, top + 14, sh * 0.5, 10, "#D8B44A", 2))
+        if pose != "bust": out.append(shape([(-wa, waist_y - 8), (wa, waist_y - 8), (wa, waist_y + 6), (-wa, waist_y + 6)], "#16141A", 3, off=False))
+    elif of == "blouse":
+        out.append(shape([(-sh * 0.4, top + 2), (sh * 0.34, top), (sh * 0.1, top + 30), (-sh * 0.2, top + 28)], _mix(coat, "#FFFFFF", 0.35), 4, off=False))
+        out.append(stroke([(-sh * 0.1, top + 30), (-sh * 0.12, hem)], 2.5, None, 0.6))
+    else:  # sơ mi
+        out.append(shape([(-sh * 0.36, top + 2), (sh * 0.3, top), (sh * 0.1, top + 26), (-sh * 0.2, top + 24)], _mix(coat, "#FFFFFF", 0.3), 4, off=False))
+    return out, hem
+
+def _legs(m, fem, of, hip_y, B, pants, shoe, skirt):
+    lt = B[4]; hip = B[2]
+    out = []
+    if fem and of not in ("pantsuit",):
+        sk = m.get("skin_leg")
+        return out, True
+    # quần
+    x1, x2 = -hip * 0.62, hip * 0.38
+    out.append(shape([(x1 - lt, hip_y), (x1 + lt, hip_y), (x1 + lt * 0.7, -14), (x1 - lt * 0.8, -14)], pants))
+    out.append(shape([(x2 - lt, hip_y), (x2 + lt, hip_y), (x2 + lt * 0.7, -14), (x2 - lt * 0.8, -14)], _mix(pants, "#000000", 0.18)))
+    heel = fem
+    for xx in (x1, x2):
+        if heel:
+            out.append(shape([(xx - lt - 16, -12), (xx + lt * 0.6, -16), (xx + lt * 0.7, 2), (xx - lt - 10, 2)], shoe, 4))
+        else:
+            out.append(shape([(xx - lt - 30, -14), (xx + lt * 0.8, -20), (xx + lt, 2), (xx - lt - 28, 4)], shoe, 4))
+    return out, False
+
+def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=None, op=1, nod=0):
+    c = lib.WHO[who]; m = MH.get(who, {}); sk = c["skin"]
+    f = -1 if flip else 1
+    fem = bool(who in FEMALE or c.get("female"))
+    B = BUILD[m.get("build", "average" if not fem else "slender")]
+    h = m.get("h", 1.0)
+    of = m.get("outfit", "suit" if c.get("tie") else ("blouse" if fem else "shirt"))
+    coat = m.get("coat", c["shirt"])
+    pants = m.get("pants", "#2A2624"); shoe = "#16120E"; skirt = m.get("skirt", c.get("skirt", "#2E2722"))
+    lower = []; upper = []
+    if pose == "stand":
+        top = -340 * h; waist_y = -0.6 * 340 * h; hip_y = -0.5 * 340 * h
+        legs, bare = _legs(m, fem, of, hip_y, B, pants, shoe, skirt)
+        if bare:  # váy + chân trần
+            hl = -0.2 * 340 * h if of != "sailor" else -0.26 * 340 * h
+            for xx in (-12, 14):
+                lower.append(shape([(xx - 9, hl - 10), (xx + 9, hl - 10), (xx + 7, -10), (xx - 6, -10)], sk, 4))
+                lower.append(shape([(xx - 26, -12), (xx + 6, -16), (xx + 7, 2), (xx - 20, 2)], shoe, 4))
+            hipw = B[2] + 6
+            if of == "sailor":
+                sp = [(-hipw, waist_y), (hipw, waist_y), (hipw + 22, hl), (-hipw - 22, hl)]
+                lower.append(shape(sp, skirt))
+                for i in range(1, 6): lower.append(stroke([(-hipw + i * hipw / 3, waist_y + 4), (-hipw - 22 + i * (hipw + 22) / 3, hl)], 2.5, None, 0.7))
+            else:
+                lower.append(shape([(-hipw + 4, waist_y), (hipw - 4, waist_y), (hipw + 12, hl), (-hipw - 12, hl)], skirt))
+        lower += legs
+        upper, hem = _upper(c, m, who, fem, top, waist_y, B, 1.0, pose)
+        neck = (0, top)
+    elif pose == "sit":
+        top = -270 * h; waist_y = -150; hip_y = -100
+        lower.append(shape([(-60, -112), (112, -106), (118, -60), (-60, -58)], pants if not fem else skirt))
+        if fem:
+            lower.append(shape([(88, -66), (110, -66), (106, -10), (92, -10)], sk, 4))
+        else:
+            lower.append(shape([(84, -66), (118, -66), (114, -10), (88, -10)], pants))
+        lower.append(shape([(70, -14), (130, -18), (132, 2), (72, 4)], shoe, 4))
+        upper, hem = _upper(c, m, who, fem, top, waist_y, B, 1.0, pose)
+        neck = (0, top)
+    elif pose == "squat":
+        top = -214; waist_y = -110
+        lower.append(shape([(-60, -70), (100, -90), (112, -4), (-58, -4)], pants if not fem else skirt))
+        upper, hem = _upper(c, m, who, fem, top, waist_y, B, 1.0, pose)
+        neck = (0, top)
+    else:  # bust
+        top = -232; waist_y = 60
+        upper, hem = _upper(c, m, who, fem, top, waist_y, B, 1.9, pose)
+        neck = (0, top)
+    cy = neck[1]; kk = 2.0 if pose == "bust" else 1.0
+    nk = 12 * kk * (1.25 if m.get("build") == "fat" else 1.0)
+    upper.insert(0, shape([(-nk, cy + 8), (-nk * 0.9, cy - 26 * kk), (nk, cy - 26 * kk), (nk * 1.1, cy + 8)], sk, 4))
+    if arms is None and pose in ("stand", "sit"):
+        arms = [(-B[0] * 0.45, 30, -B[0] * 0.55 - B[3] * 0.4, 175 * h if pose == "stand" else 150)]
+    for a in (arms or []):
+        upper.append(arm(neck[0] + a[0], neck[1] + a[1], neck[0] + a[2], neck[1] + a[3], coat, w=34 * B[5], skin=sk))
+    hs = 0.5 if pose != "bust" else 0.84
+    upper.append(face(neck[0] - 6 * hs, neck[1] - 140 * hs, hs, who, expr, nod=nod))
+    if c.get("collar"):
+        k2 = hs / 0.5
+        upper.append(shape([(-60 * k2, cy + 10), (64 * k2, cy + 10), (72 * k2, cy - 70 * k2), (20 * k2, cy - 40 * k2), (-50 * k2, cy - 62 * k2)], c.get("cc", coat)))
+    st = m.get("stoop", 0)
+    up = "".join(upper)
+    if st and pose == "stand": up = lib.g(up, f"rotate({-st} 0 {-0.5*340*h})")
+    br = 1 + 0.012 * math.sin(lib.T * 2.0 + lib._ph(x, y))
+    return lib.g("".join(lower) + up, f"translate({x},{y}) scale({f*s},{s*br})", op)
