@@ -142,13 +142,18 @@ WHO = {
     "sata": dict(skin="#E8C29C", dark="#C89E78", light="#F4D6B6", hair="kepi", female=True, skirt="#1E2A4A", shirt="#2A3A5E", shirt2="#40527A"),
     "bannu": dict(skin="#EEC6A2", dark="#CEA27E", light="#F8DABE", hair="short", hc="#5A3A2A", female=True, skirt="#4A3A5A", shirt="#E08AA0", shirt2="#C8708A"),
     "nhavan": dict(skin="#E6C2A0", dark="#C69E7C", light="#F4D8BC", hair="short", hc="#3A3634", glasses=True, mustache=True, shirt="#5A4636", shirt2="#74604E", tie=True),
+    # người dẫn chuyện (chủ kênh) — các phương án
+    "nv1": dict(skin="#EAC6A2", dark="#CAA27E", light="#F6DABE", hair="sidepart", hc="#1E1A18", glasses=True, shirt="#2E3440", shirt2="#444C5C"),
+    "nv2": dict(skin="#E6C2A0", dark="#C69E7C", light="#F4D8BC", hair="slick", hc="#6A6660", glasses=True, mustache=True, tie=True, shirt="#5A4636", shirt2="#74604E"),
+    "nv3": dict(skin="#F0CCAA", dark="#D0A886", light="#FADEC2", hair="bob", hc="#2A1E18", glasses=True, female=True, lipstick=True, shirt="#7A2E34", shirt2="#94464C", skirt="#2A2A30"),
+    "nv4": dict(skin="#F2D0AE", dark="#D2AC8A", light="#FCE2C6", hair="long_low", hc="#3A2618", glasses=True, female=True, shirt="#C8B48A", shirt2="#DCCAA2", skirt="#3A3A40"),
     "phu":   dict(skin="#BF8C60", dark="#9C6E46", light="#D6A67C", hair="short", shirt="#2F3D3A", shirt2="#44544F"),
 }
 
 def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     if FIG == "minhhoa":
         import minhhoa; return minhhoa.face(x, y, s, who, expr, flip, nod, op)
-    expr = {"calm": "neutral", "focus": "neutral", "stern": "neutral", "think": "neutral", "suspect": "sly", "tired": "sad", "fear": "shock"}.get(expr, expr)
+    expr = {"calm": "neutral", "focus": "neutral", "stern": "neutral", "think": "neutral", "suspect": "sly", "tired": "sad", "fear": "shock", "talk": "smile"}.get(expr, expr)
     c = WHO[who]
     sk, dk, lt = c["skin"], c["dark"], c["light"]
     sx = -s if flip else s
@@ -491,19 +496,25 @@ def pen_prop(x, y, s=1, r=0):
     return g(rect(-7, -130, 14, 110, "#1E1E26", 3) + rect(-8, -140, 16, 16, "#C9962E", 3) + poly([(-7, -20), (7, -20), (0, 10)], "#C9962E", 3),
              f"translate({x},{y}) rotate({r}) scale({s})")
 
-def narrator(t, talking=False, slide=0.0, side="left", who="nhavan"):
+NARRATOR = "nv2"  # hình ảnh chủ kênh: nam trung niên, tóc hoa râm chải ngược, ria mép, kính tròn, vest nâu
+def narrator(t, talking=False, slide=0.0, side="left", who=None):
     """Người dẫn chuyện ở góc dưới: mặc định là ông nhà văn đeo kính, tay cầm sách và bút máy
     (who="hoasi" = ông họa sĩ mũ rơm cũ). slide 0..1 = mức trượt ra ngoài khung."""
     global T
     old = T; T = t
-    expr = ("shock" if math.sin(t * 13) > 0.2 else "smile") if talking else "smile"
+    who = who or NARRATOR
+    if FIG == "minhhoa":
+        expr = ("talk" if math.sin(t * 13) > 0.0 else "calm") if talking else "calm"
+    else:
+        expr = ("shock" if math.sin(t * 13) > 0.2 else "smile") if talking else "smile"
     wave = 16 * math.sin(t * 3.2) if talking else 4 * math.sin(t)
     if who == "hoasi":
         props = palette_prop(-120, 210, 0.9) + g(brush_prop(0, 0, 1.0, 20 + wave), "translate(130,240)")
     else:
         props = book_prop(-95, 250, 0.9) + g(pen_prop(0, 0, 1.1, 25 + wave), "translate(135,250)")
     body = (ell(0, 40, 250, 250, "#F4EAD6", 0, 0.92) + ell(0, 40, 250, 250, "none", 8, 0.9)
-            + figure(0, 290, 0.95, who, expr, "bust", nod=3 * math.sin(t * 1.7)) + props)
+            + '<clipPath id="narclip"><ellipse cx="0" cy="40" rx="246" ry="246"/></clipPath>'
+            + '<g clip-path="url(#narclip)">' + figure(0, 290, 0.95, who, expr, "bust", nod=3 * math.sin(t * 1.7)) + '</g>' + props)
     T = old
     dx = -420 * slide if side == "left" else 420 * slide
     x0 = 210 if side == "left" else 1070

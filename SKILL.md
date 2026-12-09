@@ -106,3 +106,6 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
   angry, sly, shock, smile, closed, cry — mỗi cái có lông mày, mí mắt, hướng nhìn và miệng riêng; mắt tự liếc theo thời gian.
   Mỗi phân cảnh chọn biểu cảm theo tình tiết, tránh "neutral". Ảnh tĩnh (stills) không chớp mắt (lib.STILL).
 - `render.py stills` nhận `ONLY=2,3,13` và `OUT=thư_mục` để vẽ thử vài cảnh.
+- Người dẫn chuyện = hình ảnh chủ kênh, dùng chung mọi tập: `lib.NARRATOR = "nv2"` (nam trung niên, tóc hoa râm chải ngược,
+  ria mép, kính tròn, vest nâu, cầm sách + bút máy). Xuất hiện ở cảnh có lời chào "Chào mừng các bạn…", các đoạn "Bình phẩm…" và "Kết".
+  Khi nói: miệng mở/khép (biểu cảm talk/calm). Ảnh tĩnh của các cảnh này cũng có người dẫn chuyện; vẽ lại riêng bằng `ONLY=narr`.

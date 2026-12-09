@@ -181,6 +181,10 @@ def _hair2(c, who, hair, hc, lt):
         return (S([(96, -120), (150, -110), (186, -40), (176, 60), (150, 120), (150, 20), (130, -70)])
                 + S([(-74, -90), (-40, -152), (50, -162), (112, -122), (114, -40), (90, -30), (70, -100), (0, -122), (-50, -98)])
                 + lib.circ(118, -112, 10, "#B83A2E", 3))
+    if hair == "long_low":   # tóc dài buộc thấp sau gáy
+        return (S([(80, -60), (130, -20), (150, 80), (140, 200), (110, 240), (96, 120), (90, 20)])
+                + S([(-78, -76), (-56, -142), (10, -168), (90, -150), (124, -90), (120, -20), (96, -10), (80, -80), (10, -110), (-50, -80)])
+                + lib.circ(112, -6, 10, "#8A4A3A", 3))
     if hair == "short_fem":
         return S([(-82, -70), (-66, -134), (0, -166), (80, -152), (122, -90), (116, 20), (84, 30), (78, -60), (10, -104), (-50, -78)])
     return None
@@ -208,13 +212,14 @@ EXP = {
     "angry":   (_b(-22, -28, -40), 0.42, 1.35, 0.6, -6, 0, 0.85, 0.95, [(-68, 98), (-52, 92), (-38, 98)]),
     "sly":     (_b(-24, -28, -36), 0.55, 1, 1, 5, 2, 0.9, 0.95, [(-68, 96), (-52, 96), (-36, 86)]),
     "shock":   (_b(-40, -50, -44), 0, 1, 1, -2, 0, 1.0, 1.3, None),
+    "talk":    (_b(-30, -37, -33), 0.2, 1, 1, -3, 0, 1.0, 1.0, None),
     "smile":   (_b(-30, -38, -34), 0, 1, 1, 0, 0, 1, 1, [(-68, 88), (-54, 100), (-38, 92)]),
     "closed":  (_b(-28, -34, -30), 0, 1, 1, 0, 0, 1, 1, [(-66, 94), (-52, 96), (-40, 94)]),
 }
 
 def _glance(ph, expr):
     """Liếc mắt: mỗi ~4,5 giây con ngươi đảo sang một hướng rồi trở lại (chỉ ở các biểu cảm tĩnh)."""
-    if expr not in ("neutral", "calm", "focus", "stern", "think", "worry", "suspect", "tired"): return (0.0, 0.0)
+    if expr not in ("neutral", "calm", "focus", "stern", "think", "worry", "suspect", "tired", "talk"): return (0.0, 0.0)
     u = (lib.T * 0.22 + ph * 0.37) % 1.0
     if 0.5 < u < 0.78:
         k = math.sin((u - 0.5) / 0.28 * math.pi)
@@ -329,7 +334,9 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
         if expr in EXP and EXP[expr][8]: mouth = EXP[expr][8]
     if c.get("mustache"):
         out.append(shape([(-84, 72), (-62, 66), (-40, 74), (-58, 82)], c.get("hc", "#2A2420"), 3, off=False))
-    if expr == "shock":
+    if expr == "talk":
+        out.append(f'<ellipse cx="-52" cy="96" rx="9" ry="7" fill="#5E2A22" stroke="{lib.INK}" stroke-width="3.5"/>')
+    elif expr == "shock":
         out.append(f'<ellipse cx="-52" cy="98" rx="8" ry="11" fill="#5E2A22" stroke="{lib.INK}" stroke-width="4"/>')
     else:
         out.append(stroke(mouth, 4.5))
@@ -451,6 +458,9 @@ def _upper(c, m, who, fem, top, waist_y, B, k=1.0, pose="stand"):
     elif of == "blouse":
         out.append(shape([(-sh * 0.4, top + 2), (sh * 0.34, top), (sh * 0.1, top + 30), (-sh * 0.2, top + 28)], _mix(coat, "#FFFFFF", 0.35), 4, off=False))
         out.append(stroke([(-sh * 0.1, top + 30), (-sh * 0.12, hem)], 2.5, None, 0.6))
+    elif of == "turtleneck":
+        out.append(shape([(-sh * 0.42, top + 6), (sh * 0.4, top + 4), (sh * 0.36, top - 26 * k), (-sh * 0.4, top - 24 * k)], _mix(coat, "#FFFFFF", 0.1), 4))
+        for i in range(3): out.append(stroke([(-sh * 0.36, top - 18 * k + i * 9 * k), (sh * 0.32, top - 18 * k + i * 9 * k)], 2, None, 0.5))
     else:  # sơ mi
         out.append(shape([(-sh * 0.36, top + 2), (sh * 0.3, top), (sh * 0.1, top + 26), (-sh * 0.2, top + 24)], _mix(coat, "#FFFFFF", 0.3), 4, off=False))
     return out, hem

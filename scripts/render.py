@@ -72,7 +72,10 @@ def capimg(t):
 SEGKIND = {s[0]: s[1] for s in SEG}
 def is_comment(n):
     k = SEGKIND.get(sents[SHOTS[n-1][0]-1][0], "")
-    return NARR and (k.startswith("Bình") or k.startswith("Kết"))
+    if not NARR: return False
+    if k.startswith("Bình") or k.startswith("Kết"): return True
+    a, b = SHOTS[n-1][0], SHOTS[n-1][1]   # lời chào của kênh
+    return any("Chào mừng các bạn" in sents[i-1][1] for i in range(a, b+1))
 def shot_plan(n):
     a, b = SHOTS[n-1][0], SHOTS[n-1][1]; caps = []; t = 0.15
     for i in range(a, b+1):
@@ -125,10 +128,11 @@ def still(n, path):
     a = SHOTS[n-1][0]
     mid = min(6.0, clip_durations()[n-1] * 0.7) if 'clip_durations' in globals() else 4.0
     lib.T = mid + n * 0.37; lib.TL = mid; lib.SCENE = a; lib.STILL = True   # khung giữa cảnh: các chi tiết hiện dần đã hiện đủ
-    open(path[:-4]+".svg", "w").write(lib.svg(S[a]()))
+    body = S[a]() + (lib.narrator(lib.T, True) if is_comment(n) else "")
+    open(path[:-4]+".svg", "w").write(lib.svg(body))
     subprocess.run(['rsvg-convert', path[:-4]+".svg", '-o', path], check=True); os.remove(path[:-4]+".svg")
     if STYLE != "flat":
-        sv = lib.svg(S[a]()).replace('width="2560" height="1440"', f'width="{PW}" height="{PH}"').replace('<rect', SVG_CSS + '<rect', 1)
+        sv = lib.svg(body).replace('width="2560" height="1440"', f'width="{PW}" height="{PH}"').replace('<rect', SVG_CSS + '<rect', 1)
         im = Image.open(io.BytesIO(subprocess.run(['rsvg-convert'], input=sv.encode(), capture_output=True, check=True).stdout)).convert('RGB')
         stylize_keep_text(im, sv, a, n, 0.0).resize((2560, 1440), Image.LANCZOS).save(path)
 def clip_durations():
@@ -168,7 +172,8 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[2] == "stills":
         od = os.environ.get("OUT") or os.path.join(P, "anh/phan-canh"); os.makedirs(od, exist_ok=True)
-        only = {int(v) for v in os.environ.get("ONLY", "").split(",") if v.strip()}
+        only = {int(v) for v in os.environ.get("ONLY", "").split(",") if v.strip().isdigit()}
+        if os.environ.get("ONLY") == "narr": only = {n for n in range(1, len(SHOTS)+1) if is_comment(n)}
         for n in range(1, len(SHOTS)+1):
             if only and n not in only: continue
             if SHOTS[n-1][0] in S: still(n, os.path.join(od, f"canh_{n:03d}.png"))
