@@ -132,6 +132,7 @@ WHO = {
     "makita": dict(skin="#E2BC98", dark="#C29A76", light="#F0D2B2", hair="slick", hc="#2A2624", tie=True, shirt="#1C1C24", shirt2="#2E2E38"),
     "kawakami": dict(skin="#D6AA80", dark="#B68A62", light="#E8C4A0", hair="crew", hc="#141210", scar=True, stubble=True, shirt="#2A2420", shirt2="#3E3630"),
     "kento": dict(skin="#EAC6A4", dark="#CAA484", light="#F6DAC0", hair="sidepart", hc="#2E2420", stubble=True, shirt="#5A606A", shirt2="#727884"),
+    "ito": dict(skin="#E6C2A2", dark="#C6A282", light="#F4D8BC", hair="slick", hc="#1A1614", shirt="#1A1A20", shirt2="#2A2A32"),
     "kobayashi": dict(skin="#DCB08A", dark="#BC906A", light="#ECCAA6", hair="slick", hc="#C8A040", shirt="#B8862A", shirt2="#D0A04A"),
     "fujimoto": dict(skin="#D8B08C", dark="#B8906C", light="#E8C8A8", hair="bald_side", hc="#8A8680", glasses=True, tie=True, shirt="#4A4A54", shirt2="#5E5E6A"),
     "chie": dict(skin="#F2D0B0", dark="#D2AE8E", light="#FCE2C8", hair="long_straight", hc="#2A1E18", female=True, shirt="#C8D0DC", shirt2="#DCE2EA", skirt="#4A5266"),

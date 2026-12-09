@@ -147,3 +147,16 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Có timing.json thì render tự lấy thời lượng cảnh + phụ đề theo giọng thật (mốc cảnh = giữa khoảng lặng), phải DỰNG LẠI mọi clip;
   `finish` trộn giọng + hiệu ứng (hiệu ứng 55%, tự hạ khi có lời). Tắt: `VOICE=off`.
 - Người dùng dùng Vbee (giọng họ chọn tốn 2 điểm/ký tự). Khuyên tạo từng đoạn, dùng "Từ điển" cho tên riêng.
+
+## Bài học nội dung (người dùng góp ý 10/12/2026, sau tập Dâu Đêm)
+- Phần TÓM TẮT phải chi tiết, đủ mạch nhân quả, không cắt cụt: kể theo trình tự nhân vật chính khám phá ra; mỗi nhân vật mới phải được
+  giới thiệu (là ai, liên quan thế nào); mỗi bước ngoặt phải có "vì sao"; không nhảy cóc. Thà dài 18–22 phút còn hơn người xem không theo kịp.
+- Nghiên cứu cốt truyện từ nhiều nguồn, ưu tiên bài tóm tắt nguyên tác bằng ngôn ngữ gốc (vd tiếng Nhật: "あらすじ ネタバレ 原作"), đối chiếu,
+  loại chi tiết chỉ có trong phim/truyền hình. Chi tiết quá nặng (loạn luân, bạo lực tình dục...) chỉ nói ở mức "bí mật đen tối", không mô tả.
+- Mỗi đoạn tóm tắt nên ~3 cảnh trở lên; tổng ~100–110 phân cảnh cho ~19 phút.
+
+## Dáng ngồi / quỳ và màu cà vạt (FIG=minhhoa)
+- pose: "sit" (ghế tựa gỗ, đùi ngang, cẳng chân thẳng xuống, giày), "sit_high" (ghế quầy bar: mặt tròn, trụ, vòng gác chân),
+  "kneel"/"squat" (quỳ một gối: chân trước dựng, gối sau chạm đất). Người mặc váy: váy phủ tới gối, cẳng chân trần + giày nữ;
+  người mặc quần: hai ống quần rõ ràng. Tay khi ngồi/quỳ mặc định đặt lên đùi / đầu gối. Ghế tự vẽ kèm.
+- Cà vạt đa dạng: khai báo "tiec" trong MH; không khai báo thì lấy theo tên từ TIE_PAL. Người dẫn chuyện giữ cà vạt đỏ.

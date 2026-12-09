@@ -51,23 +51,24 @@ MH = {
     # Dâu Đêm Đoạt Mệnh — hình tượng theo tiểu thuyết
     "reiko":    dict(nose="nho", shape="oval", build="slender", h=1.06, outfit="pantsuit", coat="#2A2E3C", inner="#ECE6DA", pants="#20222C", hair="long_straight"),
     "reiko17":  dict(nose="nho", shape="tron", build="slender", h=0.93, outfit="sailor", coat="#F2EEE6", skirt="#1E2A4A", hair="ponytail"),
-    "kikuta":   dict(nose="thang", shape="vuong", build="broad", h=1.1, outfit="suit", coat="#4A5262", pants="#2E3440", hair="crew"),
-    "ishikura": dict(nose="tron", shape="tron", build="stocky", h=0.93, outfit="cardigan", coat="#7A6448", inner="#DCD6C8", pants="#4A4038", hair="thinning", stoop=4),
-    "yuda":     dict(nose="hech", shape="tron", build="average", h=0.98, outfit="blouson", coat="#3A5C7E", inner="#E8E6E0", pants="#2A2C34", hair="spiky", loose_tie=True),
-    "otsuka":   dict(nose="nho", shape="oval", build="slim", h=1.0, outfit="suit", coat="#2E3C5A", pants="#232A3C", hair="sidepart"),
+    "kikuta":   dict(tiec="#2E4A7A", nose="thang", shape="vuong", build="broad", h=1.1, outfit="suit", coat="#4A5262", pants="#2E3440", hair="crew"),
+    "ishikura": dict(tiec="#4A5A3A", nose="tron", shape="tron", build="stocky", h=0.93, outfit="cardigan", coat="#7A6448", inner="#DCD6C8", pants="#4A4038", hair="thinning", stoop=4),
+    "yuda":     dict(tiec="#B8642A", nose="hech", shape="tron", build="average", h=0.98, outfit="blouson", coat="#3A5C7E", inner="#E8E6E0", pants="#2A2C34", hair="spiky", loose_tie=True),
+    "otsuka":   dict(tiec="#2A6A6A", nose="nho", shape="oval", build="slim", h=1.0, outfit="suit", coat="#2E3C5A", pants="#232A3C", hair="sidepart"),
     "ioka":     dict(nose="tron", shape="dai", build="thin", h=0.9, outfit="suit", coat="#8A7440", pants="#3A3226", checked="#4A3A1E", tiec="#D8B030", hair="slick"),
     "gantetsu": dict(nose="to", shape="vuong", build="fat", h=0.97, outfit="trench", coat="#6E5E44", inner="#9A8A6E", pants="#3A3428", hair="receding"),
-    "kitami":   dict(nose="thang", shape="dai", build="slender", h=1.08, outfit="suit", coat="#1A1E2A", pants="#14161E", hair="slick"),
+    "kitami":   dict(tiec="#6A7080", nose="thang", shape="dai", build="slender", h=1.08, outfit="suit", coat="#1A1E2A", pants="#14161E", hair="slick"),
     "kokuoku":  dict(nose="tron", shape="tron", build="thin", h=0.92, outfit="labcoat", coat="#EEEAE0", pants="#4A4A50", hair="bald_side", stoop=8),
     # Invisible Rain — hình tượng theo tiểu thuyết
     "makita":   dict(nose="thang", shape="oval", build="slim", h=1.08, outfit="suit", coat="#1C1C24", pants="#14141A", tiec="#6A1E2A", hair="slick"),        # thủ lĩnh Ishido: cao, điềm tĩnh, lịch lãm
     "kawakami": dict(nose="to", shape="vuong", build="broad", h=1.02, outfit="blouson", coat="#2A2420", inner="#3A3A40", pants="#1E1C1A", hair="crew"),     # thuộc hạ tham vọng: vạm vỡ, áo da
     "kento":    dict(nose="nho", shape="dai", build="thin", h=0.98, outfit="blouson", coat="#5A606A", inner="#D8D4CC", pants="#2E3038", hair="sidepart"),   # thanh niên gầy, mệt mỏi, ôm hận
+    "ito":      dict(nose="nho", shape="dai", build="thin", h=1.0, outfit="shirt", coat="#1A1A20", pants="#141418", hair="slick"),                     # sát thủ: gầy, mắt sắc, áo đen
     "kobayashi":dict(nose="hech", shape="tron", build="average", h=0.96, outfit="shirt", coat="#B8862A", pants="#2A2622", hair="slick"),                 # đàn em Lục Long, áo hoa sặc sỡ
     "fujimoto": dict(nose="tron", shape="vuong", build="stocky", h=0.95, outfit="suit", coat="#4A4A54", pants="#2E2E36", tiec="#C8A040", hair="bald_side"), # thủ lĩnh lớn tuổi
     "chie":     dict(nose="nho", shape="oval", build="slender", h=0.95, outfit="blouse", coat="#C8D0DC", skirt="#4A5266", hair="long_straight"),         # em gái Kento (hồi tưởng)
     "atsushi":  dict(nose="tron", shape="dai", build="slim", h=0.97, outfit="cardigan", coat="#6A5E50", inner="#D8D2C4", pants="#3A342E", hair="thinning", stoop=5, notie=True),
-    "imaizumi": dict(nose="thang", shape="oval", build="average", h=1.0, outfit="suit", coat="#3A4050", pants="#262A34", hair="sidepart"),                # cấp trên trực tiếp của Reiko
+    "imaizumi": dict(tiec="#5A3A5A", nose="thang", shape="oval", build="average", h=1.0, outfit="suit", coat="#3A4050", pants="#262A34", hair="sidepart"),                # cấp trên trực tiếp của Reiko
     "sata":     dict(build="average", h=0.96, outfit="uniform", coat="#2A3A5E", skirt="#1E2A4A"),
     "yukari":   dict(nose="nho", build="slender", h=0.97, outfit="blouse", coat="#6A6A72", skirt="#3A3A40", hair="bob"),
     "bannu":    dict(nose="hech", build="average", h=0.95, outfit="blouse", coat="#E08AA0", skirt="#4A3A5A", hair="short_fem"),
@@ -475,6 +476,8 @@ def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877", kind="open", L=Non
 # ---------------------------------------------------------------- THÂN
 FEMALE = ("bagiao", "cogai", "bahac", "dan2", "thino", "baco", "baba", "phodoan", "bavanminh", "tuyet", "dam", "chidau", "caity", "banghi", "balao")
 _CLIP = [0]
+# màu cà vạt đa dạng: nhân vật không khai báo "tiec" sẽ lấy theo tên từ bảng này
+TIE_PAL = ["#2E4A7A", "#3A6A4A", "#7A5A2A", "#5A3A6A", "#2A6A6A", "#8A3A5A", "#4A4A6A", "#9A6A2A", "#6A2A3A", "#3A5A7A"]
 
 def _torso(top, waist_y, hem, sh, wa, hip, belly, flare=1.0):
     ysh = top + 24; ych = top + 0.35 * (waist_y - top)
@@ -516,7 +519,7 @@ def _upper(c, m, who, fem, top, waist_y, B, k=1.0, pose="stand"):
     elif of in ("suit", "trench", "labcoat", "pantsuit", "cardigan"):
         out.append(shape([(-sh * 0.36, top + 2), (sh * 0.3, top), (-sh * 0.05, vy)], inner, 4, off=False))
         if tie:
-            tc = m.get("tiec", "#A33A2A")
+            tc = m.get("tiec") or TIE_PAL[sum(map(ord, who)) % len(TIE_PAL)]
             if m.get("loose_tie"):
                 out.append(shape([(-sh * 0.12, top + 18), (sh * 0.02, top + 18), (sh * 0.06, vy + 30), (-sh * 0.06, vy + 40), (-sh * 0.16, vy + 26)], tc, 3))
             else:
@@ -540,7 +543,7 @@ def _upper(c, m, who, fem, top, waist_y, B, k=1.0, pose="stand"):
     elif of == "blouson":
         out.append(shape([(-sh * 0.34, top + 2), (sh * 0.3, top), (-sh * 0.02, top + H * 0.32)], inner, 4, off=False))
         if c.get("tie") or m.get("loose_tie"):
-            out.append(shape([(-sh * 0.14, top + 16), (sh * 0.02, top + 16), (sh * 0.04, top + H * 0.5), (-sh * 0.08, top + H * 0.56), (-sh * 0.18, top + H * 0.44)], m.get("tiec", "#A33A2A"), 3))
+            out.append(shape([(-sh * 0.14, top + 16), (sh * 0.02, top + 16), (sh * 0.04, top + H * 0.5), (-sh * 0.08, top + H * 0.56), (-sh * 0.18, top + H * 0.44)], m.get("tiec") or TIE_PAL[sum(map(ord, who)) % len(TIE_PAL)], 3))
         out.append(stroke([(-sh * 0.4, top + 4), (-sh * 0.52, top + 30), (-sh * 0.1, top + 40)], 4))
         out.append(stroke([(-sh * 0.1, top + H * 0.3), (-sh * 0.12 - belly * 0.5, hem)], 3, "#C8C8C0"))
         out.append(shape([(-hip - 4, hem - 16), (hip + 4, hem - 16), (hip + 2, hem), (-hip - 2, hem)], dk, 3, off=False))
@@ -586,7 +589,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
     of = m.get("outfit", "suit" if c.get("tie") else ("blouse" if fem else "shirt"))
     coat = m.get("coat", c["shirt"])
     pants = m.get("pants", "#2A2624"); shoe = "#16120E"; skirt = m.get("skirt", c.get("skirt", "#2E2722"))
-    lower = []; upper = []
+    lower = []; upper = []; REST = None
     if pose == "stand":
         top = -340 * h; waist_y = -0.6 * 340 * h; hip_y = -0.5 * 340 * h
         legs, bare = _legs(m, fem, of, hip_y, B, pants, shoe, skirt)
@@ -605,20 +608,53 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
         lower += legs
         upper, hem = _upper(c, m, who, fem, top, waist_y, B, 1.0, pose)
         neck = (0, top)
-    elif pose == "sit":
-        top = -270 * h; waist_y = -150; hip_y = -100
-        lower.append(shape([(-60, -112), (112, -106), (118, -60), (-60, -58)], pants if not fem else skirt))
-        if fem:
-            lower.append(shape([(88, -66), (110, -66), (106, -10), (92, -10)], sk, 4))
-        else:
-            lower.append(shape([(84, -66), (118, -66), (114, -10), (88, -10)], pants))
-        lower.append(shape([(70, -14), (130, -18), (132, 2), (72, 4)], shoe, 4))
-        upper, hem = _upper(c, m, who, fem, top, waist_y, B, 1.0, pose)
-        neck = (0, top)
-    elif pose == "squat":
-        top = -214; waist_y = -110
-        lower.append(shape([(-60, -70), (100, -90), (112, -4), (-58, -4)], pants if not fem else skirt))
-        upper, hem = _upper(c, m, who, fem, top, waist_y, B, 1.0, pose)
+    elif pose in ("sit", "sit_high", "squat", "kneel"):
+        # Hệ toạ độ cuối (mặt nhìn +x), KHÔNG lật: chân, ghế vẽ thẳng ở đây.
+        lt = B[4]; skirtish = fem and of not in ("pantsuit",)
+        dk_p = _mix(pants, "#000000", 0.22); skin_d = _mix(sk, "#000000", 0.12)
+        def tube(P, col, w):
+            d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in P)
+            return (f'<path d="{d}" fill="none" stroke="{lib.INK}" stroke-width="{w+9:.1f}" stroke-linecap="round" stroke-linejoin="round"/>'
+                    f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{w:.1f}" stroke-linecap="round" stroke-linejoin="round" transform="translate(2,1.5)"/>')
+        def foot(x, y, col, heel=False, ang=0):
+            P = [(x - 10, y - 12), (x + 26, y - 14), (x + 34, y - 2), (x + 30, y + 4), (x - 12, y + 4)] if not heel else [(x - 6, y - 12), (x + 24, y - 10), (x + 26, y + 3), (x - 4, y + 3)]
+            return lib.g(shape(P, col, 4), f"rotate({ang} {x} {y})")
+        if pose in ("sit", "sit_high"):
+            high = pose == "sit_high"
+            seat = -178 if high else -112
+            hip_y = seat - 10; top = hip_y - 176 * h; waist_y = hip_y - 34 * h
+            hip = (-10, hip_y); knee = (hip[0] + 82 * h, hip_y + 4); fy = -76 if high else 0
+            ft = (knee[0] + 8, fy)
+            wood, wd = "#5A4434", "#3E2E22"
+            if high:   # ghế quầy bar: mặt tròn, trụ, vòng gác chân
+                lower.append(lib.rect(-8, seat, 16, -seat, "#2A2A30", 3) + f'<ellipse cx="0" cy="{-60}" rx="44" ry="9" fill="none" stroke="{lib.INK}" stroke-width="5"/>'
+                             + lib.rect(-40, -10, 80, 12, "#2A2A30", 3) + f'<ellipse cx="0" cy="{seat+4}" rx="52" ry="13" fill="#7A2A2A" stroke="{lib.INK}" stroke-width="5"/>')
+            else:      # ghế tựa gỗ
+                lower.append(lib.rect(-78, seat - 190, 16, 190 - seat * 0 + 0, wood, 3)
+                             + lib.rect(-78, seat - 190, 16, 190, wood, 3) + lib.rect(-80, seat - 150, 20, 10, wd, 2) + lib.rect(-80, seat - 110, 20, 10, wd, 2)
+                             + lib.rect(-74, seat, 14, -seat, wd, 2) + lib.rect(44, seat, 14, -seat, wood, 2) + lib.rect(-84, seat - 8, 150, 18, wood, 4))
+            far_k = (knee[0] - 14, knee[1] - 6); far_f = (ft[0] - 16, ft[1] - (2 if not high else 4))
+            if skirtish:
+                lower.append(tube([(far_k[0] - 6, far_k[1] + 6), far_f], skin_d, lt * 0.95) + foot(far_f[0], far_f[1], shoe, True))
+                lower.append(tube([(knee[0] - 6, knee[1] + 6), ft], sk, lt) + foot(ft[0], ft[1], shoe, True))
+                lower.append(shape([(hip[0] - 46, waist_y), (hip[0] + 30, waist_y + 4), (knee[0] + 18, knee[1] - 16), (knee[0] + 22, knee[1] + 18), (hip[0] - 50, hip_y + 20)], skirt))
+            else:
+                lower.append(tube([(hip[0] - 6, hip_y - 4), far_k, far_f], dk_p, lt * 2.1) + foot(far_f[0], far_f[1], shoe))
+                lower.append(tube([(hip[0], hip_y), knee, ft], pants, lt * 2.2) + foot(ft[0], ft[1], shoe))
+            REST = ((knee[0] - 18, knee[1] - 22), (far_k[0] - 30, far_k[1] - 20))
+        else:   # quỳ một gối: chân trước dựng, gối sau chạm đất
+            hip_y = -150 * h; top = hip_y - 172 * h; waist_y = hip_y - 34 * h
+            hip = (0, hip_y); k1 = (hip[0] + 70 * h, hip_y + 52 * h); f1 = (k1[0] + 4, 0)
+            k2 = (hip[0] - 8, -14); f2 = (hip[0] - 92 * h, -10)
+            if skirtish:
+                lower.append(tube([k2, f2], skin_d, lt * 0.95) + lib.g(shape([(f2[0] - 26, f2[1] - 8), (f2[0] + 4, f2[1] - 12), (f2[0] + 6, f2[1] + 6), (f2[0] - 26, f2[1] + 8)], shoe, 4), ""))
+                lower.append(tube([k1, f1], sk, lt) + foot(f1[0], f1[1], shoe, True))
+                lower.append(shape([(hip[0] - 44, waist_y), (hip[0] + 34, waist_y + 4), (k1[0] + 20, k1[1] - 14), (k1[0] + 16, k1[1] + 16), (k2[0] + 20, k2[1] + 4), (k2[0] - 24, k2[1] + 2), (hip[0] - 50, hip_y + 16)], skirt))
+            else:
+                lower.append(tube([(hip[0] - 6, hip_y), k2, f2], dk_p, lt * 2.1) + shape([(f2[0] - 30, f2[1] - 10), (f2[0] + 4, f2[1] - 14), (f2[0] + 6, f2[1] + 6), (f2[0] - 30, f2[1] + 8)], shoe, 4))
+                lower.append(tube([hip, k1, f1], pants, lt * 2.2) + foot(f1[0], f1[1], shoe))
+            REST = ((k1[0] - 14, k1[1] - 24), (k1[0] - 34, k1[1] - 18))
+        upper, hem = _upper(c, m, who, fem, top, waist_y, B, 1.0, "sit" if pose != "stand" else pose)
         neck = (0, top)
     else:  # bust
         top = -232; waist_y = 60
@@ -648,7 +684,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
     # tay GẦN (phía người xem) ở mép sau của thân, vẽ đè lên thân; tay XA ở mép trước, nằm sau thân.
     kk = 1.9 if pose == "bust" else 1.0
     shk = B[0] * kk; sy = top + 30 * kk
-    L = (70 if pose == "sit" else 78 * h) * kk
+    L = 78 * h * kk
     N = (-0.8 * shk, sy + 6 * kk); F = (0.72 * shk, sy + 4 * kk)   # khớp vai, không sát cổ
     cw = 34 * B[5] * (1.4 if pose == "bust" else 1.0); fc = _mix(coat, "#000000", 0.25); fs = _mix(sk, "#000000", 0.12)
     A = list(arms or [])
@@ -659,17 +695,20 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
     if A:
         a0 = A[0]; dx, dy = jig(0)
         near = arm(N[0], N[1], a0[2] + dx, top + a0[3] + dy, coat, w=cw, skin=sk, kind=a0[4] if len(a0) > 4 else "open", L=max(L, 0))
-    elif pose in ("stand", "sit"):
+    elif pose in ("stand", "sit", "sit_high", "squat", "kneel"):
         if talk:   # khoa tay: cẳng tay gập lên ở khuỷu, đưa ra trước theo nhịp
             hx = 0.1 * shk + 40 + 22 * math.sin(lib.T * 2.6); hy = sy + 70 - 36 * abs(math.sin(lib.T * 3.1))
+        elif REST:   # ngồi/quỳ: tay đặt lên đùi / đầu gối
+            hx, hy = REST[0][0], REST[0][1] + 2 * math.sin(lib.T * 1.1)
         else:
             hx = N[0] + 8 + B[3] * 0.2; hy = sy + 1.78 * L + 3 * math.sin(lib.T * 1.1)
         near = arm(N[0], N[1], hx, hy, coat, w=cw, skin=sk, L=L)
     if len(A) > 1:
         a1 = A[1]; dx, dy = jig(1)
         far = arm(F[0], F[1], a1[2] + dx * 0.6, top + a1[3] + dy * 0.6, fc, w=cw * 0.95, skin=fs, kind=a1[4] if len(a1) > 4 else "open", L=L)
-    elif pose in ("stand", "sit"):
-        far = arm(F[0], F[1], F[0] + 8 + B[3] * 0.2, sy + 1.76 * L + 3 * math.sin(lib.T * 1.2 + 1), fc, w=cw * 0.95, skin=fs, L=L)
+    elif pose in ("stand", "sit", "sit_high", "squat", "kneel"):
+        fx, fy2 = (REST[1][0], REST[1][1]) if REST else (F[0] + 8 + B[3] * 0.2, sy + 1.76 * L)
+        far = arm(F[0], F[1], fx, fy2 + 3 * math.sin(lib.T * 1.2 + 1), fc, w=cw * 0.95, skin=fs, L=L)
     br = 1 + 0.012 * math.sin(lib.T * 2.0 + lib._ph(x, y))
     return lib.g(lo + far + up + near, f"translate({x},{y}) scale({f*s},{s*br})", op)
 
@@ -678,7 +717,7 @@ _TALK = [False]
 _FR = {"key": None, "i": 0, "scene": None}
 _NF = {}
 def _turn(s, pose, op):
-    if getattr(lib, "STILL", False) or s < 0.5 or op < 0.9 or pose not in ("stand", "sit", "bust"):
+    if getattr(lib, "STILL", False) or s < 0.5 or op < 0.9 or pose not in ("stand", "sit", "sit_high", "squat", "kneel", "bust"):
         return False, False
     key = (getattr(lib, "SCENE", None), round(getattr(lib, "TL", 0.0), 4))
     if key != _FR["key"]:

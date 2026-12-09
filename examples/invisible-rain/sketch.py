@@ -30,17 +30,17 @@ def C_quan_bar():
     streaks = "".join(line(880 + (i * 47) % 320, 100 + ((i * 31 + tt() * 160) % 220), 876 + (i * 47) % 320, 130 + ((i * 31 + tt() * 160) % 220), 3, "#7A90B0") for i in range(18))
     return (bar_room() + rect(860, 90, 360, 260, "#1A2236", 6) + streaks + glow(1040, 220, 120, "#E0306A", 0.25) + rect(860, 90, 360, 260, "none", 6)
             + glow(640, 300, 260, "#FFC890", 0.25)
-            + figure(470, 600, 0.9, "reiko", "think", "sit", arms=[(30, 40, 120, 70, "cup")])
-            + figure(830, 600, 0.95, "makita", "calm", "sit", flip=True, arms=[(30, 40, 110, 76, "cup")])
-            + rect(0, 455, 1280, 30, "#6A3A2A", 4))
+            + figure(470, 640, 0.9, "reiko", "think", "sit_high", arms=[(30, 40, 120, 70, "cup")])
+            + figure(830, 640, 0.95, "makita", "calm", "sit_high", flip=True, arms=[(30, 40, 110, 76, "cup")])
+            + rect(560, 430, 160, 250, "#4A2A22", 4) + rect(540, 420, 200, 26, "#6A3A2A", 4))
 
 def D_vay_bat():
     """Đêm mưa vây bắt: Kikuta còng Kawakami; Makita khuỵu xuống, Reiko quỳ bên đỡ vai. Không máu."""
     return (tokyo_night(True) + police_lights(200, 470) + police_lights(1100, 480) + glow(640, 600, 420, "#FF2A3A", 0.15, 90) + puddles(620, 6, 7)
             + figure(250, 690, 0.85, "kawakami", "angry", "stand", arms=[(30, 40, 40, 120, "fist")]) + cuffs(300, 590, 0.6)
             + figure(420, 690, 0.85, "kikuta", "stern", "stand", flip=True, arms=[(40, 40, 100, 110, "fist")])
-            + figure(760, 690, 0.85, "makita", "tired", "squat", flip=True)
-            + figure(940, 690, 0.85, "reiko", "fear", "squat", flip=True, arms=[(40, 40, 120, 40, "open")]))
+            + figure(760, 690, 0.85, "makita", "tired", "kneel", flip=True)
+            + figure(960, 690, 0.85, "reiko", "fear", "kneel", flip=True, arms=[(40, 40, 150, 40, "open")]))
 
 def E_mua_tanh():
     """Bình minh sau mưa: Reiko đứng dưới mái hiên, chiếc ô đã khép trong tay; vũng nước phản chiếu trời hửng."""
