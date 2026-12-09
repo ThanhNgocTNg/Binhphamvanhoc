@@ -1,9 +1,20 @@
 ---
 name: binh-pham-van-hoc
-description: Làm video YouTube "tóm tắt & bình phẩm" một tác phẩm văn học theo phong cách tranh lập thể (kiểu kênh Văn Chương Lập Thể) - kịch bản sâu 15-20 phút, phân cảnh ~8 giây, vẽ 100+ cảnh có animation nhân vật, phụ đề, hiệu ứng âm thanh, file Excel kịch bản. Dùng khi người dùng muốn làm video bình phẩm / tóm tắt một truyện, tiểu thuyết, tác phẩm văn học.
+description: Làm video YouTube cho kênh "Bình phẩm văn học" (tóm tắt + bình phẩm một tác phẩm văn học) - kịch bản ≥15 phút, phân cảnh ~8 giây, nhân vật minh họa cổ điển có animation và tương tác, người dẫn chuyện là chủ kênh, tông màu riêng từng tác phẩm, phụ đề trắng viền đen, chỉ hiệu ứng âm thanh, file Excel kịch bản. Dùng khi người dùng muốn làm video bình phẩm / tóm tắt một truyện, tiểu thuyết, tác phẩm văn học.
 ---
 
 # Bình phẩm văn học – quy trình làm một tập video
+
+## Chuẩn hiện tại của kênh (người dùng chốt 09/12/2026) — đọc trước
+1. **Quy trình duyệt 3 bước, bắt buộc:** phác thảo vài cảnh → người dùng chốt → vẽ đủ ảnh tĩnh mọi cảnh → người dùng duyệt hết → mới dựng video.
+2. **Phong cách:** `STYLE=tron` + `FIG=minhhoa` (đã là mặc định trong render.py / lib.py): nhân vật kiểu tranh minh họa cổ điển giữa thế kỷ 20, nét mực bút lông bo tròn, màu in lệch, má hồng, nền vân giấy.
+3. **Tông màu riêng từng tác phẩm** (`GRADE` trong script.py), u tối bằng nguồn sáng thật, không phủ đen. **Ngày/đêm theo tình tiết** từng cảnh (TOD_MAP trong helpers).
+4. **Mỗi nhân vật có hình tượng riêng theo truyện**: mũi, khuôn mặt, vóc dáng, chiều cao, trang phục, kiểu tóc (bảng `MH` trong minhhoa.py). Không ai trùng dáng.
+5. **Mắt kiểu B**, nữ có lông mi; **biểu cảm và ánh mắt khác nhau theo từng cảnh** (tránh neutral).
+6. **Tay 2 đốt có khuỷu**, nối ở mép vai, luôn gập nhẹ; tay gần/xa đúng bên; đủ 2 tay. **Không có tư thế giơ tay thẳng chéo lên, bàn tay xòe** (giống chào phát xít).
+7. **Nhân vật tương tác**: quay mặt về nhau, thay phiên nói, khoa tay, người nghe gật đầu.
+8. **Người dẫn chuyện = chủ kênh** (`nv2`): nam trung niên, tóc hoa râm chải ngược, ria mép, kính tròn, vest nâu, cà vạt; nhìn thẳng khán giả, đầu nhô khỏi vòng tròn, tay cầm bút khoa, tay kia ôm sách, miệng nói. Xuất hiện ở lời chào, các đoạn bình phẩm, đoạn kết.
+9. Phụ đề chữ trắng viền đen không nền; chỉ hiệu ứng âm thanh, không nhạc, không ù; người dùng tự thu giọng.
 
 Đầu ra của mỗi tác phẩm nằm trong một folder con: `Bình phẩm văn học/<Tên tác phẩm>/`
 - `<Ten> - Kich ban.xlsx` (sheet: Phân tích kênh, Kịch bản, Phân cảnh, Phụ đề - Voice)
@@ -11,7 +22,7 @@ description: Làm video YouTube "tóm tắt & bình phẩm" một tác phẩm v�
 - `<Ten> - Video animation.mp4`
 - `code/` (script.py, shots.py, scenes_*.py của tập đó, để sửa tiếp)
 
-Folder gốc trên máy người dùng: `/Users/thanhngoc/Documents/Bình phẩm văn học` (máy Mac; trước đây là `E:\AI cua toi\Bình phẩm văn học`). Mỗi tác phẩm một thư mục con: `<Tác phẩm>/` chứa video, Excel, `anh/phan-canh/`, `code/`.
+Folder gốc trên máy người dùng: `E:\AI cua toi\Bình phẩm văn học` (máy Windows, đang dùng). Người dùng từng muốn chuyển sang Mac `/Users/thanhngoc/Documents/Bình phẩm văn học` nhưng máy Mac chưa kết nối — dùng Mac nếu nó kết nối. Mỗi tác phẩm một thư mục con: `<Tác phẩm>/` chứa video, Excel, `anh/phan-canh/`, `code/`.
 
 ## 1. Nghiên cứu
 - Tra web để xác minh: năm xuất bản, tiểu sử tác giả gắn với tác phẩm, các chi tiết cốt truyện có con số/đồ vật/lời thoại. Không viết chi tiết nào chưa kiểm chứng.
@@ -70,13 +81,14 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Kênh tên **Bình phẩm văn học**. Lời chào trong kịch bản: "Chào mừng các bạn đến với Bình phẩm văn học." Không để chỗ trống [tên kênh].
 
 ## Người dẫn chuyện
-- Mặc định có **ông nhà văn đeo kính** (`lib.narrator`, nhân vật `nhavan`: kính, ria, vest nâu, cà vạt, tay cầm sách mở và bút máy; người dùng chọn 09/12/2026, thay ông họa sĩ mũ rơm `hoasi` — vẫn gọi được bằng `who="hoasi"`): tự trượt vào góc trái ở mọi cảnh thuộc đoạn có phần "Bình phẩm" hoặc "Kết", mấp máy miệng và vung cọ khi có phụ đề, trượt ra khi hết đoạn; phụ đề các cảnh đó tự lùi sang phải (MarginL 520). Tắt: `NARRATOR=none`.
-- Đây là nhân vật riêng của kênh, KHÔNG vẽ chân dung Van Gogh hay người thật, không gán lời bình cho người thật.
+- Xem mục "Nhân vật kiểu minh họa cổ điển" bên dưới (nv2, nhìn thẳng). Kiểu cũ (`nhavan` nghiêng, `hoasi` mũ rơm) chỉ dùng khi chạy `FIG=lapthe`. Tắt hẳn: `NARRATOR=none`.
+- Đây là nhân vật riêng của kênh, KHÔNG vẽ chân dung người thật, không gán lời bình cho người thật.
+- Phụ đề các cảnh có người dẫn chuyện tự lùi sang phải (MarginL 520).
 
 - Thời gian trong cảnh: `lib.T` = t + n·0,37 (lệch pha để các cảnh không nhấp nháy giống nhau, chỉ dùng cho dao động sin); `lib.TL` = giây tính từ đầu cảnh — dùng cho mọi chuyển động tuyến tính / theo mốc (đi ngang, cửa mở, đèn tắt sau x giây). Trong helpers: `def tt(): return getattr(lib, "TL", lib.T)`.
 
 ## Phong cách hình ảnh (`STYLE`)
-- **Mặc định (người dùng chốt 09/12/2026, chiều): `STYLE=tron`** — nhân vật lập thể nhưng mọi góc bo tròn (`lib.ROUND`=16), viền rung nhẹ như vẽ tay, nền có vân giấy + vệt cọ chéo mờ (styles.tron). 15 fps, ~0,8 giây/khung → tập 15 phút ≈ 1,5–2 giờ với 2 tiến trình. Kiểu phẳng cũ: không đặt STYLE; `vg_tho` chỉ khi được yêu cầu.
+- **Mặc định: `STYLE=tron`** — nhân vật lập thể nhưng mọi góc bo tròn (`lib.ROUND`=16), viền rung nhẹ như vẽ tay, nền có vân giấy + vệt cọ chéo mờ (styles.tron). 15 fps, ~0,8 giây/khung → tập 15 phút ≈ 1,5–2 giờ với 2 tiến trình. Kiểu phẳng cũ: `STYLE=flat`; nhân vật lập thể cũ: `FIG=lapthe`; `vg_tho` chỉ khi được yêu cầu.
 - **Tông màu riêng cho từng tác phẩm** (bắt buộc chọn khi viết kịch bản): đặt `GRADE = dict(...)` ở đầu script.py. Gợi ý sẵn trong `styles.GRADES`: u_toi_trinh_tham (trinh thám: tối, lạnh, viền khung tối, giữ màu đỏ rực — Dâu Đêm Đoạt Mệnh), dat_nau_hien_thuc (Tắt đèn), sepia_xot_xa (Lão Hạc), xam_lanh_ngot_ngat (Người trong bao), chieu_do_bi_kich (Chí Phèo), tuoi_trao_phung (Số đỏ). Tham số: mute, gain, lift, contrast, tint, vignette, keep_red, red_boost.
 - Đặt biến môi trường cho CẢ ba bước render / stills / finish: `STYLE=vg_tho python scripts/render.py ...`. Khi có STYLE: 10 fps (đổi bằng `FPS`). phủ nét cọ ở 1080p gốc (~1,9 giây/khung → tập 15 phút ≈ 2,5 giờ máy với 2 tiến trình); `PAINT_RES=720` để dựng nháp (~0,76 giây/khung, mềm hơn).
 - Xoáy trời chỉ hiện trên vùng trời xanh. Cảnh có trăng/sao: khai báo trong scenes `VG[câu_đầu] = dict(vortices=[(x,y,r,±1)], stars=[(x,y,r)])`; mặc định 2 xoáy trên cao, không sao.
@@ -97,7 +109,7 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Lưu `code/` của từng tập về máy người dùng để phiên sau làm tiếp.
 
 ## Nhân vật kiểu minh họa cổ điển (FIG=minhhoa, mặc định từ Dâu Đêm)
-- Chạy kèm `FIG=minhhoa STYLE=tron`. Code: `scripts/minhhoa.py` (thay lib.face/figure/arm, giữ nguyên chữ ký hàm).
+- Mặc định sẵn (không cần đặt biến môi trường). Code: `scripts/minhhoa.py` (thay lib.face/figure/arm, giữ nguyên chữ ký hàm).
 - Mỗi nhân vật có hình tượng riêng theo tác phẩm trong `MH`: nose (nho/thang/tron/to/hech), shape (oval/tron/dai/vuong),
   build (thin/slender/slim/average/broad/stocky/fat), h (chiều cao), outfit (suit/pantsuit/sailor/cardigan/blouson/trench/labcoat/uniform/blouse/shirt),
   coat/inner/pants/skirt, hair (crew/sidepart/slick/spiky/thinning/receding/bald_side/long_straight/ponytail/short_fem/bob…), stoop, checked, tiec.
@@ -116,6 +128,8 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Tương tác tự động trong video: cảnh có ≥2 nhân vật chính (scale ≥0.5) thì họ thay phiên nói mỗi 2,6 giây
   (miệng mở/khép, tay khoa hoặc tay khai báo nhấp nhô), người nghe gật gù. Ảnh tĩnh không áp dụng.
 - Dựng thử vài clip: `VIDDIR=video_test ONLY=2,17,35 FIG=minhhoa STYLE=tron PAINT_RES=720 python render.py <dự án> 0 1`.
-- Nhân vật luôn có 2 tay (tay sau buông sau thân). Không vẽ tay duỗi thẳng giơ chéo lên với bàn tay xòe phẳng (dễ giống kiểu chào phát xít): chỉ trỏ thì dùng bàn tay "point" ngang tầm vai; tay khai báo có thể thêm phần tử thứ 5: "open" | "point" | "fist".
-- Tay 2 đốt có khuỷu (minhhoa.arm, L = độ dài mỗi đốt). Thân 3/4, mặt nghiêng: tay GẦN ở mép sau thân, vẽ đè lên thân; tay XA ở mép trước, nằm sau thân, màu tối hơn. Tay khai báo thứ nhất = tay gần, thứ hai = tay xa.
+- Nhân vật luôn có 2 tay. Không vẽ tay duỗi thẳng giơ chéo lên với bàn tay xòe phẳng (dễ giống kiểu chào phát xít): chỉ trỏ thì dùng bàn tay "point" ngang tầm vai; tay khai báo có thể thêm phần tử thứ 5: "open" | "point" | "fist".
+- Tay 2 đốt có khuỷu (minhhoa.arm, L = độ dài mỗi đốt). Thân 3/4, mặt nghiêng: tay GẦN ở mép sau thân, vẽ đè lên thân; tay XA ở mép trước, nằm sau thân, màu tối hơn. Vai tay đặt ở mép vai (gần ±0,8 bề rộng vai), không sát cổ. Tay khai báo thứ nhất = tay gần, thứ hai = tay xa. Tay khai báo kiểu cũ buông chếch xuống (dy ≥110, dx ≤120) được bỏ qua để tay buông tự nhiên.
 - Khuỷu luôn gập tối thiểu (~136°), kể cả khi chỉ tay thẳng: đốt tay tự dài ra để giữ đúng điểm chạm.
+- Ví dụ đầy đủ theo chuẩn mới: `examples/dde-code/` (Dâu Đêm Đoạt Mệnh: script.py có GRADE, helpers.py có TOD_MAP + đèn, scenes_*.py, sketch.py).
+- Bảng nhân vật / biểu cảm để người dùng duyệt: dựng bằng `lib.figure` + `styles.tron` (xem cách làm trong phiên 09/12/2026), gửi trước khi vẽ đủ cảnh của tác phẩm mới.

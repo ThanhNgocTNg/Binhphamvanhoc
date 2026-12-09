@@ -16,7 +16,7 @@ S = {}
 for f in sorted(glob.glob(os.path.join(P, "scenes_*.py"))):
     S.update(importlib.import_module(os.path.basename(f)[:-3]).S)
 VD = os.environ.get("VIDDIR", "video")   # thư mục clip (đổi khi dựng thử)
-STYLE = os.environ.get("STYLE", "flat")   # flat | tron (nét tròn vẽ tay, mặc định từ 09/12/2026) | vg_tho | dongho | sonmai | bieuhien
+STYLE = os.environ.get("STYLE", "tron")   # flat | tron (nét tròn vẽ tay, mặc định từ 09/12/2026) | vg_tho | dongho | sonmai | bieuhien
 W, H, WPM = 1920, 1080, int(os.environ.get("WPM", 220))
 FPS = int(os.environ.get("FPS", 15 if STYLE in ("flat", "tron") else 10))
 # Phủ nét cọ ở 1080p gốc cho nét sắc; PAINT_RES=720 để dựng nháp nhanh gấp đôi (mềm hơn khi phóng)

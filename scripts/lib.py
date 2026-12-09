@@ -15,7 +15,7 @@ def g(body, tf="", op=1, extra=""):
     t = f' transform="{tf}"' if tf else ""
     return f'<g{t}{o}{extra}>{body}</g>'
 
-FIG = os.environ.get("FIG", "")  # "minhhoa": nhân vật kiểu tranh minh họa cổ điển (minhhoa.py)
+FIG = os.environ.get("FIG", "minhhoa")  # "minhhoa": nhân vật kiểu tranh minh họa cổ điển (minhhoa.py)
 ROUND = float(os.environ.get("ROUND", "0") or 0)  # >0: bo tròn góc đa giác/hình chữ nhật (bán kính tối đa, đơn vị viewBox)
 
 def _round_d(pts, r):
