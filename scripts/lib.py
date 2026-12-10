@@ -72,6 +72,12 @@ def svg(body, bg=PAPER):
 # ---------------- characters ----------------
 WHO = {
     "lao":   dict(skin="#D9A877", dark="#B9804F", light="#E8C29A", hair="khan", goatee=True, mustache=True, thin_mustache=True, mc="#E6DECE", hc="#D8D2C4", shirt="#5E4A3A", shirt2="#7A6250", wrinkle=True),
+    "danong": dict(skin="#C8946A", dark="#A8744A", light="#DCAE84", hair="short", shirt="#6A5E4A", shirt2="#7A6E5A"),
+    "danba":  dict(skin="#DCAA80", dark="#BC8A60", light="#ECC29C", hair="bun", female=True, shirt="#7A5A44", shirt2="#8A6A54"),
+    "pholy":  dict(skin="#DEAE84", dark="#BE8E64", light="#EEC6A0", hair="short", mustache=True, shirt="#1E1C22", shirt2="#2E2C32"),
+    "chure":  dict(skin="#E0B088", dark="#C09068", light="#F0C8A2", hair="short", shirt="#2A2A3A", shirt2="#3A3A4A"),
+    "namcao": dict(skin="#DCAE86", dark="#BC8E66", light="#ECC6A0", hair="short", shirt="#E8E2D2", shirt2="#F2EEE4"),
+    "cobe":   dict(skin="#E2B48A", dark="#C2946A", light="#F2CCA4", hair="short", shirt="#8A7A5A", shirt2="#9A8A6A"),
     "binhtu": dict(skin="#C9966A", dark="#A8784E", light="#DDB088", hair="khanxep", mustache=True, thin_mustache=True, stubble=True, shirt="#2A2622", shirt2="#3A3632"),
     "conlh": dict(skin="#D4A274", dark="#B3825A", light="#E6BC92", hair="short", shirt="#8A6A48", shirt2="#9A7A58"),
     "muc":   dict(skin="#C08C5E", dark="#A0704A", light="#D6A880", hair="khan_brown", stubble=True, shirt="#4E5A4A", shirt2="#5E6A5A"),

@@ -81,6 +81,12 @@ MH = {
     "cogai":    dict(nose="nho", shape="oval", build="slender", h=0.95, outfit="aocanh", coat="#B06A4A", skirt="#1E1C1A", hair="long_low", longskirt=True, barefoot=True, skin_leg="#E2B48A"),
     "muc":      dict(nose="to", shape="vuong", build="broad", h=1.0, outfit="aocanh", coat="#4E5A4A", pants="#3A3A34", hair="khan_brown", barefoot=True, skin_leg="#B8865A"),
     "xien":     dict(nose="hech", shape="dai", build="thin", h=1.04, outfit="aocanh", coat="#5A4A5A", pants="#34303A", hair="spiky", barefoot=True, skin_leg="#C49264"),
+    "danong":   dict(nose="tron", shape="vuong", build="average", h=0.98, outfit="aocanh", coat="#6A5E4A", pants="#4A4034", hair="khan_brown", barefoot=True, skin_leg="#C08C5E"),
+    "danba":    dict(nose="nho", shape="tron", build="average", h=0.9, outfit="aocanh", coat="#7A5A44", skirt="#22201E", hair="moqua", longskirt=True, barefoot=True, skin_leg="#D2A27A"),
+    "pholy":    dict(nose="to", shape="tron", build="fat", h=0.98, outfit="aocanh", coat="#1E1C22", pants="#E8E2D2", hair="khanxep", stoop=0),
+    "chure":    dict(nose="thang", shape="oval", build="slim", h=1.02, outfit="aocanh", coat="#2A2A3A", pants="#E8E2D2", hair="khanxep"),
+    "namcao":   dict(nose="thang", shape="dai", build="thin", h=1.02, outfit="shirt", coat="#E8E2D2", pants="#4A4A52", hair="sidepart"),
+    "cobe":     dict(nose="nho", shape="tron", build="thin", h=0.62, outfit="aocanh", coat="#8A7A5A", pants="#5A4A3A", hair="crew", barefoot=True, skin_leg="#D8AA7E"),
     "nhavan":   dict(nose="thang", shape="oval", build="average", outfit="suit", coat="#5A4636", hair="sidepart"),
 }
 
@@ -331,12 +337,26 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     out.append(_hair(c, who, m.get("hair", hair)))
     # mắt + mày
     ex, ey = -44, -12
-    if expr == "cry":
-        out.append(stroke([(ex - 18, ey - 30), (ex, ey - 22), (ex + 16, ey - 30)], 5))
-        out.append(stroke([(ex - 14, ey), (ex, ey + 6), (ex + 14, ey)], 5))
-        ty = ((lib.T * 0.8 + ph) % 1.0) * 110
-        out.append(f'<path d="M{ex} {ey+14+ty} c-8 12,-8 20,0 22 c8 -2,8 -10,0 -22z" fill="#6FA3C7" stroke="{lib.INK}" stroke-width="2"/>')
-        mouth = [(-66, 96), (-52, 90), (-38, 96)]
+    if expr == "cry":   # khóc hu hu: mắt nhắm nghiền hình >, mày xô lên, nếp nhăn dồn, nước mắt chảy thành dòng
+        out.append(stroke([(ex - 20, ey - 26), (ex - 2, ey - 36), (ex + 16, ey - 30)], 5))
+        out.append(stroke([(ex - 16, ey - 6), (ex + 4, ey + 2), (ex - 14, ey + 8)], 5))
+        for i in range(3): out.append(stroke([(ex + 14 + i * 2, ey - 12 + i * 9), (ex + 24 + i * 3, ey - 14 + i * 10)], 2.4, None, 0.75))   # vết chân chim
+        out.append(stroke([(ex - 30, ey + 26), (ex - 18, ey + 34)], 2.4, None, 0.7))
+        for k in range(2):
+            ty = ((lib.T * 0.9 + ph + k * 0.5) % 1.0) * 100
+            out.append(f'<path d="M{ex-2} {ey+12+ty} c-7 11,-7 18,0 20 c7 -2,7 -9,0 -20z" fill="#8FC0E0" stroke="{lib.INK}" stroke-width="2" opacity="{1-ty/130:.2f}"/>')
+        out.append(stroke([(ex - 4, ey + 10), (ex - 6, ey + 60)], 4, "#9AC8E6", 0.7))
+        mouth = None
+        w = 2 * math.sin(lib.T * 9)
+        out.append(f'<path d="M-70 {96+w:.1f} Q-60 {84-w:.1f} -52 {90:.1f} Q-44 {84+w:.1f} -36 {96-w:.1f} Q-52 {112+w:.1f} -70 {96+w:.1f}Z" fill="#5E2A22" stroke="{lib.INK}" stroke-width="3.5"/>')
+    elif expr == "smilecry":   # cười như mếu: miệng cố nhếch cười nhưng run, mày chau, mắt ầng ậng nước
+        _GL[0], _GL[1] = 0, 1
+        out.append(stroke([(ex - 20, ey - 24), (ex - 2, ey - 34), (ex + 16, ey - 38)], 4.5))
+        out.append(_eye(ex, ey, "sad", fem))
+        out.append(f'<path d="M{ex-11} {ey+9} q11 6 22 0" fill="none" stroke="#7AB4DA" stroke-width="4" opacity="0.95"/>')
+        out.append(lib.circ(ex + 3, ey - 3, 2.2, "#FFFFFF", 0))
+        w = 3 * math.sin(lib.T * 11)
+        mouth = [(-70, 90 + w), (-62, 98), (-54, 93 - w), (-46, 99), (-36, 89 + w)]
     else:
         _GL[0], _GL[1] = _glance(ph, expr)
         brow = {"neutral": [(ex - 20, ey - 28), (ex, ey - 34), (ex + 18, ey - 30)],
@@ -361,14 +381,14 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
             out.append(shape([(-80, 82), (-66, 74), (-52, 78), (-38, 74), (-26, 82), (-40, 84), (-52, 82), (-66, 86)], mc, 2.5, off=False))
         else:
             out.append(shape([(-84, 72), (-62, 66), (-40, 74), (-58, 82)], mc, 3, off=False))
-    if expr not in ("closed", "cry", "shock", "smile") and _TALK[0] and math.sin(lib.T * 14) > -0.2:
+    if expr not in ("closed", "cry", "shock", "smile", "smilecry") and _TALK[0] and math.sin(lib.T * 14) > -0.2:
         out.append(f'<ellipse cx="-52" cy="96" rx="9" ry="{5 + 3 * abs(math.sin(lib.T * 9)):.1f}" fill="#5E2A22" stroke="{lib.INK}" stroke-width="3.5"/>')
         if c.get("lipstick"): out.append(f'<ellipse cx="-52" cy="96" rx="10" ry="7" fill="none" stroke="#C0392B" stroke-width="3"/>')
     elif expr == "talk":
         out.append(f'<ellipse cx="-52" cy="96" rx="9" ry="7" fill="#5E2A22" stroke="{lib.INK}" stroke-width="3.5"/>')
     elif expr == "shock":
         out.append(f'<ellipse cx="-52" cy="98" rx="8" ry="11" fill="#5E2A22" stroke="{lib.INK}" stroke-width="4"/>')
-    else:
+    elif mouth:
         out.append(stroke(mouth, 4.5))
         if c.get("lipstick"):
             out.append(stroke(mouth, 8, "#C0392B", 0.9))
@@ -387,7 +407,8 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     return lib.g("".join(out), f"translate({x},{y}) scale({sx},{s}) rotate({nod} 0 140)", op)
 
 # ---------------------------------------------------------------- TAY
-PROPS = ("pen", "notebook", "folder", "flashlight", "phone", "money", "envelope", "badge", "paper", "cup")
+PROPS = ("pen", "notebook", "folder", "flashlight", "phone", "money", "envelope", "badge", "paper", "cup",
+         "hoe", "broom", "incense", "bundle", "packet", "bowl", "chopsticks", "bindle", "rope", "book", "pipe")
 
 def _prop(kind, x, y, a, P):
     """Đồ vật cầm trên tay. Trả về (phần nằm sau ngón tay, phần nằm trước)."""
@@ -431,6 +452,49 @@ def _prop(kind, x, y, a, P):
     if kind == "cup":
         b = shape([(x - 6, y - 36), (x + 34, y - 36), (x + 30, y + 6), (x - 2, y + 6)], "#ECE6DA", 4, off=False)
         b += stroke([(x + 4, y - 50), (x + 8, y - 60), (x + 4, y - 70)], 2.5, "#C8C8C8", 0.7)
+        return b, ""
+    # ---- đồ vật làng quê Bắc Bộ (Lão Hạc) ----
+    if kind == "hoe":        # cuốc: cán tre chéo, lưỡi sắt cắm xuống đất phía trước
+        T_ = 6 * math.sin(lib.T * 3)
+        b = stroke([(x - 80, y - 70 + T_), (x + 70, y + 90 - T_)], 9, "#8A6A3A") + stroke([(x - 80, y - 70 + T_), (x + 70, y + 90 - T_)], 2, I, 0.5)
+        b += shape([(x + 58, y + 80 - T_), (x + 96, y + 66 - T_), (x + 110, y + 118 - T_), (x + 76, y + 124 - T_)], "#5A5E66", 3.5, off=False)
+        return "", b
+    if kind == "broom":      # chổi rơm cán dài
+        sw = 18 * math.sin(lib.T * 4)
+        b = stroke([(x - 30, y - 110), (x + 30 + sw * 0.3, y + 100)], 7, "#9A7A44")
+        b += shape([(x + 10 + sw * 0.3, y + 90), (x + 56 + sw, y + 170), (x - 10 + sw, y + 176), (x + 20 + sw * 0.3, y + 96)], "#C8A860", 3, off=False)
+        b += "".join(stroke([(x + 22 + sw * 0.3, y + 100), (x + i * 14 - 4 + sw, y + 172)], 1.6, "#8A6A30") for i in range(5))
+        return "", b
+    if kind == "incense":    # ba nén hương, đầu đỏ, khói vấn vít
+        b = "".join(stroke([(x + 8 + i * 6, y + 6), (x + 2 + i * 10, y - 96)], 3, "#B83A2A") + lib.circ(x + 2 + i * 10, y - 98, 3.5, "#FF7A30", 0) for i in range(3))
+        for i in range(3):
+            ph = lib.T * 1.2 + i
+            b += stroke([(x + 12, y - 104), (x + 12 + 10 * math.sin(ph), y - 140), (x + 4 + 14 * math.sin(ph + 1), y - 180)], 2, "#D8D4CC", 0.55)
+        return "", b
+    if kind == "bundle":     # gói vải đỏ thắt nút đựng tiền
+        b = shape([(x - 12, y - 4), (x + 50, y - 8), (x + 58, y + 40), (x + 22, y + 56), (x - 16, y + 40)], "#8E3A2A", 3.5, off=False)
+        b += shape([(x + 10, y - 6), (x + 20, y - 26), (x + 32, y - 6)], "#8E3A2A", 3, off=False) + stroke([(x - 6, y + 20), (x + 48, y + 18)], 2, None, 0.5)
+        return b, ""
+    if kind == "packet":     # gói giấy nhỏ gấp vuông (gói bả)
+        b = shape([(x - 4, y - 24), (x + 30, y - 28), (x + 32, y + 4), (x - 2, y + 6)], "#E2D6B4", 3, off=False) + stroke([(x - 4, y - 24), (x + 14, y - 10), (x + 30, y - 28)], 2)
+        return b, ""
+    if kind == "bowl":       # bát sành cầm ngửa trên tay
+        b = shape([(x - 18, y - 30), (x + 52, y - 30), (x + 40, y - 2), (x - 6, y - 2)], "#E8E2D2", 3.5, off=False) + stroke([(x - 14, y - 18), (x + 48, y - 18)], 2.5, "#4A6A9A", 0.8)
+        return b, ""
+    if kind == "chopsticks":  # đôi đũa gắp miếng ăn
+        b = stroke([P(0, -4), P(80, 6)], 3.5, "#8A6A3A") + stroke([P(0, 4), P(80, 12)], 3.5, "#8A6A3A") + lib.circ(*P(82, 9), 6, "#E8DCC0", 2)
+        return "", b
+    if kind == "bindle":     # tay nải vải nâu xách bên người
+        b = stroke([(x + 10, y), (x + 14, y + 30)], 3) + shape([(x - 20, y + 30), (x + 46, y + 26), (x + 54, y + 84), (x + 16, y + 98), (x - 24, y + 82)], "#7A5A3A", 3.5, off=False)
+        return b, ""
+    if kind == "rope":       # cuộn dây thừng
+        b = "".join(lib.ell(x + 18, y + 10 + i * 4, 26 - i * 3, 12, "none", 3) for i in range(3)) + stroke([(x + 40, y + 14), (x + 70, y + 60)], 4, "#9A7A44")
+        return b, ""
+    if kind == "book":       # quyển sách đóng gáy
+        b = shape([(x - 10, y - 70), (x + 44, y - 72), (x + 46, y + 4), (x - 8, y + 6)], "#6A3A2A", 3.5, off=False) + stroke([(x - 2, y - 70), (x - 2, y + 4)], 3, "#E8DCC0")
+        return b, ""
+    if kind == "pipe":       # điếu cày (tẩu tre)
+        b = stroke([P(-10, -60), P(10, 80)], 10, "#A88A50") + shape([P(-6, 30), P(30, 26), P(30, 40), P(-6, 44)], "#6A5A3A", 2.5, off=False)
         return b, ""
     return "", ""
 
