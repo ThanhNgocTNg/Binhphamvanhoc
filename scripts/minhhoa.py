@@ -812,7 +812,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
             if of == "aodai":   # vạt trước áo dài phủ lên đùi rồi rủ xuống qua đầu gối
                 lower.append(shape([(hip[0] - 20, waist_y + 6), (hip[0] + 34, waist_y + 4), (knee[0] + 18, knee[1] - 16), (knee[0] + 22, knee[1] + 46), (knee[0] - 16, knee[1] + 50), (hip[0] - 6, hip_y + 14)], coat))
                 lower.append(stroke([(hip[0] + 20, waist_y + 20), (knee[0] + 4, knee[1] + 40)], 2.2, _mix(coat, "#000000", 0.35), 0.6))
-            REST = ((knee[0] - 18, knee[1] - 22), (far_k[0] - 30, far_k[1] - 20))
+            REST = ((knee[0] - 18, knee[1] - 22), (knee[0] + 4, knee[1] - 30))   # tay xa lộ nửa bàn tay phía trước gối
         elif pose == "kneel2":   # QUỲ HAI GỐI: hai đầu gối chạm đất, đùi dựng thẳng, cẳng chân nằm rạp ra sau, gan bàn chân ngửa
             hip_y = -14 - 88 * h; top = hip_y - 172 * h; waist_y = hip_y - 34 * h
             hip = (2, hip_y); kA = (14, -16); kB = (-2, -14)
@@ -826,7 +826,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
             else:
                 lower.append(tube([(hip[0] - 8, hip_y), kB, fB], dk_p, lt * 2.1) + sole(fB, _mix(shoe, "#000000", 0.12)))
                 lower.append(tube([hip, kA, fA], pants, lt * 2.2) + sole(fA, shoe))
-            REST = ((kA[0] + 10, hip_y + 40), (kA[0] - 18, hip_y + 44))   # tay xa đặt lùi sau đùi gần → bị thân, đùi che bớt
+            REST = ((kA[0] + 10, hip_y + 40), (kA[0] + 30, hip_y + 30))   # tay xa: lộ khoảng nửa bàn tay sau tay gần, phần còn lại bị đùi/thân che
         elif pose == "sit_cross":   # ngồi xếp bằng trên chiếu/chõng (mặt ngồi tại y=0 của cảnh)
             hip_y = -22; top = hip_y - 172 * h; waist_y = hip_y - 34 * h
             hip = (-6, hip_y); kA = (82 * h, -26); kB = (-60 * h, -24)

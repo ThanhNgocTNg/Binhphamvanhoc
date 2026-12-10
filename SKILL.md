@@ -177,7 +177,7 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Quỳ là QUỲ HAI GỐI (pose "kneel2"): hai gối chạm đất, cẳng chân rạp ra sau; "kneel" chỉ dùng cho quỳ một gối.
 - Nằm là NẰM THẬT (pose "lie"): thân nằm ngang trên chõng/giường, mặt ngửa lên, lưng sát mặt nằm; không vẽ người ngồi ghế thay cho nằm.
 - Ngồi trên chõng/sập/phản dùng "sit_bench" (không có ghế); ngồi xếp bằng "sit_cross"; ngồi xổm "squat" (hai bàn chân bệt đất). Chỉ dùng "sit" (ghế tựa) khi trong truyện có ghế.
-- Tay phía xa (bên kia người) phải bị thân và chân che bớt: thứ tự vẽ là tay xa → chân → thân → tay gần; khi quỳ/ngồi, tay xa đặt lùi sau đùi gần.
+- Tay phía xa (bên kia người) phải bị thân và chân che bớt: thứ tự vẽ là tay xa → chân → thân → tay gần; khi quỳ/ngồi, tay xa chỉ lộ khoảng nửa bàn tay sau tay gần, cánh tay xa bị thân che.
 - Người ngồi trên sập/chõng phải thấy rõ là ngồi TRÊN mặt sập: mặt ngồi cao hơn mép sập, tà áo dài vắt lên đùi chứ không trùm xuống che mép.
 - Nhà quan, nhà giàu vẽ cụ thể như mọi cảnh khác: rui mè mái ngói, xà chạm, cửa bức bàn, ban thờ (hoành phi, câu đối, lư hương, đôi hạc, nến), đồ đạc riêng từng nhà (tủ chè, ống nhổ, đồng hồ quả lắc / đèn pha lê, tranh tứ bình, rèm buồng), buồng ngủ, công đường.
 - Cảnh xảy ra trong nhà thì vẽ NỘI THẤT đúng loại nhà: lều tranh (vách đất, kèo tre, mái rạ nhìn từ trong, nền đất, cửa liếp, chum, bếp rơm), nhà giàu (cột lim, hoành phi câu đối, sập gụ, tủ chè, nền gạch), công đường (biển huyện đường, án thư) — không đặt cảnh trong nhà ra ngoài sân.
