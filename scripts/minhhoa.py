@@ -95,6 +95,16 @@ MH = {
     "cuco":     dict(nose="to", shape="dai", build="thin", h=0.92, outfit="aodai", coat="#5A4A3A", pants="#E8E2D2", hair="khanxep", stoop=14),
     "balao":    dict(cheek="gaunt", nose="tron", shape="tron", build="thin", h=0.84, outfit="aocanh", coat="#6A5A4A", skirt="#22201E", hair="moqua", longskirt=True, barefoot=True, skin_leg="#C8A07A", stoop=14),
     "ngotatto": dict(nose="thang", shape="dai", build="slim", h=1.0, outfit="aodai", coat="#2A2626", pants="#E8E2D2", hair="khanxep"),
+    # ---- Chiếc lược ngà (Nam Bộ, kháng chiến) ----
+    "ongsau":   dict(nose="thang", shape="vuong", build="slim", h=1.03, outfit="aocanh", coat="#26241F", pants="#26241F", hair="crew", barefoot=True, skin_leg="#B8865A", khanran=True),   # áo bà ba đen, khăn rằn, vết thẹo dài má phải
+    "ongsau2":  dict(nose="thang", shape="vuong", build="thin", h=1.03, outfit="aocanh", coat="#3E4A34", pants="#26241F", hair="taibeo", barefoot=True, skin_leg="#B8865A", khanran=True),   # ở căn cứ: gầy hơn, mũ tai bèo
+    "bethu":    dict(cheek="hong", nose="nho", shape="tron", build="thin", h=0.6, outfit="aocanh", coat="#D88A5A", pants="#22201E", hair="bob", fempants=True, barefoot=True, skin_leg="#DCA878"),   # 8 tuổi, tóc ngang vai, mắt to, bướng
+    "mathu":    dict(nose="nho", shape="oval", build="slender", h=0.96, outfit="aocanh", coat="#4A5A6E", pants="#1E1C1A", hair="long_low", fempants=True, barefoot=True, skin_leg="#D6A47A"),
+    "bacba":    dict(nose="to", shape="tron", build="stocky", h=0.97, outfit="aocanh", coat="#5A4A38", pants="#26241F", hair="receding", barefoot=True, skin_leg="#B8865A", khanran=True),   # người kể chuyện: đồng đội lớn tuổi, ria mép
+    "bangoai":  dict(cheek="gaunt", nose="tron", shape="tron", build="thin", h=0.84, outfit="aocanh", coat="#2E2A26", pants="#1E1C1A", hair="bun", fempants=True, barefoot=True, skin_leg="#C8A07A", stoop=12),
+    "thulon":   dict(cheek="hong", nose="nho", shape="oval", build="slender", h=0.97, outfit="aocanh", coat="#26241F", pants="#1E1C1A", hair="long_straight", fempants=True, barefoot=True, skin_leg="#D2A070", khanran=True),   # cô giao liên: áo bà ba đen, khăn rằn, tóc dài
+    "langnu":   dict(nose="tron", shape="tron", build="average", h=0.9, outfit="aocanh", coat="#7A5A44", pants="#1E1C1A", hair="bun", fempants=True, barefoot=True, skin_leg="#D2A27A"),   # bà con lối xóm Nam Bộ
+    "langnam":  dict(nose="tron", shape="vuong", build="average", h=0.98, outfit="aocanh", coat="#6A6A5E", pants="#2A2824", hair="crew", barefoot=True, skin_leg="#C08C5E"),
     "danong":   dict(nose="tron", shape="vuong", build="average", h=0.98, outfit="aocanh", coat="#6A5E4A", pants="#4A4034", hair="khan_brown", barefoot=True, skin_leg="#C08C5E"),
     "danba":    dict(nose="nho", shape="tron", build="average", h=0.9, outfit="aocanh", coat="#7A5A44", skirt="#22201E", hair="moqua", longskirt=True, barefoot=True, skin_leg="#D2A27A"),
     "pholy":    dict(cheek="ruddy", nose="to", shape="tron", build="fat", h=0.98, outfit="aocanh", coat="#1E1C22", pants="#E8E2D2", hair="khanxep", stoop=0),
@@ -186,6 +196,9 @@ def _hair(c, who, hair):
     elif hair == "chom":     # đầu cạo trọc để chỏm (trẻ con)
         out.append(shape([(-40, -128), (-10, -150), (24, -140), (20, -116), (-20, -114)], c.get("hc", "#1A1614")))
         out.append(stroke([(-60, -120), (20, -160), (100, -110)], 2, "#8A6A50", 0.25))
+    elif hair == "taibeo":   # mũ tai bèo vải xanh lá (bộ đội giải phóng)
+        out.append(shape([(-150, -84), (-70, -100), (-60, -170), (20, -196), (100, -176), (114, -104), (180, -84), (110, -70), (10, -80), (-90, -70)], "#5E6A3E"))
+        out.append(stroke([(-62, -108), (110, -110)], 3, "#3E4628", 0.8) + stroke([(-30, -150), (60, -170)], 2, "#8A9460", 0.6))
     elif hair == "non":
         out.append(shape([(-150, -92), (20, -250), (180, -92), (20, -78)], "#D2AA52"))
     elif hair == "crown":
@@ -430,8 +443,11 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     if c.get("darkglasses"):
         out.append(f'<circle cx="{ex}" cy="{ey}" r="24" fill="#14141C" stroke="{lib.INK}" stroke-width="4"/>')
         out.append(stroke([(ex + 24, ey - 4), (50, -6)], 4))
-    if c.get("scar"):
-        out.append(stroke([(-20, -30), (0, 20), (10, 40)], 4, "#7A2A22"))
+    if c.get("scar"):   # vết thẹo dài trên má: đỏ ửng, giần giật (ông Sáu)
+        jt = 1.2 * math.sin(lib.T * 9 + ph) if expr in ("angry", "sad", "worry", "cry", "smilecry", "shock") else 0
+        sc = [(-24, -4), (-10, 30 + jt), (6, 64), (24, 104 + jt)]
+        out.append(stroke(sc, 20, "#D0645A", 0.5)); out.append(stroke(sc, 9, "#A23A30", 0.95))
+        out.append("".join(stroke([(sc[i][0] - 9, sc[i][1] + 6), (sc[i][0] + 9, sc[i][1] - 6)], 2.4, "#7A2A22", 0.85) for i in range(4)))
     if c.get("wrinkle"):
         out.append(stroke([(-60, -70), (-30, -76), (0, -72)], 2.5, None, 0.7))
         out.append(stroke([(-14, 60), (-4, 82)], 2.5, None, 0.7))
@@ -440,7 +456,7 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
 # ---------------------------------------------------------------- TAY
 PROPS = ("pen", "notebook", "folder", "flashlight", "phone", "money", "envelope", "badge", "paper", "cup",
          "hoe", "broom", "incense", "bundle", "packet", "bowl", "chopsticks", "bindle", "rope", "book", "pipe",
-         "cane", "baby", "fan", "ledger", "non_rach")
+         "cane", "baby", "fan", "ledger", "non_rach", "comb", "ivory", "saw", "oar", "photo", "chopegg")
 
 def _prop(kind, x, y, a, P):
     """Đồ vật cầm trên tay. Trả về (phần nằm sau ngón tay, phần nằm trước)."""
@@ -544,6 +560,31 @@ def _prop(kind, x, y, a, P):
     if kind == "non_rach":   # cái nón mê rách
         b = shape([(x - 60, y), (x, y - 50), (x + 60, y), (x + 20, y + 8), (x + 8, y - 6), (x - 6, y + 8)], "#C8A860", 3, off=False) + stroke([(x - 30, y - 20), (x + 20, y - 30)], 1.5, None, 0.5)
         return b, ""
+    # ---- Chiếc lược ngà ----
+    if kind == "comb":       # chiếc lược ngà: sống lược cong, răng thưa, màu ngà
+        b = shape([(x - 6, y - 40), (x + 70, y - 46), (x + 72, y - 30), (x - 4, y - 24)], "#EEE4C8", 3.5, off=False)
+        b += "".join(stroke([(x + 2 + i * 7, y - 26), (x + 2 + i * 7, y + 6)], 3.2, "#EEE4C8") + stroke([(x + 2 + i * 7, y - 26), (x + 2 + i * 7, y + 6)], 1.2, I, 0.6) for i in range(10))
+        b += stroke([(x + 6, y - 36), (x + 64, y - 40)], 1.4, "#9A8A60", 0.8) + lib.circ(x + 34, y - 36, 14, "#FFF8D8", 0, 0.25)
+        return b, ""
+    if kind == "ivory":      # khúc ngà voi thô, cong
+        b = shape([(x - 10, y - 10), (x + 40, y - 30), (x + 90, y - 34), (x + 96, y - 20), (x + 44, y - 6), (x - 6, y + 12)], "#EADFBE", 3.5, off=False)
+        b += stroke([(x + 4, y - 4), (x + 80, y - 26)], 1.6, "#B8A878", 0.7)
+        return b, ""
+    if kind == "saw":        # cây cưa nhỏ làm từ vỏ đạn đập dẹp, cưa qua lại
+        sw = 10 * math.sin(lib.T * 9)
+        b = stroke([P(sw, 0), P(60 + sw, 0)], 8, "#B8902A") + "".join(stroke([P(6 + i * 7 + sw, 4), P(9 + i * 7 + sw, 9)], 1.6, I) for i in range(7))
+        return "", b
+    if kind == "oar":        # mái chèo / sào bơi xuồng
+        sw = 12 * math.sin(lib.T * 2.2)
+        b = stroke([(x - 40, y - 140 + sw), (x + 60, y + 170 - sw)], 8, "#8A6A3A") + shape([(x + 50, y + 150 - sw), (x + 76, y + 146 - sw), (x + 84, y + 230 - sw), (x + 62, y + 234 - sw)], "#8A6A3A", 3, off=False)
+        return "", b
+    if kind == "photo":      # tấm ảnh cũ chụp chung hai vợ chồng
+        b = shape([(x - 10, y - 66), (x + 46, y - 68), (x + 48, y + 2), (x - 8, y + 4)], "#E8DCC0", 3.5, off=False) + lib.rect(x - 2, y - 60, 42, 52, "#8A7A62", 0)
+        b += lib.circ(x + 10, y - 42, 7, "#D8C8A8", 0) + lib.circ(x + 28, y - 44, 7, "#D8C8A8", 0) + lib.rect(x + 2, y - 34, 16, 24, "#5A4A3A", 0) + lib.rect(x + 20, y - 36, 16, 26, "#3A3A3A", 0)
+        return b, ""
+    if kind == "chopegg":    # đôi đũa gắp cái trứng cá vàng to
+        b = stroke([P(0, -4), P(80, 6)], 3.5, "#8A6A3A") + stroke([P(0, 4), P(80, 12)], 3.5, "#8A6A3A") + lib.ell(*P(86, 9), 13, 9, "#E8B040", 2.5)
+        return "", b
     if kind == "pipe":       # điếu cày (tẩu tre)
         b = stroke([P(-10, -60), P(10, 80)], 10, "#A88A50") + shape([P(-6, 30), P(30, 26), P(30, 40), P(-6, 44)], "#6A5A3A", 2.5, off=False)
         return b, ""
@@ -606,7 +647,7 @@ def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877", kind="open", L=Non
     return out
 
 # ---------------------------------------------------------------- THÂN
-FEMALE = ("bagiao", "cogai", "bahac", "dan2", "thino", "baco", "baba", "phodoan", "bavanminh", "tuyet", "dam", "chidau", "caity", "banghi", "balao")
+FEMALE = ("bagiao", "cogai", "bahac", "dan2", "thino", "baco", "baba", "phodoan", "bavanminh", "tuyet", "dam", "chidau", "caity", "banghi", "balao", "bethu", "mathu", "bangoai", "thulon", "langnu")
 _CLIP = [0]
 # màu cà vạt đa dạng: nhân vật không khai báo "tiec" sẽ lấy theo tên từ bảng này
 TIE_PAL = ["#2E4A7A", "#3A6A4A", "#7A5A2A", "#5A3A6A", "#2A6A6A", "#8A3A5A", "#4A4A6A", "#9A6A2A", "#6A2A3A", "#3A5A7A"]
@@ -715,7 +756,7 @@ def _upper(c, m, who, fem, top, waist_y, B, k=1.0, pose="stand"):
 def _legs(m, fem, of, hip_y, B, pants, shoe, skirt):
     lt = B[4]; hip = B[2]
     out = []
-    if fem and of not in ("pantsuit",):
+    if fem and of not in ("pantsuit",) and not m.get("fempants"):
         sk = m.get("skin_leg")
         return out, True
     # quần
@@ -775,7 +816,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
         neck = (0, top)
     elif pose in ("sit", "sit_high", "sit_bench", "squat", "kneel", "kneel2", "sit_cross"):
         # Hệ toạ độ cuối (mặt nhìn +x), KHÔNG lật: chân, ghế vẽ thẳng ở đây.
-        lt = B[4]; skirtish = fem and of not in ("pantsuit",)
+        lt = B[4]; skirtish = fem and of not in ("pantsuit",) and not m.get("fempants")
         dk_p = _mix(pants, "#000000", 0.22); skin_d = _mix(sk, "#000000", 0.12)
         def tube(P, col, w):
             d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in P)
@@ -876,6 +917,16 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
     _TALK[0] = talk
     upper.append(face(neck[0] - 6 * hs, neck[1] - 140 * hs, hs, who, expr, nod=nod))
     _TALK[0] = False
+    if m.get("khanran"):   # khăn rằn: vải ca rô đen trắng quàng cổ, một đầu thả trước ngực
+        k2_ = 2.0 if pose == "bust" else 1.0
+        def plaid(P, x0, y0, x1, y1, cid):
+            d = "M" + " L".join(f"{a:.1f} {b:.1f}" for a, b in P) + "Z"
+            sq = "".join(lib.rect(x0 + i * 7 * k2_, y0 + j * 7 * k2_, 7 * k2_, 7 * k2_, "#1A1A1E", 0) for i in range(int((x1 - x0) / (7 * k2_)) + 1) for j in range(int((y1 - y0) / (7 * k2_)) + 1) if (i + j) % 2 == 0)
+            return (f'<clipPath id="{cid}"><path d="{d}"/></clipPath>' + shape(P, "#E6E0D2", 0) + f'<g clip-path="url(#{cid})">{sq}</g>' + shape(P, "none", 4))
+        uid = f"kr{abs(hash((who, round(cy, 1), pose))) % 99999}"
+        bandP = [(-30 * k2_, cy - 6 * k2_), (34 * k2_, cy - 8 * k2_), (38 * k2_, cy + 16 * k2_), (-34 * k2_, cy + 18 * k2_)]
+        tailP = [(-26 * k2_, cy + 10 * k2_), (-6 * k2_, cy + 10 * k2_), (-10 * k2_, cy + 80 * k2_), (-20 * k2_, cy + 90 * k2_), (-34 * k2_, cy + 78 * k2_)]
+        upper.append(plaid(tailP, -36 * k2_, cy + 8 * k2_, -4 * k2_, cy + 92 * k2_, uid + "t") + plaid(bandP, -36 * k2_, cy - 10 * k2_, 40 * k2_, cy + 20 * k2_, uid + "b"))
     if c.get("collar"):
         k2 = hs / 0.5
         upper.append(shape([(-60 * k2, cy + 10), (64 * k2, cy + 10), (72 * k2, cy - 70 * k2), (20 * k2, cy - 40 * k2), (-50 * k2, cy - 62 * k2)], c.get("cc", coat)))
