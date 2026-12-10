@@ -21,7 +21,7 @@ def DOG():
     for i, (m, n) in enumerate(moods):
         x = 120 + (i % 4) * 300; y = 150 + (i // 4) * 230
         o += lib.circ(x + 20, y + 10, 96, "#F4EEDE", 3) + M.cho(x, y + 10, 0.95, mood=m, pose="head") + label(x + 20, y + 120, n, 20)
-    o += M.cho(220, 700, 0.5, pose="stand", mood="happy") + M.cho(470, 700, 0.5, pose="eat", mood="calm") + M.cho(700, 700, 0.5, pose="sit", mood="love")
+    o += M.cho(150, 700, 0.5, pose="stand", mood="happy") + M.cho(370, 700, 0.5, pose="stand", mood="fear") + label(370, 712, "sợ: đuôi cụp", 16) + M.cho(580, 700, 0.5, pose="eat", mood="calm") + M.cho(770, 700, 0.5, pose="sit", mood="love")
     o += M.cho(1030, 700, 0.62, pose="bound", mood="whimper") + label(1030, 700, "bị trói: nằm ngửa", 18)
     return o + label(640, 34, "Cậu Vàng · biểu cảm qua khuôn mặt", 24)
 

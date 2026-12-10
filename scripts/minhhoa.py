@@ -979,9 +979,13 @@ def cho(x, y, s=1.0, flip=False, pose="stand", mood="happy", col="#D9A441", op=1
     if mood in ("sad", "fear", "whimper") and pose in ("stand", "walk"): hy += 22   # cúi đầu
     # đuôi
     tb = (-92, -132) if pose not in ("sit", "lie") else (-104, -40)
-    up = {"wag": (40, 70), "slow": (30, 56), "down": (-34, -64), "tuck": (-10, -40)}[tailk]
-    tp = [tb, (tb[0] - 32, tb[1] - up[0]), (tb[0] - 12 + (30 if tailk == "tuck" else 0), tb[1] - up[1])]
-    o.append(f'<g transform="rotate({wag:.1f} {tb[0]} {tb[1]})">' + stroke(tp, 15, col) + stroke(tp, 3.5) + '</g>')
+    up = {"wag": (40, 70), "slow": (30, 56), "down": (-34, -64)}.get(tailk)
+    if tailk == "tuck":   # sợ: đuôi cụp hẳn, quặp vào giữa hai chân sau
+        tp = [(tb[0] + 6, tb[1] + 4), (tb[0] - 6, tb[1] + 44), (tb[0] + 22, tb[1] + 74), (tb[0] + 50, tb[1] + 72)] if pose not in ("sit", "lie") else [tb, (tb[0] + 10, tb[1] + 24), (tb[0] + 60, tb[1] + 30)]
+    else:
+        tp = [tb, (tb[0] - 32, tb[1] - up[0]), (tb[0] - 12, tb[1] - up[1])]
+    tail_svg = f'<g transform="rotate({wag:.1f} {tb[0]} {tb[1]})">' + stroke(tp, 15, _mix(col, "#000000", 0.1) if tailk == "tuck" else col) + stroke(tp, 3.5) + '</g>'
+    if tailk != "tuck": o.append(tail_svg)
     # chân
     if pose in ("stand", "eat", "walk"):
         st = 12 * math.sin(T * 7) if pose == "walk" or (mood == "happy" and pose == "stand") else 0
@@ -1003,6 +1007,7 @@ def cho(x, y, s=1.0, flip=False, pose="stand", mood="happy", col="#D9A441", op=1
         body = [(-104, -118), (-80, -160), (0, -156), (70, -170), (104, -146), (92, -100), (54, -86), (-20, -92), (-92, -92)]
     o.append(shape(body, col))
     o.append(blob([(p[0] * 0.8, p[1] * 0.5 - 10) for p in body[-4:]], lt, 0.5))
+    if tailk == "tuck": o.append(tail_svg)   # đuôi cụp quặp giữa hai chân sau: vẽ đè lên thân cho thấy rõ
     if mood in ("fear", "whimper") and pose in ("stand", "sit"):   # run rẩy
         o = [f'<g transform="translate({1.5 * math.sin(T * 40):.1f},0)">' + "".join(o) + '</g>']
     o.append(_dog_face(hx, hy, col, dk, lt, mood, T, look))
