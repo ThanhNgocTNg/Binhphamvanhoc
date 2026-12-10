@@ -443,11 +443,12 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     if c.get("darkglasses"):
         out.append(f'<circle cx="{ex}" cy="{ey}" r="24" fill="#14141C" stroke="{lib.INK}" stroke-width="4"/>')
         out.append(stroke([(ex + 24, ey - 4), (50, -6)], 4))
-    if c.get("scar"):   # vết thẹo dài trên má: đỏ ửng, giần giật (ông Sáu)
+    if c.get("scar"):   # vết thẹo cũ dài trên má phải (ông Sáu): da co rúm màu nâu sẫm, không đỏ tươi; giần giật khi xúc động
         jt = 1.2 * math.sin(lib.T * 9 + ph) if expr in ("angry", "sad", "worry", "cry", "smilecry", "shock") else 0
         sc = [(-24, -4), (-10, 30 + jt), (6, 64), (24, 104 + jt)]
-        out.append(stroke(sc, 20, "#D0645A", 0.5)); out.append(stroke(sc, 9, "#A23A30", 0.95))
-        out.append("".join(stroke([(sc[i][0] - 9, sc[i][1] + 6), (sc[i][0] + 9, sc[i][1] - 6)], 2.4, "#7A2A22", 0.85) for i in range(4)))
+        out.append(stroke(sc, 18, _mix(sk, "#5A3424", 0.35), 0.55)); out.append(stroke(sc, 8, _mix(sk, "#4A2A20", 0.55), 0.9))
+        out.append(stroke([(q[0] + 3, q[1] - 2) for q in sc], 2.2, _mix(sk, "#FFFFFF", 0.35), 0.6))
+        out.append("".join(stroke([(sc[i][0] - 9, sc[i][1] + 6), (sc[i][0] + 9, sc[i][1] - 6)], 2.2, _mix(sk, "#2A1810", 0.6), 0.7) for i in range(4)))
     if c.get("wrinkle"):
         out.append(stroke([(-60, -70), (-30, -76), (0, -72)], 2.5, None, 0.7))
         out.append(stroke([(-14, 60), (-4, 82)], 2.5, None, 0.7))
