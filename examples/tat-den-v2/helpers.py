@@ -457,17 +457,53 @@ def trong_nha_tranh(tod=None, lamp=False, door=True, bep_=True):
     if bep_: o += bep(260, 660, 0.6, fire=not night or lamp)
     if lamp: o += den_dau(470, 470, 0.85) + glow(470, 420, 420, "#FFC870", 0.28)
     return o
-def trong_nha_giau(tod=None):
-    """Nhà gạch nhà giàu (Nghị Quế, nhà quan cụ): cột gỗ lim, hoành phi sơn son thếp vàng, câu đối, sập gụ, tủ chè, nền gạch Bát Tràng."""
+def trong_nha_giau(tod=None, kind="nghi"):
+    """Gian giữa nhà giàu, vẽ cụ thể:
+    - nền gạch Bát Tràng, bốn cột lim, xà ngang chạm, mái ngói nhìn từ trong (rui, mè);
+    - vách sau là dãy cửa bức bàn chạm ô hộc; giữa là ban thờ gia tiên: hoành phi sơn son thếp vàng, đôi câu đối, lư hương, đôi hạc đồng, đèn nến;
+    - kind="nghi": nhà Nghị Quế ở làng — tủ chè, bình trà, ống nhổ bằng đồng cạnh sập, điếu ống, chậu cau cảnh, đồng hồ quả lắc (của nhà giàu mới);
+    - kind="cuco": dinh quan cụ trên tỉnh — đèn treo pha lê, sập khảm xà cừ, bình phong, câu đối dài, tranh tứ bình, rèm che lối vào buồng trong."""
     tod = tod or TOD(); night = tod == "night"
-    o = lib.rect(0, 0, 1280, 720, "#4A2E22" if night else "#7A4A32")
-    o += lib.rect(0, 0, 1280, 70, "#2E1C14") + "".join(lib.rect(150 + i * 330, 0, 34, 560, "#3A2016", 3) for i in range(4))
-    o += lib.rect(440, 90, 400, 80, "#8A1E1A", 4) + text(640, 144, "PHÚC · LỘC · THỌ", 26, "#E8C050", bold=True)                          # hoành phi
-    o += lib.rect(330, 120, 40, 300, "#8A1E1A", 3) + lib.rect(910, 120, 40, 300, "#8A1E1A", 3)                                           # câu đối
-    o += "".join(lib.circ(350, 150 + i * 50, 9, "#E8C050", 0) + lib.circ(930, 150 + i * 50, 9, "#E8C050", 0) for i in range(5))
-    o += lib.rect(500, 300, 280, 200, "#2E1A12", 4) + lib.rect(520, 320, 240, 70, "#4A2A1C", 2) + SH([(620, 300), (610, 250), (640, 230), (670, 250), (660, 300)], "#3A6A8A", 3)  # tủ chè + bình
-    o += lib.rect(0, 560, 1280, 160, "#9A5A3E") + "".join(ST([(0, 580 + i * 34), (1280, 580 + i * 34)], 2, "#6A3A28", 0.5) for i in range(5)) + "".join(ST([(i * 70 + (k % 2) * 35, 580 + k * 34), (i * 70 + (k % 2) * 35, 614 + k * 34)], 2, "#6A3A28", 0.4) for i in range(19) for k in range(4))
-    if night: o += lib.rect(0, 0, 1280, 720, "#000000", 0, 0.35)
+    o = lib.rect(0, 0, 1280, 720, "#6A3E2A")
+    # mái ngói từ trong: rui dọc, mè ngang
+    o += lib.rect(0, 0, 1280, 64, "#3A2218") + "".join(ST([(i * 48, 0), (i * 48, 64)], 3, "#2A160E", 0.7) for i in range(28)) + "".join(ST([(0, 14 + k * 16), (1280, 14 + k * 16)], 2, "#5A3424", 0.6) for k in range(3))
+    o += lib.rect(0, 64, 1280, 26, "#4A2A1C", 3) + "".join(lib.circ(40 + i * 80, 77, 5, "#C8A040", 0) for i in range(16))      # xà chạm
+    # vách sau: cửa bức bàn
+    for i in range(8):
+        x0 = 20 + i * 158
+        o += lib.rect(x0, 110, 150, 450, "#5A3020", 3) + lib.rect(x0 + 14, 126, 122, 150, "#6A3A26", 2) + lib.rect(x0 + 14, 296, 122, 120, "#6A3A26", 2) + lib.rect(x0 + 14, 432, 122, 110, "#6A3A26", 2)
+        o += "".join(ST([(x0 + 30 + k * 30, 136), (x0 + 30 + k * 30, 266)], 2, "#3A1E12", 0.6) for k in range(4))
+    # ban thờ giữa
+    o += lib.rect(420, 140, 440, 70, "#8A1E1A", 4) + lib.rect(426, 146, 428, 58, "none", 2) + text(640, 190, "PHÚC · ĐỨC · LƯU · QUANG", 22, "#E8C050", bold=True)
+    o += lib.rect(380, 150, 30, 320, "#8A1E1A", 3) + lib.rect(870, 150, 30, 320, "#8A1E1A", 3) + "".join(lib.rect(386, 166 + k * 50, 18, 30, "#E8C050", 0, 0.8) + lib.rect(876, 166 + k * 50, 18, 30, "#E8C050", 0, 0.8) for k in range(6))
+    o += lib.rect(470, 380, 340, 30, "#4A2414", 4) + lib.rect(490, 410, 300, 110, "#3A1E10", 3)
+    o += SH([(610, 380), (600, 350), (640, 336), (680, 350), (670, 380)], "#B08A3A", 3) + "".join(ST([(628 + k * 10, 338), (626 + k * 12, 300)], 2, "#B83A2A") for k in range(3))   # lư hương
+    for hx in (520, 760): o += ST([(hx, 380), (hx, 320)], 4, "#8A7A4A") + SH([(hx - 10, 322), (hx + 4, 290), (hx + 18, 300), (hx + 6, 326)], "#8A7A4A", 2.5)          # đôi hạc
+    for nx in (560, 720): o += lib.rect(nx - 6, 340, 12, 40, "#E8D8B0", 2) + (lib.ell(nx, 334, 4, 8, "#FFB040", 0) + glow(nx, 334, 40, "#FFC870", 0.5) if not night else "")
+    if kind == "nghi":
+        o += lib.rect(940, 300, 220, 220, "#2E1A12", 4) + lib.rect(956, 316, 188, 70, "#4A2A1C", 2) + lib.rect(956, 400, 188, 100, "#4A2A1C", 2)        # tủ chè
+        o += SH([(1010, 300), (1004, 270), (1030, 258), (1056, 270), (1050, 300)], "#3A6A8A", 3) + lib.ell(1100, 296, 30, 8, "#C8C0A8", 2)            # bình, khay chén
+        o += lib.rect(130, 200, 90, 220, "#3A2016", 4) + lib.circ(175, 260, 34, "#E8DCC0", 3) + ST([(175, 260), (175, 238)], 3) + ST([(175, 260), (192, 266)], 3) + ST([(175, 300), (175 + 14 * math.sin(tt() * 3), 390)], 3, "#C8A040")   # đồng hồ quả lắc
+        o += SH([(250, 560), (240, 520), (290, 510), (300, 560)], "#B08A3A", 3)                                                                     # ống nhổ đồng
+        o += SH([(1180, 560), (1170, 500), (1220, 500), (1210, 560)], "#6A4A3A", 3) + "".join(ST([(1195, 500), (1180 + k * 14, 430 - k * 10)], 3, "#5A7A3A") for k in range(3))  # chậu cau cảnh
+    else:
+        o += ST([(640, 90), (640, 120)], 2, "#C8A040") + SH([(600, 120), (680, 120), (664, 160), (616, 160)], "#E8E2D2", 3, op=0.85) + "".join(lib.circ(608 + k * 16, 166, 4, "#DCE8F0", 1.5) for k in range(5))  # đèn treo pha lê
+        if not night: o += glow(640, 150, 160, "#FFF0C0", 0.4)
+        o += lib.rect(940, 220, 280, 300, "#2A1A12", 4) + "".join(lib.rect(950 + k * 68, 232, 60, 276, ["#7A8A6A", "#8A6A5A", "#6A7A8A", "#8A8A5A"][k], 2) for k in range(4))   # tranh tứ bình
+        o += lib.rect(40, 130, 220, 430, "#8A1E1A", 0, 0.85) + "".join(ST([(60 + k * 40, 130), (64 + k * 40, 560)], 3, "#6A1612", 0.6) for k in range(5))                  # rèm buồng trong
+    o += lib.rect(0, 560, 1280, 160, "#9A5A3E") + "".join(ST([(0, 580 + k * 34), (1280, 580 + k * 34)], 2, "#6A3A28", 0.5) for k in range(5)) + "".join(ST([(i * 70 + (k % 2) * 35, 580 + k * 34), (i * 70 + (k % 2) * 35, 614 + k * 34)], 2, "#6A3A28", 0.4) for i in range(19) for k in range(4))
+    for cx in (340, 940): o += lib.rect(cx - 16, 90, 32, 470, "#2E1A10", 3) + lib.rect(cx - 24, 540, 48, 22, "#5A5048", 2)     # cột lim, chân tảng đá
+    if night: o += lib.rect(0, 0, 1280, 720, "#000000", 0, 0.45)
+    return o
+def buong_ngu(tod="night", lamp=False):
+    """Buồng người ở trong dinh quan cụ: vách gỗ, giường tre trải chiếu, màn vải buông, cửa buồng then cài, rương gỗ, đèn dầu đặt trên rương."""
+    o = lib.rect(0, 0, 1280, 720, "#3A2A20") + "".join(ST([(i * 80, 0), (i * 80, 560)], 2, "#2A1E16", 0.6) for i in range(17))
+    o += lib.rect(0, 560, 1280, 160, "#4A3226") + lib.rect(140, 470, 560, 30, "#8A6A3A", 3) + "".join(lib.rect(150 + k * 520, 500, 20, 60, "#6A4A2A") for k in range(2))   # giường tre
+    o += lib.poly([(140, 120), (700, 120), (720, 470), (120, 470)], "#E8E2D2") + lib.rect(0, 0, 1280, 720, "#000000", 0, 0.0)
+    o = o.replace('fill="#E8E2D2"', 'fill="#E8E2D2" fill-opacity="0.35"')
+    o += lib.rect(960, 160, 200, 400, "#5A3A24", 4) + lib.rect(1050, 340, 50, 12, "#C8A040", 2)                                                          # cửa buồng, then cài
+    o += lib.rect(780, 470, 140, 90, "#5A3A22", 3) + den_dau(850, 470, 0.7, lamp)
+    o += lib.rect(0, 0, 1280, 720, "#000000", 0, 0.3 if not lamp else 0.1)
     return o
 def sap_gu(x, y, w=420):
     return lib.rect(x - w / 2, y - 74, w, 26, "#2A160E", 4) + lib.rect(x - w / 2, y - 48, w, 30, "#3A2014", 3) + "".join(lib.circ(x - w / 2 + 30 + i * (w - 60) / 6, y - 33, 6, "#C8A040", 0) for i in range(7)) + lib.rect(x - w / 2 + 8, y - 18, 20, 18, "#2A160E") + lib.rect(x + w / 2 - 28, y - 18, 20, 18, "#2A160E")
@@ -475,7 +511,6 @@ def cong_duong(tod=None):
     """Huyện đường: sảnh lớn, biển 'HUYỆN ĐƯỜNG', án thư phủ vải đỏ, lọng, giá gươm giáo, nền gạch."""
     o = lib.rect(0, 0, 1280, 720, "#5A3424") + lib.rect(0, 0, 1280, 60, "#2E1A12") + "".join(lib.rect(120 + i * 360, 0, 36, 560, "#2E1A12", 3) for i in range(4))
     o += lib.rect(470, 80, 340, 70, "#1E1A16", 4) + text(640, 128, "HUYỆN ĐƯỜNG", 30, "#E8C050", bold=True)
-    o += lib.rect(400, 380, 480, 130, "#8A1E1A", 4) + lib.rect(400, 380, 480, 18, "#C8A040", 0)
     o += ST([(1080, 560), (1080, 220)], 6, "#4A3020") + SH([(1000, 240), (1080, 190), (1160, 240)], "#C8A040", 3)
     o += "".join(ST([(200 + i * 24, 560), (200 + i * 24, 260)], 4, "#6A6A72") + SH([(190 + i * 24, 262), (200 + i * 24, 230), (210 + i * 24, 262)], "#9A9AA2", 2) for i in range(4))
     o += lib.rect(0, 560, 1280, 160, "#8A5A40") + "".join(ST([(0, 590 + i * 34), (1280, 590 + i * 34)], 2, "#5A3A28", 0.5) for i in range(4))

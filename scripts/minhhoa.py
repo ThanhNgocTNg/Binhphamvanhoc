@@ -636,7 +636,7 @@ def _upper(c, m, who, fem, top, waist_y, B, k=1.0, pose="stand"):
     elif long_: hem = waist_y + H * 1.0
     elif of in ("blouson", "sailor", "blouse", "cardigan"): hem = waist_y + H * 0.14
     elif of == "aocanh": hem = waist_y + H * 0.24
-    elif of == "aodai": hem = waist_y + H * 0.66
+    elif of == "aodai": hem = waist_y + (H * 0.66 if pose in ("stand", "bust") else 40)   # khi ngồi: tà áo xếp trên mặt ghế/sập, không trùm xuống
     else: hem = waist_y + H * 0.3
     if pose == "sit" and long_: hem = waist_y + H * 0.35
     P = _torso(top, waist_y, hem, sh, wa, hip, belly, 1.08 if long_ else 1.0)
@@ -786,7 +786,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
             return lib.g(shape(P, col, 4), f"rotate({ang} {x} {y})")
         if pose in ("sit", "sit_high", "sit_bench"):
             high = pose == "sit_high"
-            seat = -178 if high else (-74 if pose == "sit_bench" else -112)
+            seat = -178 if high else (-84 if pose == "sit_bench" else -112)
             hip_y = seat - 10; top = hip_y - 176 * h; waist_y = hip_y - 34 * h
             hip = (-10, hip_y); knee = (hip[0] + 82 * h, hip_y + 4); fy = -76 if high else 0
             ft = (knee[0] + 8, fy)
@@ -794,8 +794,9 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
             if high:   # ghế quầy bar: mặt tròn, trụ, vòng gác chân
                 lower.append(lib.rect(-8, seat, 16, -seat, "#2A2A30", 3) + f'<ellipse cx="0" cy="{-60}" rx="44" ry="9" fill="none" stroke="{lib.INK}" stroke-width="5"/>'
                              + lib.rect(-40, -10, 80, 12, "#2A2A30", 3) + f'<ellipse cx="0" cy="{seat+4}" rx="52" ry="13" fill="#7A2A2A" stroke="{lib.INK}" stroke-width="5"/>')
-            elif pose == "sit_bench":   # ngồi mép chõng/sập: không vẽ ghế, cảnh tự vẽ chõng cao 70
-                pass
+            elif pose == "sit_bench":   # ngồi mép chõng/sập: không vẽ ghế, cảnh tự vẽ chõng/sập cao 70
+                if of == "aodai":   # tà trước áo dài vắt qua đùi, rủ xuống mép sập
+                    pass
             else:      # ghế tựa gỗ
                 lower.append(lib.rect(-78, seat - 190, 16, 190 - seat * 0 + 0, wood, 3)
                              + lib.rect(-78, seat - 190, 16, 190, wood, 3) + lib.rect(-80, seat - 150, 20, 10, wd, 2) + lib.rect(-80, seat - 110, 20, 10, wd, 2)
@@ -808,6 +809,9 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
             else:
                 lower.append(tube([(hip[0] - 6, hip_y - 4), far_k, far_f], dk_p, lt * 2.1) + foot(far_f[0], far_f[1], shoe))
                 lower.append(tube([(hip[0], hip_y), knee, ft], pants, lt * 2.2) + foot(ft[0], ft[1], shoe))
+            if of == "aodai":   # vạt trước áo dài phủ lên đùi rồi rủ xuống qua đầu gối
+                lower.append(shape([(hip[0] - 20, waist_y + 6), (hip[0] + 34, waist_y + 4), (knee[0] + 18, knee[1] - 16), (knee[0] + 22, knee[1] + 46), (knee[0] - 16, knee[1] + 50), (hip[0] - 6, hip_y + 14)], coat))
+                lower.append(stroke([(hip[0] + 20, waist_y + 20), (knee[0] + 4, knee[1] + 40)], 2.2, _mix(coat, "#000000", 0.35), 0.6))
             REST = ((knee[0] - 18, knee[1] - 22), (far_k[0] - 30, far_k[1] - 20))
         elif pose == "kneel2":   # QUỲ HAI GỐI: hai đầu gối chạm đất, đùi dựng thẳng, cẳng chân nằm rạp ra sau, gan bàn chân ngửa
             hip_y = -14 - 88 * h; top = hip_y - 172 * h; waist_y = hip_y - 34 * h

@@ -80,4 +80,27 @@ def E_tat_den():
             + figure(1000, 700, 0.95, "chidau", "fear", "stand", arms=[(30, 40, 100, 60, "open")]) + lib.rect(0, 0, 1280, 720, "#000000", 0, 0.12) + glow(1000, 480, 200, "#8090B0", 0.18)
             + label(640, 80, "trời tối đen như mực", 26))
 
-K = {"0_nhan_vat": CAST, "0b_bieu_cam": CAST2, "0c_tu_the": G_tu_the, "F_nam_chong": F_nam, "A_dinh": A_dinh, "B_nghi_que": B_nghique, "C_bat_chao": C_chao, "D_tuc_nuoc": D_tuc_nuoc, "E_tat_den": E_tat_den}
+def B2_van_tu():
+    """Trong gian giữa nhà Nghị Quế: ông Nghị ngồi xếp bằng trên sập gụ, tay cầm tờ văn tự; bà Nghị ngồi mép sập;
+    ông giáo ngồi ghế bên bàn viết văn tự (tay phải bút, tay trái giữ giấy); chị Dậu quỳ hai gối dưới nền gạch, chìa hai ngón tay điểm chỉ; cái Tý đứng nép sau."""
+    lib.SCENE = "B2"; TOD_MAP["B2"] = "day"
+    return (trong_nha_giau("day", "nghi") + sap_gu(560, 640, 420)
+            + figure(520, 566, 0.85, "nghique", "smile", "sit_cross", arms=[(30, 40, 110, 70, "paper")]) + figure(700, 566, 0.85, "banghi", "sly", "sit_bench", flip=True)
+            + lib.rect(940, 520, 200, 20, "#4A2A1C", 3) + figure(1080, 690, 0.85, "giao", "focus", "sit", flip=True, arms=[(30, 40, 140, 90, "pen"), (40, 40, 160, 110, "paper")])
+            + figure(320, 700, 0.85, "chidau", "sad", "kneel2", arms=[(30, 40, 150, 60, "point")]) + figure(160, 700, 0.55, "caity", "fear", "stand"))
+
+def G_buong():
+    """Buồng chị Dậu trong dinh quan cụ, đêm: đèn đã tắt; chị Dậu bật dậy khỏi giường tre; cửa buồng hé, bóng ông cụ cố đứng ở khe cửa (không tả gì thêm)."""
+    lib.SCENE = "G"; TOD_MAP["G"] = "night"
+    return (buong_ngu("night", False) + figure(420, 690, 0.95, "chidau", "fear", "stand", arms=[(30, 40, 100, 30, "open")])
+            + lib.rect(1060, 160, 100, 400, "#0E0A08", 0) + figure(1110, 700, 0.95, "cuco", "sly", "stand", flip=True, op=0.6))
+
+def H_cong_duong():
+    """Công đường huyện: quan phủ ngồi xếp bằng trên sập sau án thư phủ đỏ; hai lính lệ đứng hầu cầm roi; chị Dậu bị trói hai tay, đứng giữa sân gạch."""
+    lib.SCENE = "H"; TOD_MAP["H"] = "day"
+    return (cong_duong() + sap_gu(800, 520, 360) + figure(800, 446, 0.8, "quanphu", "sly", "sit_cross", flip=True)
+            + lib.rect(600, 420, 400, 110, "#8A1E1A", 4) + lib.rect(600, 420, 400, 16, "#C8A040", 0)
+            + figure(200, 700, 0.85, "caile", "stern", "stand", arms=[(30, 40, 60, 60, "cane")]) + figure(1130, 700, 0.85, "caile", "stern", "stand", flip=True, arms=[(30, 40, 60, 60, "cane")])
+            + figure(420, 710, 0.95, "chidau", "stern", "stand", arms=[(30, 40, 40, 150, "fist"), (40, 40, 30, 150, "fist")]) + ST([(384, 560), (456, 560)], 6, "#9A7A44"))
+
+K = {"0_nhan_vat": CAST, "0b_bieu_cam": CAST2, "0c_tu_the": G_tu_the, "F_nam_chong": F_nam, "B2_van_tu": B2_van_tu, "G_buong": G_buong, "H_cong_duong": H_cong_duong, "A_dinh": A_dinh, "B_nghi_que": B_nghique, "C_bat_chao": C_chao, "D_tuc_nuoc": D_tuc_nuoc, "E_tat_den": E_tat_den}
