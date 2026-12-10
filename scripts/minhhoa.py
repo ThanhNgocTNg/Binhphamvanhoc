@@ -73,32 +73,32 @@ MH = {
     "yukari":   dict(nose="nho", build="slender", h=0.97, outfit="blouse", coat="#6A6A72", skirt="#3A3A40", hair="bob"),
     "bannu":    dict(nose="hech", build="average", h=0.95, outfit="blouse", coat="#E08AA0", skirt="#4A3A5A", hair="short_fem"),
     # Lão Hạc (Nam Cao, 1943) — làng Vũ Đại, nông thôn Bắc Bộ trước Cách mạng
-    "lao":      dict(nose="to", shape="dai", build="thin", h=0.9, outfit="aocanh", coat="#7A5A3E", pants="#5E4A38", hair="khan_brown", stoop=12, barefoot=True, skin_leg="#C99868", patch="#8E7050"),
+    "lao":      dict(cheek="gaunt", nose="to", shape="dai", build="thin", h=0.9, outfit="aocanh", coat="#7A5A3E", pants="#5E4A38", hair="khan_brown", stoop=12, barefoot=True, skin_leg="#C99868", patch="#8E7050"),
     "giao":     dict(nose="thang", shape="dai", build="slim", h=1.0, outfit="shirt", coat="#E2DCCC", pants="#3A3A44", hair="receding", stoop=4),   # trí thức nghèo trung niên: trán hói, tóc điểm bạc, ria, nếp nhăn
     "bagiao":   dict(nose="nho", shape="tron", build="slender", h=0.93, outfit="aocanh", coat="#6E5640", skirt="#22201E", hair="moqua", longskirt=True, barefoot=True, skin_leg="#D8AA7E"),
     "binhtu":   dict(nose="hech", shape="vuong", build="stocky", h=0.96, outfit="aocanh", coat="#2A2622", pants="#26221E", hair="khanxep", barefoot=True, skin_leg="#B8865A"),
     "conlh":    dict(nose="thang", shape="oval", build="slim", h=1.03, outfit="aocanh", coat="#8A6A48", pants="#4E4034", hair="crew", barefoot=True, skin_leg="#C99868"),
-    "cogai":    dict(nose="nho", shape="oval", build="slender", h=0.95, outfit="aocanh", coat="#B06A4A", skirt="#1E1C1A", hair="long_low", longskirt=True, barefoot=True, skin_leg="#E2B48A"),
+    "cogai":    dict(cheek="hong", nose="nho", shape="oval", build="slender", h=0.95, outfit="aocanh", coat="#B06A4A", skirt="#1E1C1A", hair="long_low", longskirt=True, barefoot=True, skin_leg="#E2B48A"),
     "muc":      dict(nose="to", shape="vuong", build="broad", h=1.0, outfit="aocanh", coat="#4E5A4A", pants="#3A3A34", hair="khan_brown", barefoot=True, skin_leg="#B8865A"),
     "xien":     dict(nose="hech", shape="dai", build="thin", h=1.04, outfit="aocanh", coat="#5A4A5A", pants="#34303A", hair="spiky", barefoot=True, skin_leg="#C49264"),
     # Tắt đèn (Ngô Tất Tố) — làng Đông Xá mùa sưu
     "chidau":   dict(nose="nho", shape="oval", build="slender", h=0.97, outfit="aocanh", coat="#6E4A34", skirt="#1E1C1A", hair="moqua", longskirt=True, barefoot=True, skin_leg="#D8A878", patch="#86604A"),
-    "anhdau":   dict(nose="thang", shape="dai", build="thin", h=1.0, outfit="aocanh", coat="#5E5244", pants="#4A4034", hair="crew", stoop=10, barefoot=True, skin_leg="#C49266", patch="#7A6A56"),
-    "caity":    dict(nose="nho", shape="tron", build="thin", h=0.6, outfit="aocanh", coat="#8A6A50", skirt="#2A2622", hair="bob", barefoot=True, skin_leg="#DCAC80"),
-    "thangdan": dict(nose="nho", shape="tron", build="thin", h=0.5, outfit="aocanh", coat="#7A6A54", pants="#5A4A3A", hair="chom", barefoot=True, skin_leg="#D8A87C"),
-    "nghique":  dict(nose="to", shape="tron", build="fat", h=0.98, outfit="aodai", coat="#1E1C22", pants="#E8E2D2", hair="khanxep"),
-    "banghi":   dict(nose="tron", shape="tron", build="fat", h=0.92, outfit="aodai", coat="#7A3A4A", skirt="#1A1618", hair="khan_brown", longskirt=True),
-    "lytruong": dict(nose="hech", shape="vuong", build="average", h=0.98, outfit="aodai", coat="#4A3A26", pants="#E8E2D2", hair="khanxep"),
+    "anhdau":   dict(cheek="gaunt", nose="thang", shape="dai", build="thin", h=1.0, outfit="aocanh", coat="#5E5244", pants="#4A4034", hair="crew", stoop=10, barefoot=True, skin_leg="#C49266", patch="#7A6A56"),
+    "caity":    dict(cheek="gaunt", nose="nho", shape="tron", build="thin", h=0.6, outfit="aocanh", coat="#8A6A50", skirt="#2A2622", hair="bob", barefoot=True, skin_leg="#DCAC80"),
+    "thangdan": dict(cheek="gaunt", nose="nho", shape="tron", build="thin", h=0.5, outfit="aocanh", coat="#7A6A54", pants="#5A4A3A", hair="chom", barefoot=True, skin_leg="#D8A87C"),
+    "nghique":  dict(cheek="ruddy", nose="to", shape="tron", build="fat", h=0.98, outfit="aodai", coat="#1E1C22", pants="#E8E2D2", hair="khanxep"),
+    "banghi":   dict(cheek="ruddy", nose="tron", shape="tron", build="fat", h=0.92, outfit="aodai", coat="#7A3A4A", skirt="#1A1618", hair="khan_brown", longskirt=True),
+    "lytruong": dict(cheek="ruddy", nose="hech", shape="vuong", build="average", h=0.98, outfit="aodai", coat="#4A3A26", pants="#E8E2D2", hair="khanxep"),
     "caile":    dict(nose="hech", shape="dai", build="thin", h=0.94, outfit="uniform", coat="#2A3448", pants="#2A3448", hair="nondau"),
     "nguoinha": dict(nose="to", shape="vuong", build="broad", h=1.02, outfit="aocanh", coat="#5A3A2A", pants="#2E2A24", hair="khan_brown", barefoot=True, skin_leg="#B8865A"),
-    "quanphu":  dict(nose="to", shape="tron", build="fat", h=1.0, outfit="aodai", coat="#3A2448", pants="#E8E2D2", hair="khanxep"),
+    "quanphu":  dict(cheek="ruddy", nose="to", shape="tron", build="fat", h=1.0, outfit="aodai", coat="#3A2448", pants="#E8E2D2", hair="khanxep"),
     "cuco":     dict(nose="to", shape="dai", build="thin", h=0.92, outfit="aodai", coat="#5A4A3A", pants="#E8E2D2", hair="khanxep", stoop=14),
-    "balao":    dict(nose="tron", shape="tron", build="thin", h=0.84, outfit="aocanh", coat="#6A5A4A", skirt="#22201E", hair="moqua", longskirt=True, barefoot=True, skin_leg="#C8A07A", stoop=14),
+    "balao":    dict(cheek="gaunt", nose="tron", shape="tron", build="thin", h=0.84, outfit="aocanh", coat="#6A5A4A", skirt="#22201E", hair="moqua", longskirt=True, barefoot=True, skin_leg="#C8A07A", stoop=14),
     "ngotatto": dict(nose="thang", shape="dai", build="slim", h=1.0, outfit="aodai", coat="#2A2626", pants="#E8E2D2", hair="khanxep"),
     "danong":   dict(nose="tron", shape="vuong", build="average", h=0.98, outfit="aocanh", coat="#6A5E4A", pants="#4A4034", hair="khan_brown", barefoot=True, skin_leg="#C08C5E"),
     "danba":    dict(nose="nho", shape="tron", build="average", h=0.9, outfit="aocanh", coat="#7A5A44", skirt="#22201E", hair="moqua", longskirt=True, barefoot=True, skin_leg="#D2A27A"),
-    "pholy":    dict(nose="to", shape="tron", build="fat", h=0.98, outfit="aocanh", coat="#1E1C22", pants="#E8E2D2", hair="khanxep", stoop=0),
-    "chure":    dict(nose="thang", shape="oval", build="slim", h=1.02, outfit="aocanh", coat="#2A2A3A", pants="#E8E2D2", hair="khanxep"),
+    "pholy":    dict(cheek="ruddy", nose="to", shape="tron", build="fat", h=0.98, outfit="aocanh", coat="#1E1C22", pants="#E8E2D2", hair="khanxep", stoop=0),
+    "chure":    dict(cheek="hong", nose="thang", shape="oval", build="slim", h=1.02, outfit="aocanh", coat="#2A2A3A", pants="#E8E2D2", hair="khanxep"),
     "namcao":   dict(nose="thang", shape="dai", build="thin", h=1.02, outfit="shirt", coat="#E8E2D2", pants="#4A4A52", hair="sidepart"),
     "cobe":     dict(nose="nho", shape="tron", build="thin", h=0.62, outfit="aocanh", coat="#8A7A5A", pants="#5A4A3A", hair="crew", barefoot=True, skin_leg="#D8AA7E"),
     "nhavan":   dict(nose="thang", shape="oval", build="average", outfit="suit", coat="#5A4636", hair="sidepart"),
@@ -339,7 +339,16 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
     out.append(shape(_head(m.get("shape", "oval")), sk))
     out.append(_nose(nose, sk))
     out.append(blob([(70, -90), (104, -60), (100, 30), (66, 100), (40, 60), (60, -20)], dk, 0.45))   # mảng tối phía sau
-    out.append(blob([(-30, 22), (6, 20), (12, 56), (-24, 64)], CHEEK, 0.55))                          # má hồng
+    ck = m.get("cheek")   # má theo nguyên tác: None = da thường (mặc định), "hong" = má hồng (người trẻ khỏe/giàu sang), "ruddy" = mặt đỏ bóng nhẫy (béo tốt, rượu chè), "gaunt" = má hóp, quầng mắt (đói, ốm)
+    if ck == "hong":
+        out.append(blob([(-30, 22), (6, 20), (12, 56), (-24, 64)], CHEEK, 0.45))
+    elif ck == "ruddy":
+        out.append(blob([(-40, 14), (14, 10), (20, 64), (-34, 72)], "#D8705A", 0.55) + blob([(-70, 40), (-50, 36), (-48, 60), (-68, 64)], "#D8705A", 0.4))
+        out.append(lib.ell(-20, -60, 22, 8, "#FFFFFF", 0, 0.28))                                          # trán bóng
+    elif ck == "gaunt":
+        out.append(stroke([(-6, 30), (2, 50), (16, 68)], 7, _mix(sk, "#3A2A1E", 0.3), 0.35))                 # má hóp: một vệt tối mảnh dưới gò má
+        out.append(stroke([(-58, 0), (-46, 10), (-30, 8)], 2.6, _mix(sk, "#2A1A12", 0.5), 0.6))              # quầng mắt
+        out.append(stroke([(-4, 36), (14, 66)], 2.2, _mix(sk, "#2A1A12", 0.45), 0.5))
     # tai: dáng chữ C mềm, nét mảnh, một nét cong bên trong
     out.append(f'<path d="M50 -6 C66 -18,84 -8,80 12 C78 30,66 40,52 34" fill="{sk}" stroke="{lib.INK}" stroke-width="3.5" stroke-linecap="round"/>')
     out.append(f'<path d="M60 2 C70 0,72 14,64 22" fill="none" stroke="{lib.INK}" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>')

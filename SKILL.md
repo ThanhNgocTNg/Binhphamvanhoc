@@ -168,3 +168,7 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Chia cảnh THEO NỘI DUNG TỪNG CÂU lời dẫn, không chia đều: mỗi cảnh vẽ đúng điều câu đó nói (người dùng muốn khớp 100%). Viết PLAN (câu đầu, câu cuối, mô tả, giờ, hàm vẽ) rồi sinh shots.py từ PLAN.
 - Hộp nhãn (label) phải đo bề rộng chữ thật bằng PIL (DejaVuSerif-Bold) để bao trọn chữ; không ước lượng theo số ký tự.
 - Vùng phụ đề: y > 560 (trên khung 1280x720) dành cho sub — không đặt chữ/nhãn của cảnh ở đó; kiểm tra tự động bằng cách quét <text y> của mọi cảnh trước khi dựng. Nhãn không được che mặt nhân vật.
+
+## Màu da, má theo nguyên tác (bài học Tắt đèn)
+- Không mặc định má hồng cho mọi người. Mỗi nhân vật đặt `cheek` trong MH theo đúng mô tả của tác phẩm: None (da thường), "hong" (trẻ khỏe/sang), "ruddy" (béo tốt, bóng nhẫy: địa chủ, quan, cường hào), "gaunt" (má hóp, quầng mắt: người đói, người ốm, trẻ con nhà nghèo).
+- Màu da cũng theo hoàn cảnh: người làm ruộng rám nắng, người ốm xanh xao, nhà giàu trắng hồng.
