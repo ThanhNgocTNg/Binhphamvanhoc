@@ -172,3 +172,9 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 ## Màu da, má theo nguyên tác (bài học Tắt đèn)
 - Không mặc định má hồng cho mọi người. Mỗi nhân vật đặt `cheek` trong MH theo đúng mô tả của tác phẩm: None (da thường), "hong" (trẻ khỏe/sang), "ruddy" (béo tốt, bóng nhẫy: địa chủ, quan, cường hào), "gaunt" (má hóp, quầng mắt: người đói, người ốm, trẻ con nhà nghèo).
 - Màu da cũng theo hoàn cảnh: người làm ruộng rám nắng, người ốm xanh xao, nhà giàu trắng hồng.
+
+## Tư thế và bối cảnh phải thật (bài học Tắt đèn)
+- Quỳ là QUỲ HAI GỐI (pose "kneel2"): hai gối chạm đất, cẳng chân rạp ra sau; "kneel" chỉ dùng cho quỳ một gối.
+- Nằm là NẰM THẬT (pose "lie"): thân nằm ngang trên chõng/giường, mặt ngửa lên, lưng sát mặt nằm; không vẽ người ngồi ghế thay cho nằm.
+- Ngồi trên chõng/sập/phản dùng "sit_bench" (không có ghế); ngồi xếp bằng "sit_cross"; ngồi xổm "squat" (hai bàn chân bệt đất). Chỉ dùng "sit" (ghế tựa) khi trong truyện có ghế.
+- Cảnh xảy ra trong nhà thì vẽ NỘI THẤT đúng loại nhà: lều tranh (vách đất, kèo tre, mái rạ nhìn từ trong, nền đất, cửa liếp, chum, bếp rơm), nhà giàu (cột lim, hoành phi câu đối, sập gụ, tủ chè, nền gạch), công đường (biển huyện đường, án thư) — không đặt cảnh trong nhà ra ngoài sân.

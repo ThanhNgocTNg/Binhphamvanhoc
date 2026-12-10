@@ -740,6 +740,11 @@ def _legs(m, fem, of, hip_y, B, pants, shoe, skirt):
     return out, False
 
 def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=None, op=1, nod=0):
+    if pose == "lie":   # NẰM NGỬA THẬT: đầu về trái (flip → đầu về phải), mặt nhìn lên, lưng sát mặt nằm tại y
+        mm = MH.get(who, {}); B_ = BUILD[mm.get("build", "average")]; back = B_[0] * 0.62 + 8
+        inner = figure(0, 0, 1.0, who, expr, "stand", False, arms or [(30, 40, 40, 150, "open"), (40, 40, 30, 150, "open")], 1, nod)
+        body = lib.g(lib.g(inner, "rotate(-90)"), f"translate(0,{-back:.1f})")
+        return lib.g(body, f"translate({x},{y}) scale({-s if flip else s},{s})", op)
     c = lib.WHO[who]; m = MH.get(who, {}); sk = c["skin"]
     f = -1 if flip else 1
     fem = bool(who in FEMALE or c.get("female"))
@@ -768,7 +773,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
         lower += legs
         upper, hem = _upper(c, m, who, fem, top, waist_y, B, 1.0, pose)
         neck = (0, top)
-    elif pose in ("sit", "sit_high", "squat", "kneel"):
+    elif pose in ("sit", "sit_high", "sit_bench", "squat", "kneel", "kneel2", "sit_cross"):
         # Hệ toạ độ cuối (mặt nhìn +x), KHÔNG lật: chân, ghế vẽ thẳng ở đây.
         lt = B[4]; skirtish = fem and of not in ("pantsuit",)
         dk_p = _mix(pants, "#000000", 0.22); skin_d = _mix(sk, "#000000", 0.12)
@@ -779,9 +784,9 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
         def foot(x, y, col, heel=False, ang=0):
             P = [(x - 10, y - 12), (x + 26, y - 14), (x + 34, y - 2), (x + 30, y + 4), (x - 12, y + 4)] if not heel else [(x - 6, y - 12), (x + 24, y - 10), (x + 26, y + 3), (x - 4, y + 3)]
             return lib.g(shape(P, col, 4), f"rotate({ang} {x} {y})")
-        if pose in ("sit", "sit_high"):
+        if pose in ("sit", "sit_high", "sit_bench"):
             high = pose == "sit_high"
-            seat = -178 if high else -112
+            seat = -178 if high else (-74 if pose == "sit_bench" else -112)
             hip_y = seat - 10; top = hip_y - 176 * h; waist_y = hip_y - 34 * h
             hip = (-10, hip_y); knee = (hip[0] + 82 * h, hip_y + 4); fy = -76 if high else 0
             ft = (knee[0] + 8, fy)
@@ -789,6 +794,8 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
             if high:   # ghế quầy bar: mặt tròn, trụ, vòng gác chân
                 lower.append(lib.rect(-8, seat, 16, -seat, "#2A2A30", 3) + f'<ellipse cx="0" cy="{-60}" rx="44" ry="9" fill="none" stroke="{lib.INK}" stroke-width="5"/>'
                              + lib.rect(-40, -10, 80, 12, "#2A2A30", 3) + f'<ellipse cx="0" cy="{seat+4}" rx="52" ry="13" fill="#7A2A2A" stroke="{lib.INK}" stroke-width="5"/>')
+            elif pose == "sit_bench":   # ngồi mép chõng/sập: không vẽ ghế, cảnh tự vẽ chõng cao 70
+                pass
             else:      # ghế tựa gỗ
                 lower.append(lib.rect(-78, seat - 190, 16, 190 - seat * 0 + 0, wood, 3)
                              + lib.rect(-78, seat - 190, 16, 190, wood, 3) + lib.rect(-80, seat - 150, 20, 10, wd, 2) + lib.rect(-80, seat - 110, 20, 10, wd, 2)
@@ -802,6 +809,41 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
                 lower.append(tube([(hip[0] - 6, hip_y - 4), far_k, far_f], dk_p, lt * 2.1) + foot(far_f[0], far_f[1], shoe))
                 lower.append(tube([(hip[0], hip_y), knee, ft], pants, lt * 2.2) + foot(ft[0], ft[1], shoe))
             REST = ((knee[0] - 18, knee[1] - 22), (far_k[0] - 30, far_k[1] - 20))
+        elif pose == "kneel2":   # QUỲ HAI GỐI: hai đầu gối chạm đất, đùi dựng thẳng, cẳng chân nằm rạp ra sau, gan bàn chân ngửa
+            hip_y = -14 - 88 * h; top = hip_y - 172 * h; waist_y = hip_y - 34 * h
+            hip = (2, hip_y); kA = (14, -16); kB = (-2, -14)
+            fA = (kA[0] - 104 * h, -12); fB = (kB[0] - 104 * h, -10)
+            def sole(f, col): return shape([(f[0] - 22, f[1] - 18), (f[0] + 6, f[1] - 12), (f[0] + 6, f[1] + 4), (f[0] - 20, f[1] + 2)], col, 4)
+            if skirtish:   # váy dài phủ đùi tới gối, cẳng chân trần sau gối
+                lower.append(tube([kB, fB], skin_d, lt * 0.95) + sole(fB, _mix(shoe, "#000000", 0.12)))
+                lower.append(tube([kA, fA], sk, lt) + sole(fA, shoe))
+                lower.append(shape([(hip[0] - 44, waist_y), (hip[0] + 36, waist_y + 4), (kA[0] + 34, kA[1] - 6), (kA[0] + 40, kA[1] + 12), (kB[0] - 30, kB[1] + 12), (kB[0] - 50, kB[1] + 2), (hip[0] - 50, hip_y + 24)], skirt))
+                lower.append(stroke([(kA[0] + 40, kA[1] + 10), (kB[0] - 48, kB[1] + 10)], 3, _mix(skirt, "#FFFFFF", 0.2), 0.7))   # vạt váy xòe chạm đất
+            else:
+                lower.append(tube([(hip[0] - 8, hip_y), kB, fB], dk_p, lt * 2.1) + sole(fB, _mix(shoe, "#000000", 0.12)))
+                lower.append(tube([hip, kA, fA], pants, lt * 2.2) + sole(fA, shoe))
+            REST = ((kA[0] + 10, hip_y + 40), (kA[0] - 4, hip_y + 46))
+        elif pose == "sit_cross":   # ngồi xếp bằng trên chiếu/chõng (mặt ngồi tại y=0 của cảnh)
+            hip_y = -22; top = hip_y - 172 * h; waist_y = hip_y - 34 * h
+            hip = (-6, hip_y); kA = (82 * h, -26); kB = (-60 * h, -24)
+            if skirtish:
+                lower.append(shape([(hip[0] - 56, waist_y), (hip[0] + 30, waist_y + 4), (kA[0] + 24, -40), (kA[0] + 20, -2), (kB[0] - 20, -2), (kB[0] - 26, -30)], skirt))
+                lower.append(foot(kA[0] - 40, -6, shoe, True))
+            else:
+                lower.append(tube([hip, kB, (40, -8)], dk_p, lt * 2.1))
+                lower.append(tube([hip, kA, (-20, -10)], pants, lt * 2.2) + foot(-30, -4, shoe))
+            REST = ((kA[0] - 20, -54), (kB[0] + 30, -50))
+        elif pose == "squat":   # NGỒI XỔM: hai bàn chân bệt đất, gối dựng cao, mông sát gót
+            hip_y = -76 * h; top = hip_y - 168 * h; waist_y = hip_y - 34 * h
+            hip = (-22, hip_y); kA = (54 * h, -128 * h); kB = (40 * h, -120 * h); fA = (40, 0); fB = (24, -2)
+            if skirtish:
+                lower.append(tube([kB, fB], skin_d, lt * 0.95) + foot(fB[0], fB[1], _mix(shoe, "#000000", 0.12)))
+                lower.append(tube([kA, fA], sk, lt) + foot(fA[0], fA[1], shoe))
+                lower.append(shape([(hip[0] - 40, waist_y), (hip[0] + 30, waist_y + 4), (kA[0] + 22, kA[1] - 12), (kA[0] + 26, kA[1] + 30), (hip[0] + 10, -20), (hip[0] - 46, hip_y + 24)], skirt))
+            else:
+                lower.append(tube([(hip[0] - 4, hip_y), kB, fB], dk_p, lt * 2.1) + foot(fB[0], fB[1], _mix(shoe, "#000000", 0.12)))
+                lower.append(tube([hip, kA, fA], pants, lt * 2.2) + foot(fA[0], fA[1], shoe))
+            REST = ((kA[0] - 6, kA[1] - 18), (kB[0] - 20, kB[1] - 12))
         else:   # quỳ một gối: chân trước dựng, gối sau chạm đất
             hip_y = -150 * h; top = hip_y - 172 * h; waist_y = hip_y - 34 * h
             hip = (0, hip_y); k1 = (hip[0] + 70 * h, hip_y + 52 * h); f1 = (k1[0] + 4, 0)
@@ -855,7 +897,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
     if A:
         a0 = A[0]; dx, dy = jig(0)
         near = arm(N[0], N[1], a0[2] + dx, top + a0[3] + dy, coat, w=cw, skin=sk, kind=a0[4] if len(a0) > 4 else "open", L=max(L, 0))
-    elif pose in ("stand", "sit", "sit_high", "squat", "kneel"):
+    elif pose in ("stand", "sit", "sit_high", "sit_bench", "squat", "kneel", "kneel2", "sit_cross"):
         if talk:   # khoa tay: cẳng tay gập lên ở khuỷu, đưa ra trước theo nhịp
             hx = 0.1 * shk + 40 + 22 * math.sin(lib.T * 2.6); hy = sy + 70 - 36 * abs(math.sin(lib.T * 3.1))
         elif REST:   # ngồi/quỳ: tay đặt lên đùi / đầu gối
@@ -866,7 +908,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
     if len(A) > 1:
         a1 = A[1]; dx, dy = jig(1)
         far = arm(F[0], F[1], a1[2] + dx * 0.6, top + a1[3] + dy * 0.6, fc, w=cw * 0.95, skin=fs, kind=a1[4] if len(a1) > 4 else "open", L=L)
-    elif pose in ("stand", "sit", "sit_high", "squat", "kneel"):
+    elif pose in ("stand", "sit", "sit_high", "sit_bench", "squat", "kneel", "kneel2", "sit_cross"):
         fx, fy2 = (REST[1][0], REST[1][1]) if REST else (F[0] + 8 + B[3] * 0.2, sy + 1.76 * L)
         far = arm(F[0], F[1], fx, fy2 + 3 * math.sin(lib.T * 1.2 + 1), fc, w=cw * 0.95, skin=fs, L=L)
     br = 1 + 0.012 * math.sin(lib.T * 2.0 + lib._ph(x, y))
@@ -877,7 +919,7 @@ _TALK = [False]
 _FR = {"key": None, "i": 0, "scene": None}
 _NF = {}
 def _turn(s, pose, op):
-    if getattr(lib, "STILL", False) or s < 0.5 or op < 0.9 or pose not in ("stand", "sit", "sit_high", "squat", "kneel", "bust"):
+    if getattr(lib, "STILL", False) or s < 0.5 or op < 0.9 or pose not in ("stand", "sit", "sit_high", "sit_bench", "squat", "kneel", "kneel2", "sit_cross", "bust"):
         return False, False
     key = (getattr(lib, "SCENE", None), round(getattr(lib, "TL", 0.0), 4))
     if key != _FR["key"]:
