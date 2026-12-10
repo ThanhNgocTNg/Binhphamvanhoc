@@ -76,7 +76,7 @@ WHO = {
     "conlh": dict(skin="#D4A274", dark="#B3825A", light="#E6BC92", hair="short", shirt="#8A6A48", shirt2="#9A7A58"),
     "muc":   dict(skin="#C08C5E", dark="#A0704A", light="#D6A880", hair="khan_brown", stubble=True, shirt="#4E5A4A", shirt2="#5E6A5A"),
     "xien":  dict(skin="#CC9A6C", dark="#AC7A50", light="#E0B48C", hair="short", shirt="#5A4A5A", shirt2="#6A5A6A"),
-    "giao":  dict(skin="#E2B98E", dark="#C08A5E", light="#F0D2AE", hair="short", glasses=True, shirt="#3E5C76", shirt2="#5A7A94"),
+    "giao":  dict(skin="#DDB088", dark="#BD865A", light="#ECCCA6", hair="short", glasses=True, hc="#5A5450", mustache=True, thin_mustache=True, mc="#4A4440", wrinkle=True, shirt="#3E5C76", shirt2="#5A7A94"),
     "binh":  dict(skin="#C48D5C", dark="#9E6A3E", light="#D8A878", hair="red_khan", stubble=True, shirt="#8C3B2E", shirt2="#A9503E"),
     "bagiao":dict(skin="#E6B98C", dark="#C4946A", light="#F2D2B0", hair="bun", shirt="#6B4E3A", shirt2="#86664E"),
     "con":   dict(skin="#D9A06A", dark="#B47E4E", light="#E8BE8E", hair="short", shirt="#4E5A3A", shirt2="#6A7650"),

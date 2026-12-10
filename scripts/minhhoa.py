@@ -74,7 +74,7 @@ MH = {
     "bannu":    dict(nose="hech", build="average", h=0.95, outfit="blouse", coat="#E08AA0", skirt="#4A3A5A", hair="short_fem"),
     # Lão Hạc (Nam Cao, 1943) — làng Vũ Đại, nông thôn Bắc Bộ trước Cách mạng
     "lao":      dict(nose="to", shape="dai", build="thin", h=0.9, outfit="aocanh", coat="#7A5A3E", pants="#5E4A38", hair="khan_brown", stoop=12, barefoot=True, skin_leg="#C99868", patch="#8E7050"),
-    "giao":     dict(nose="thang", shape="oval", build="slim", h=1.02, outfit="shirt", coat="#E8E2D2", pants="#3A3A44", hair="sidepart"),
+    "giao":     dict(nose="thang", shape="dai", build="slim", h=1.0, outfit="shirt", coat="#E2DCCC", pants="#3A3A44", hair="receding", stoop=4),   # trí thức nghèo trung niên: trán hói, tóc điểm bạc, ria, nếp nhăn
     "bagiao":   dict(nose="nho", shape="tron", build="slender", h=0.93, outfit="aocanh", coat="#6E5640", skirt="#22201E", hair="moqua", longskirt=True, barefoot=True, skin_leg="#D8AA7E"),
     "binhtu":   dict(nose="hech", shape="vuong", build="stocky", h=0.96, outfit="aocanh", coat="#2A2622", pants="#26221E", hair="khanxep", barefoot=True, skin_leg="#B8865A"),
     "conlh":    dict(nose="thang", shape="oval", build="slim", h=1.03, outfit="aocanh", coat="#8A6A48", pants="#4E4034", hair="crew", barefoot=True, skin_leg="#C99868"),
@@ -859,65 +859,153 @@ def narrator_front(t, talking=False, who="nv2"):
     return "".join(out)
 
 # ---------------------------------------------------------------- CHÓ (cậu Vàng) — cùng nét vẽ minh họa
-def cho(x, y, s=1.0, flip=False, pose="stand", mood="happy", col="#D9A441", op=1):
-    """Chó vàng ta: thân thon, tai dựng hơi gập chóp, đuôi cong. pose: stand | eat | sit | lie | bound (bị trói).
-    mood: happy (vẫy đuôi nhanh) | calm | sad (đuôi cụp, tai rủ, mày chau)."""
-    T = lib.T; dk = _mix(col, "#000000", 0.28); lt = _mix(col, "#FFFFFF", 0.38)
-    wag = {"happy": 22 * math.sin(T * 14), "calm": 8 * math.sin(T * 3), "sad": 3 * math.sin(T * 1.5)}.get(mood, 0)
+# Chó không nói được: cảm xúc dồn vào MẶT — tai, mày, mắt (mí, tròng, ánh nước), mõm, lưỡi, độ nghiêng đầu, đuôi.
+DOG_MOOD = {
+    #         tai(gần,xa)  mày: (nâng trong, nâng ngoài)  mắt            mõm        nghiêng đầu  đuôi
+    "happy":   ((0, 6),    (2, 2),                         "smile",       "tongue",  -4,          "wag"),
+    "calm":    ((4, 8),    (0, 0),                         "open",        "closed",   0,          "slow"),
+    "curious": ((-8, 30),  (8, -2),                        "big",         "closed",  14,          "slow"),
+    "love":    ((14, 18),  (4, 0),                         "half",        "smile",   -8,          "wag"),
+    "sad":     ((30, 36),  (12, -6),                       "wet",         "down",     8,          "down"),
+    "fear":    ((46, 52),  (14, 8),                        "white",       "tense",    4,          "tuck"),
+    "whimper": ((40, 46),  (16, -4),                       "wet",         "whine",   10,          "tuck"),
+    "sleep":   ((30, 34),  (0, 0),                         "closed",      "closed",   0,          "down"),
+}
+def _dog_face(hx, hy, col, dk, lt, mood, T, look=0.0):
+    """Đầu chó nhìn sang +x, tâm (hx,hy). look: -1..1 liếc lên/xuống."""
+    ears, brow, eye, mouth, tilt, _ = DOG_MOOD.get(mood, DOG_MOOD["calm"])
     o = []
-    hx, hy = 104, -168          # tâm đầu
-    if pose == "eat": hx, hy = 140, -78
-    if pose == "sit": hx, hy = 70, -196
-    if pose in ("lie", "bound"): hx, hy = 112, -84
+    # tai: dựng nhọn, chóp hơi gập; xoay ra sau khi buồn/sợ (cụp sát đầu)
+    for k, (ex0, cc) in enumerate(((hx - 30, dk), (hx - 4, col))):
+        a = ears[k] + (3 * math.sin(T * 5 + k) if mood in ("happy", "curious") else 0)
+        o.append(f'<g transform="rotate({a:.1f} {ex0 + 4} {hy - 30})">' + shape([(ex0 - 15, hy - 30), (ex0 - 4, hy - 70), (ex0 + 2, hy - 88), (ex0 + 10, hy - 74), (ex0 + 20, hy - 32)], cc, 3.5)
+                 + (shape([(ex0 - 6, hy - 38), (ex0 + 1, hy - 74), (ex0 + 10, hy - 40)], "#E8B8A0", 0, off=False) if k == 1 else "") + '</g>')
+    # sọ + mõm
+    head = [(hx - 46, hy + 14), (hx - 44, hy - 24), (hx - 14, hy - 46), (hx + 24, hy - 40), (hx + 44, hy - 16), (hx + 82, hy - 4), (hx + 88, hy + 14), (hx + 70, hy + 30), (hx + 30, hy + 38), (hx - 14, hy + 42)]
+    o.append(shape(head, col))
+    o.append(blob([(hx + 30, hy + 2), (hx + 84, hy + 2), (hx + 82, hy + 26), (hx + 36, hy + 34), (hx + 18, hy + 20)], lt, 0.85))       # mõm sáng
+    o.append(blob([(hx - 40, hy + 18), (hx - 10, hy + 40), (hx - 34, hy + 38)], lt, 0.5))                                              # má
+    o.append(stroke([(hx + 24, hy - 18), (hx + 46, hy - 8)], 2.2, None, 0.5))                                                          # sống mũi
+    # mũi: bóng, có lỗ mũi và đốm sáng
+    o.append(lib.ell(hx + 84, hy + 4, 11, 8, "#1A1614", 2.5) + lib.circ(hx + 81, hy + 1, 2.5, "#FFFFFF", 0, 0.8))
+    # mõm / miệng
+    my = hy + 24
+    if mouth == "tongue":
+        op_ = 6 + 3 * abs(math.sin(T * 7))   # thở hổn hển vui
+        o.append(shape([(hx + 22, my - 4), (hx + 70, my), (hx + 64, my + op_ + 8), (hx + 34, my + op_ + 6)], "#5E2A22", 3))
+        o.append(shape([(hx + 44, my + 2), (hx + 62, my + 2), (hx + 64, my + op_ + 22), (hx + 50, my + op_ + 26), (hx + 42, my + op_ + 14)], "#E07A7A", 2.5))
+        o.append(stroke([(hx + 52, my + 6), (hx + 53, my + op_ + 18)], 1.5, "#B04A4A", 0.7))
+    elif mouth == "smile":
+        o.append(stroke([(hx + 78, my - 6), (hx + 60, my + 2), (hx + 38, my - 2), (hx + 26, my - 10)], 3.2))
+    elif mouth == "down":
+        o.append(stroke([(hx + 78, my - 6), (hx + 60, my - 2), (hx + 40, my + 4), (hx + 28, my + 10)], 3.2))
+        o.append(stroke([(hx + 30, my + 8), (hx + 22, my + 16)], 2.2, None, 0.6))
+    elif mouth == "tense":
+        o.append(stroke([(hx + 78, my - 6), (hx + 56, my), (hx + 30, my - 2)], 3.2) + stroke([(hx + 54, my + 1), (hx + 40, my)], 6, "#F4F0E4"))
+    elif mouth == "whine":
+        o.append(lib.ell(hx + 62, my + 2, 7, 5 + 2 * abs(math.sin(T * 6)), "#5E2A22", 2.5) + stroke([(hx + 78, my - 6), (hx + 68, my)], 3))
+        for i in range(2):   # tiếng ư ử: nét sóng nhỏ thoát ra
+            yy = my - 20 - i * 16
+            o.append(stroke([(hx + 100 + i * 10, yy), (hx + 110 + i * 10, yy - 6), (hx + 120 + i * 10, yy), (hx + 130 + i * 10, yy - 6)], 2.2, None, 0.5 + 0.4 * abs(math.sin(T * 4 + i))))
+    else:
+        o.append(stroke([(hx + 78, my - 6), (hx + 60, my), (hx + 38, my - 2)], 3.2))
+    # mắt (kiểu B: tròn, có ánh sáng) — vị trí, cỡ, mí theo cảm xúc
+    ex, ey = hx + 6, hy - 10
+    gy = 3 * look
+    blink = (not getattr(lib, "STILL", False)) and math.sin(T * 1.7 + hx * 0.01) > 0.965
+    if eye == "closed" or blink:
+        o.append(stroke([(ex - 10, ey + 2), (ex, ey + 6), (ex + 10, ey + 2)], 3))
+    elif eye == "smile":
+        o.append(f'<path d="M{ex-11},{ey+4} Q{ex},{ey-10} {ex+11},{ey+4}" fill="none" stroke="{lib.INK}" stroke-width="4" stroke-linecap="round"/>')
+    else:
+        r = {"big": 12, "wet": 12, "white": 13, "half": 10, "open": 10}[eye]
+        pr = {"white": 4.5, "big": 8, "wet": 8.5}.get(eye, 7)
+        px = ex + (2 if eye != "white" else 4)
+        o.append(lib.ell(ex, ey, r * 0.9, r, "#F8F2E6", 3))
+        o.append(lib.circ(px, ey + 1 + gy, pr, "#2A1A12", 0) + lib.circ(px, ey + 1 + gy, pr * 0.55, lib.INK, 0))
+        o.append(lib.circ(px + 2.5, ey - 3 + gy, 2.6, "#FFFFFF", 0))
+        if eye == "wet":   # ánh nước: đốm sáng thứ hai + mí dưới ướt + giọt lệ lăn
+            o.append(lib.circ(px - 3, ey + 5 + gy, 1.6, "#FFFFFF", 0, 0.9))
+            o.append(stroke([(ex - 9, ey + 9), (ex, ey + 12), (ex + 9, ey + 9)], 2.5, "#9AC0D8", 0.9))
+            if mood == "whimper" or math.sin(T * 0.9) > 0:
+                k = (T * 0.35) % 1
+                o.append(f'<path d="M{ex+4},{ey+12+26*k} q-4,7 0,10 q4,-3 0,-10z" fill="#B8D8EE" stroke="{lib.INK}" stroke-width="1.5" opacity="{0.9*(1-k):.2f}"/>')
+        if eye == "half":   # mí sụp hiền: nhìn trìu mến
+            o.append(shape([(ex - r, ey - r), (ex + r, ey - r), (ex + r, ey - 1), (ex - r, ey + 1)], col, 3, off=False))
+        else:
+            o.append(f'<path d="M{ex-r*0.9},{ey-1} A{r*0.9},{r} 0 0 1 {ex+r*0.9},{ey-1}" fill="none" stroke="{lib.INK}" stroke-width="3"/>')
+    # mày (u lông mày chó): nâng đầu trong (phía mõm) khi buồn — mắt "cún con"
+    bi, bo = brow
+    o.append(stroke([(ex - 14, ey - 16 - bo), (ex - 2, ey - 20 - (bi + bo) / 2), (ex + 12, ey - 16 - bi)], 3.2, dk))
+    return lib.g("".join(o), f"rotate({tilt} {hx} {hy + 20})")
+
+def cho(x, y, s=1.0, flip=False, pose="stand", mood="happy", col="#D9A441", op=1, look=0.0):
+    """Chó vàng ta. pose: stand | walk | eat | sit | lie | bound (nằm ngửa, bốn chân chụm lên trời bị trói) | head (cận mặt).
+    mood: happy | calm | curious | love | sad | fear | whimper | sleep."""
+    T = lib.T; dk = _mix(col, "#000000", 0.28); lt = _mix(col, "#FFFFFF", 0.4)
+    tailk = DOG_MOOD.get(mood, DOG_MOOD["calm"])[5]
+    wag = {"wag": 24 * math.sin(T * 14), "slow": 8 * math.sin(T * 3), "down": 2 * math.sin(T * 1.5), "tuck": 3 * math.sin(T * 9)}[tailk]
+    o = []
+    if pose == "head":   # cận mặt: chỉ đầu + cổ
+        o.append(shape([(-90, 160), (-60, 40), (20, 30), (50, 160)], col))
+        o.append(_dog_face(0, 0, col, dk, lt, mood, T, look))
+        sx = -s if flip else s
+        return lib.g("".join(o), f"translate({x},{y}) scale({sx},{s})", op)
+    if pose == "bound":
+        # nằm ngửa trên nền, lưng xuống đất, bụng sáng lên trên; bốn chân chụm lên trời, dây trói quấn quanh cổ chân
+        twitch = 4 * math.sin(T * 7)
+        o.append(stroke([(-108, -26), (-150, -14), (-168, -4)], 13, col) + stroke([(-108, -26), (-150, -14), (-168, -4)], 3.5))   # đuôi rũ
+        # chân: đùi/cánh tay to từ thân, gập ở khớp, cẳng chân chụm vào giữa; bàn chân tròn bị buộc chung
+        def leg(hipx, kx, ky, cc):
+            return (shape([(hipx - 18, -70), (hipx + 18, -74), (kx + 13, ky + 4), (kx - 13, ky + 6)], cc, 3.5)
+                    + shape([(kx - 12, ky + 6), (kx + 12, ky), (6 + twitch * 0.3, -168), (-8 + twitch * 0.3, -166)], cc, 3.5))
+        o.append(leg(-66, -46, -122, dk) + leg(70, 44, -126, dk))       # chân xa (tối)
+        o.append(shape([(-116, -14), (-110, -58), (-50, -84), (40, -86), (106, -62), (120, -22), (70, 0), (-70, 0)], col))
+        o.append(blob([(-86, -50), (-30, -74), (40, -76), (94, -54), (40, -46), (-40, -44)], lt, 0.9))     # bụng ngửa lên
+        o.append(leg(-44, -26, -112, col) + leg(48, 26, -118, col))     # chân gần
+        for px in (-14, 0, 12, 24):                                     # bốn bàn chân chụm
+            o.append(lib.ell(px - 4 + twitch * 0.3, -176, 11, 9, _mix(col, "#000000", 0.12), 3))
+        for i, ry in enumerate((-160, -150)):   # dây thừng quấn bó cổ chân
+            o.append(stroke([(-24, ry + 4), (-6, ry - 3), (14, ry + 3), (34, ry - 3)], 6, "#9A7A44") + stroke([(-24, ry + 4), (34, ry - 3)], 1.5, None, 0.6))
+        o.append(stroke([(34, -154), (70, -176), (104, -170)], 4, "#9A7A44"))                                   # đầu dây thả lỏng
+        # đầu ngoẹo ngửa sang phải, mặt hướng về người xem/lão Hạc
+        o.append(lib.g(_dog_face(150, -78, col, dk, lt, mood, T, look), "rotate(-4 150 -50)"))
+        sx = -s if flip else s
+        return lib.g("".join(o), f"translate({x},{y}) scale({sx},{s})", op)
+    hx, hy = 104, -168
+    if pose == "eat": hx, hy = 140, -80
+    if pose == "sit": hx, hy = 72, -214
+    if pose == "lie": hx, hy = 118, -76
+    if mood in ("sad", "fear", "whimper") and pose in ("stand", "walk"): hy += 22   # cúi đầu
     # đuôi
-    tb = (-92, -132) if pose not in ("sit", "lie", "bound") else (-104, -40)
-    tail_up = mood != "sad"
-    tp = [tb, (tb[0] - 34, tb[1] - (40 if tail_up else -30)), (tb[0] - 14, tb[1] - (70 if tail_up else -60))]
-    o.append(f'<g transform="rotate({wag:.1f} {tb[0]} {tb[1]})">' + stroke(tp, 15, col) + stroke(tp, 4) + '</g>')
+    tb = (-92, -132) if pose not in ("sit", "lie") else (-104, -40)
+    up = {"wag": (40, 70), "slow": (30, 56), "down": (-34, -64), "tuck": (-10, -40)}[tailk]
+    tp = [tb, (tb[0] - 32, tb[1] - up[0]), (tb[0] - 12 + (30 if tailk == "tuck" else 0), tb[1] - up[1])]
+    o.append(f'<g transform="rotate({wag:.1f} {tb[0]} {tb[1]})">' + stroke(tp, 15, col) + stroke(tp, 3.5) + '</g>')
     # chân
-    if pose in ("stand", "eat"):
-        st = 10 * math.sin(T * 6) if mood == "happy" and pose == "stand" else 0
+    if pose in ("stand", "eat", "walk"):
+        st = 12 * math.sin(T * 7) if pose == "walk" or (mood == "happy" and pose == "stand") else 0
         for lx, far in ((-80, True), (44, True), (-56, False), (70, False)):
-            c2 = dk if far else col; d = (st if far else -st) * 0.4
+            c2 = dk if far else col; d = (st if far else -st) * 0.5
             o.append(shape([(lx - 13, -100), (lx + 12, -100), (lx + 7 + d, -12), (lx + 18 + d, -8), (lx + 18 + d, 2), (lx - 8 + d, 2), (lx - 7 + d, -12)], c2, 3.5))
     elif pose == "sit":
         o.append(shape([(-60, -110), (20, -96), (24, -10), (-74, -4), (-90, -50)], dk, 3.5))
-        for lx in (40, 66):
-            o.append(shape([(lx - 12, -120), (lx + 12, -120), (lx + 10, -8), (lx + 20, -6), (lx + 20, 2), (lx - 12, 2)], col, 3.5))
-    elif pose in ("lie", "bound"):
-        o.append(shape([(30, -26), (150, -22), (152, -6), (30, -6)], col, 3.5))
+        for lx in (44, 70):
+            o.append(shape([(lx - 12, -130), (lx + 12, -130), (lx + 9, -10), (lx + 20, -6), (lx + 20, 2), (lx - 12, 2)], col, 3.5))
+    elif pose == "lie":
+        o.append(shape([(40, -26), (170, -22), (172, -6), (40, -6)], col, 3.5))
     # thân
     if pose == "sit":
-        body = [(-90, -40), (-80, -120), (-10, -170), (60, -200), (96, -170), (80, -96), (30, -20)]
-    elif pose in ("lie", "bound"):
-        body = [(-120, -20), (-110, -76), (-20, -96), (80, -92), (120, -60), (100, -10), (0, -4)]
+        body = [(-90, -40), (-80, -120), (-10, -180), (60, -214), (100, -184), (84, -110), (34, -24)]
+    elif pose == "lie":
+        body = [(-120, -18), (-110, -72), (-20, -90), (80, -86), (120, -56), (100, -8), (0, -4)]
     else:
         body = [(-104, -118), (-80, -160), (0, -156), (70, -170), (104, -146), (92, -100), (54, -86), (-20, -92), (-92, -92)]
     o.append(shape(body, col))
     o.append(blob([(p[0] * 0.8, p[1] * 0.5 - 10) for p in body[-4:]], lt, 0.5))
-    if pose == "bound":   # dây trói ở chân, không đau đớn trực diện
-        for rx in (-40, 60, 120): o.append(stroke([(rx - 10, -50), (rx + 12, -2)], 5, "#8A6A3A"))
-    # đầu
-    sad = mood == "sad"
-    head = [(hx - 46, hy + 10), (hx - 40, hy - 30), (hx - 6, hy - 46), (hx + 30, hy - 34), (hx + 44, hy - 10), (hx + 78, hy + 2), (hx + 80, hy + 22), (hx + 40, hy + 34), (hx - 14, hy + 40)]
-    # tai (rủ khi buồn)
-    ea = 34 if sad else 0
-    for ex0, cc in ((hx - 30, dk), (hx - 2, col)):
-        o.append(f'<g transform="rotate({ea} {ex0} {hy - 30})">' + shape([(ex0 - 14, hy - 30), (ex0 - 2, hy - 86), (ex0 + 18, hy - 34)], cc, 3.5) + '</g>')
-    o.append(shape(head, col))
-    o.append(blob([(hx + 36, hy + 6), (hx + 76, hy + 8), (hx + 72, hy + 26), (hx + 30, hy + 30)], lt, 0.8))   # mõm sáng
-    o.append(lib.ell(hx + 78, hy + 6, 9, 7, lib.INK, 0))                                                    # mũi
-    o.append(stroke([(hx + 74, hy + 22), (hx + 56, hy + 28), (hx + 40, hy + 24)], 3))                       # miệng
-    if mood == "happy" and pose != "eat":
-        o.append(shape([(hx + 50, hy + 26), (hx + 64, hy + 26), (hx + 60, hy + 46), (hx + 52, hy + 44)], "#D86A6A", 2.5))  # lưỡi
-    # mắt kiểu B
-    ex, ey = hx + 12, hy - 10
-    if getattr(lib, "STILL", False) or math.sin(T * 1.7 + x * 0.01) < 0.96:
-        o.append(lib.ell(ex, ey, 9, 10, "#F8F2E6", 0) + lib.circ(ex + 2, ey + 1, 6, lib.INK, 0) + lib.circ(ex + 4, ey - 2, 2, "#FFFFFF", 0))
-    else:
-        o.append(stroke([(ex - 8, ey + 2), (ex + 8, ey + 2)], 3))
-    if sad: o.append(stroke([(ex - 12, ey - 20), (ex + 10, ey - 12)], 3))
-    o.append(f'<path d="M{ex-9},{ey-1} A9,10 0 0 1 {ex+9},{ey-1}" fill="none" stroke="{lib.INK}" stroke-width="3"/>')
+    if mood in ("fear", "whimper") and pose in ("stand", "sit"):   # run rẩy
+        o = [f'<g transform="translate({1.5 * math.sin(T * 40):.1f},0)">' + "".join(o) + '</g>']
+    o.append(_dog_face(hx, hy, col, dk, lt, mood, T, look))
     sx = -s if flip else s
     br = 1 + 0.015 * math.sin(T * (3 if mood == "happy" else 1.4))
     return lib.g("".join(o), f"translate({x},{y}) scale({sx},{s * br})", op)

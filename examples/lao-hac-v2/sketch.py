@@ -14,12 +14,30 @@ def CAST():
     return o
 
 def DOG():
-    """Các tư thế của cậu Vàng: đứng vẫy đuôi, cúi ăn, ngồi, nằm buồn, bị trói (không đau đớn trực diện)."""
-    o = lib.rect(0, 0, 1280, 720, "#E9DFC8") + lib.rect(0, 520, 1280, 200, "#D6C8A8")
-    for x, p, m, n in [(150, "stand", "happy", "vẫy đuôi"), (400, "eat", "calm", "ăn cơm"), (640, "sit", "calm", "ngồi nghe"), (880, "lie", "sad", "buồn"), (1120, "bound", "sad", "bị trói")]:
-        o += M.cho(x, 520, 0.8, pose=p, mood=m) + label(x + 20, 580, n, 20)
-    return o + label(640, 60, "Cậu Vàng", 28)
+    """Cậu Vàng: 8 biểu cảm khuôn mặt (cận) + các tư thế, trong đó bị trói = nằm ngửa, bốn chân chụm lên trời."""
+    o = lib.rect(0, 0, 1280, 720, "#E9DFC8") + lib.rect(0, 640, 1280, 80, "#D6C8A8")
+    moods = [("happy", "mừng rỡ"), ("love", "trìu mến"), ("curious", "tò mò"), ("calm", "bình thản"),
+             ("sad", "buồn"), ("whimper", "ư ử, rưng rưng"), ("fear", "sợ hãi"), ("sleep", "ngủ")]
+    for i, (m, n) in enumerate(moods):
+        x = 120 + (i % 4) * 300; y = 150 + (i // 4) * 230
+        o += lib.circ(x + 20, y + 10, 96, "#F4EEDE", 3) + M.cho(x, y + 10, 0.95, mood=m, pose="head") + label(x + 20, y + 120, n, 20)
+    o += M.cho(220, 700, 0.5, pose="stand", mood="happy") + M.cho(470, 700, 0.5, pose="eat", mood="calm") + M.cho(700, 700, 0.5, pose="sit", mood="love")
+    o += M.cho(1030, 700, 0.62, pose="bound", mood="whimper") + label(1030, 700, "bị trói: nằm ngửa", 18)
+    return o + label(640, 34, "Cậu Vàng · biểu cảm qua khuôn mặt", 24)
 
+def DOG_TROI():
+    """Cận cảnh hồi tưởng: cậu Vàng nằm ngửa, bốn chân chụm lên trời bị trói, đầu ngoẹo nhìn lão Hạc, mắt rưng rưng ư ử."""
+    lib.SCENE = "T"; TOD_MAP["T"] = "dusk"
+    return (bg_lang("dusk", house_x=300, house_s=0.8) + M.cho(780, 650, 1.0, pose="bound", mood="whimper", look=-0.6)
+            + figure(1120, 700, 0.85, "lao", "sad", "stand", flip=True, nod=10) + label(640, 50, "Hồi tưởng", 24))
+
+def GIAO():
+    """Ông giáo trung niên: trán hói, tóc điểm bạc, ria mép, nếp nhăn, lưng hơi còng; đứng cạnh lão Hạc để so dáng."""
+    o = lib.rect(0, 0, 1280, 720, "#E9DFC8") + lib.rect(0, 600, 1280, 120, "#D6C8A8")
+    o += figure(380, 640, 1.0, "giao", "calm", "stand") + figure(640, 640, 1.0, "giao", "worry", "stand", flip=True)
+    o += figure(900, 640, 1.0, "lao", "calm", "stand", flip=True)
+    o += figure(1150, 900, 1.05, "giao", "think", "bust", flip=True)
+    return o + label(640, 40, "Ông giáo (già hơn)", 24)
 def A_cho_an():
     """Chiều, trước hiên nhà tranh: lão Hạc ngồi xổm gắp thức ăn cho cậu Vàng ăn trong bát; mảnh vườn phía sau."""
     lib.SCENE = "A"; TOD_MAP["A"] = "dusk"
@@ -60,4 +78,4 @@ def E_bep():
             + figure(640, 660, 0.9, "bagiao", "angry", "squat", flip=True, arms=[(30, 40, 120, 120, "open")])
             + lib.rect(960, 160, 220, 420, "#14141C", 4) + figure(1040, 690, 0.95, "giao", "sad", "stand", flip=True))
 
-K = {"0_nhan_vat": CAST, "0b_cau_vang": DOG, "A_cho_an": A_cho_an, "B_khoc": B_khoc, "C_gui_gam": C_gui_gam, "D_binh_tu": D_binh_tu, "E_bep": E_bep}
+K = {"0_nhan_vat": CAST, "0b_cau_vang": DOG, "0c_cau_vang_troi": DOG_TROI, "0d_ong_giao": GIAO, "A_cho_an": A_cho_an, "B_khoc": B_khoc, "C_gui_gam": C_gui_gam, "D_binh_tu": D_binh_tu, "E_bep": E_bep}
