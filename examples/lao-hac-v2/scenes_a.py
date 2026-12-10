@@ -21,7 +21,7 @@ def ban_tho(x, y):
 def mam_cau(x, y):
     o = lib.ell(x, y, 120, 26, "#9A3A2A", 3) + "".join(lib.circ(x - 70 + i * 26, y - 16 - (i % 2) * 8, 13, "#6A8A3A", 2.5) for i in range(6))
     o += SH([(x + 150, y + 20), (x + 140, y - 60), (x + 160, y - 90), (x + 200, y - 90), (x + 220, y - 60), (x + 210, y + 20)], "#8A6A4A", 3) + text(x + 180, y - 30, "rượu", 15, "#F4EAD6", bold=True)
-    o += coins(x - 200, y + 20, 8) + coins(x - 150, y + 20, 6) + text(x - 175, y + 50, "100 đồng", 16, INK, bold=True)
+    o += coins(x - 200, y + 20, 8) + coins(x - 150, y + 20, 6) + text(x - 175, y - 100, "100 đồng", 16, INK, bold=True)
     return o
 def long_(x, y, col="#B8302A"):   # lọng che đám rước
     return ST([(x, y), (x, y - 220)], 5, "#6A4A2A") + SH([(x - 70, y - 200), (x, y - 250), (x + 70, y - 200)], col, 3) + "".join(ST([(x - 60 + i * 30, y - 202), (x - 60 + i * 30, y - 184)], 3, "#E8C050") for i in range(5))
@@ -84,8 +84,8 @@ PLAN = [
          + figure(900, 700, 0.75, "xien", "suspect", "stand", flip=True) + figure(1020, 700, 0.72, "danba", "worry", "stand", flip=True)
          + text(640, 140, "?", 90, "#F2E4B0", bold=True)),
 (6, 6, "Trung", "Hai người biết: Binh Tư (kẻ trộm) và ông giáo (sát vách), cùng nhìn về nhà lão Hạc", "night",
- lambda: bg_lang(None, house_x=640, house_s=0.7, lit=True) + figure(240, 700, 0.9, "binhtu", "suspect", "stand") + label(240, 690, "kẻ trộm", 20)
-         + figure(1040, 700, 0.9, "giao", "sad", "stand", flip=True) + label(1040, 690, "ông giáo", 20)),
+ lambda: bg_lang(None, house_x=640, house_s=0.7, lit=True) + figure(240, 700, 0.9, "binhtu", "suspect", "stand") + label(240, 230, "kẻ trộm", 20)
+         + figure(1040, 700, 0.9, "giao", "sad", "stand", flip=True) + label(1040, 230, "ông giáo", 20)),
 (7, 8, "Trung", "Một bên vườn và 30 đồng, một bên gói bả; câu hỏi lớn", "day",
  lambda: sky_v("dusk") + ground(520, tod="dusk") + vuon(560, "dusk") + goi_vai(340, 470, 1.5) + label(340, 360, "có tiền, có đất", 24)
          + SH([(900, 470), (980, 466), (984, 520), (904, 524)], "#E2D6B4", 4) + label(940, 380, "gói bả", 24)
@@ -96,7 +96,7 @@ PLAN = [
          + text(770, 360, "LÃO HẠC", 40, INK, bold=True) + text(770, 420, "Nam Cao", 26, "#6A3A2A") + figure(1040, 690, 0.6, "lao", "calm", "stand", flip=True)),
 (11, 11, "Toàn", "Đồng chiêm trũng ngập nước, lũy tre; nhãn: làng Đại Hoàng, Lý Nhân, Hà Nam", "day",
  lambda: sky_v() + tre(200, 420, 260) + tre(1100, 420, 240) + ground(420) + "".join(ao(160 + i * 320, 560 + (i % 2) * 60, 360) for i in range(4))
-         + label(640, 80, "Làng Đại Hoàng · phủ Lý Nhân · Hà Nam", 28) + label(640, 680, "đồng chiêm trũng, quanh năm nghèo đói", 22)),
+         + label(640, 80, "Làng Đại Hoàng · phủ Lý Nhân · Hà Nam", 28) + label(640, 140, "đồng chiêm trũng, quanh năm nghèo đói", 22)),
 (12, 12, "Trung", "Gia đình nông dân: bố mẹ già nhìn người con trai được cho ăn học, ôm chồng sách", "day",
  lambda: bg_lang(None, house_x=980, house_s=0.8) + figure(300, 700, 0.85, "danong", "smile", "stand") + figure(430, 700, 0.8, "danba", "smile", "stand")
          + figure(660, 700, 0.85, "namcao", "focus", "stand", flip=True, arms=[(30, 40, 90, 100, "book")]) + label(640, 60, "người duy nhất được ăn học", 24)),
@@ -107,7 +107,7 @@ PLAN = [
  lambda: interior("day") + lib.rect(160, 120, 440, 240, "#2E3A30", 6) + text(380, 250, "Bài học", 30, "#E8E4D8")
          + figure(700, 700, 0.9, "namcao", "talk" if tt() < 4 else "sad", "stand", flip=True, arms=[(30, 40, 110, 40, "point")])
          + "".join(figure(920 + i * 110, 700, 0.55, "cobe", "focus", "sit", flip=True) for i in range(3))
-         + (lib.rect(0, 0, 1280, 720, "#000000", 0, 0.35) + label(640, 360, "TRƯỜNG ĐÓNG CỬA", 44, "#E8DCC0", "#7A1E1E") if tt() > 4 else "")),
+         + (lib.rect(0, 0, 1280, 720, "#000000", 0, 0.35) + label(500, 470, "TRƯỜNG ĐÓNG CỬA", 44, "#E8DCC0", "#7A1E1E") if tt() > 4 else "")),
 (17, 18, "Toàn", "Cổng làng Vũ Đại, lũy tre; lão Hạc đi trên đường làng", "day",
  lambda: bg_lang(None, house_x=None) + cong_lang(640, 560) + road() + figure(760 + tt() * 15, 700, 0.6, "lao", "calm", "stand")),
 (19, 19, "Trung", "Cuốn truyện ngắn Lão Hạc trên bàn, đèn dầu; nhãn 1943", "night",
@@ -313,7 +313,7 @@ PLAN = [
  lambda: interior("dusk") + lib.rect(460, 500, 760, 26, "#6A4A2E", 4) + lib.rect(600, 400, 140, 100, "#F4F0E4", 3) + text(670, 440, "văn tự", 18, INK, bold=True) + goi_vai(920, 500, 1.3)),
 (147, 150, "Trung", "Người dẫn chuyện; bàn cờ đã xếp xong: vườn cho con, tiền ma chay, không nợ ai", "dusk",
  lambda: interior("dusk") + "".join(lib.rect(520 + (i % 6) * 100, 200 + (i // 6) * 100, 100, 100, "#C8A868" if (i + i // 6) % 2 else "#6A4A2E", 0) for i in range(18))
-         + label(670, 250, "vườn cho con", 18) + label(870, 350, "tiền ma chay", 18) + label(970, 450, "không phiền ai", 18) + label(840, 600, "thu dọn cuộc đời cho gọn gàng", 22)),
+         + label(670, 250, "vườn cho con", 18) + label(870, 350, "tiền ma chay", 18) + label(970, 450, "không phiền ai", 18) + label(840, 540, "thu dọn cuộc đời cho gọn gàng", 22)),
 (151, 152, "Trung", "Người dẫn chuyện; ông giáo cầm gói tiền không nhận ra; sự thật giấu ngay trước mắt", "dusk",
  lambda: interior("dusk") + figure(840, 700, 1.0, "giao", "calm", "stand", flip=True, arms=[(30, 40, 120, 90, "bundle")]) + fog(500, 200, 700, 300, 0.6, tt() * 6) + label(800, 80, "giấu ngay trước mắt", 26)),
 # 16 Va li sách
@@ -392,7 +392,7 @@ PLAN = [
          + figure(900, 700, 0.8, "xien", "suspect", "stand", flip=True) + figure(1020, 700, 0.75, "danba", "worry", "stand", flip=True) + text(640, 140, "?", 90, "#F2E4B0", bold=True)),
 (207, 208, "Trung", "Ông giáo và Binh Tư nhìn nhau; gói bả trên đất", "night",
  lambda: bg_lang(None, house_x=640, house_s=0.8) + figure(360, 700, 0.95, "giao", "sad", "stand") + figure(920, 700, 0.95, "binhtu", "shock", "stand", flip=True)
-         + SH([(620, 640), (660, 636), (662, 668), (622, 672)], "#E2D6B4", 3) + label(640, 600, "gói bả", 18)),
+         + SH([(620, 560), (660, 556), (662, 588), (622, 592)], "#E2D6B4", 3) + label(640, 520, "gói bả", 18)),
 # 23 Đáng buồn theo một nghĩa khác
 (209, 211, "Trung", "Sáng sớm, ông giáo đứng trước nhà lão, nhớ lại: văn tự, gói tiền, bát rau má, những lần lão từ chối", "dawn",
  lambda: bg_lang(None, house_x=980, house_s=0.8) + fog(0, 420, 1280, 200, 0.6, tt() * 4) + figure(380, 700, 1.0, "giao", "sad", "stand", flip=False)

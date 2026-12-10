@@ -159,8 +159,14 @@ def flashlight(x, y, ang, length=900, s=1):
     px, py = -math.sin(a) * 160, math.cos(a) * 160
     return poly([(x, y), (x2 + px, y2 + py), (x2 - px, y2 - py)], "#F8EEB0", 0, 0.35)
 
+_LF = {}
+def _tw(t, size):
+    """Đo đúng bề rộng chữ (DejaVu Serif đậm) để hộp nhãn luôn bao trọn chữ."""
+    from PIL import ImageFont
+    if size not in _LF: _LF[size] = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", size)
+    return _LF[size].getlength(t)
 def label(x, y, t, size=32, bg="#E8DCC0", col=INK):
-    w = len(t) * size * 0.66 + 30
+    w = _tw(t, size) + size * 1.1
     return rect(x - w / 2, y - size * 0.8, w, size * 1.4, bg, 4) + text(x, y + size * 0.3, t, size, col, bold=True)
 
 def card(lines, c1="#1E2236", c2="#D02A3A", size=60, sub=None):

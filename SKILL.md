@@ -163,3 +163,8 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
   "kneel"/"squat" (quỳ một gối: chân trước dựng, gối sau chạm đất). Người mặc váy: váy phủ tới gối, cẳng chân trần + giày nữ;
   người mặc quần: hai ống quần rõ ràng. Tay khi ngồi/quỳ mặc định đặt lên đùi / đầu gối. Ghế tự vẽ kèm.
 - Cà vạt đa dạng: khai báo "tiec" trong MH; không khai báo thì lấy theo tên từ TIE_PAL. Người dẫn chuyện giữ cà vạt đỏ.
+
+## Chữ trong cảnh và phân cảnh theo câu (bài học Lão Hạc)
+- Chia cảnh THEO NỘI DUNG TỪNG CÂU lời dẫn, không chia đều: mỗi cảnh vẽ đúng điều câu đó nói (người dùng muốn khớp 100%). Viết PLAN (câu đầu, câu cuối, mô tả, giờ, hàm vẽ) rồi sinh shots.py từ PLAN.
+- Hộp nhãn (label) phải đo bề rộng chữ thật bằng PIL (DejaVuSerif-Bold) để bao trọn chữ; không ước lượng theo số ký tự.
+- Vùng phụ đề: y > 560 (trên khung 1280x720) dành cho sub — không đặt chữ/nhãn của cảnh ở đó; kiểm tra tự động bằng cách quét <text y> của mọi cảnh trước khi dựng. Nhãn không được che mặt nhân vật.
