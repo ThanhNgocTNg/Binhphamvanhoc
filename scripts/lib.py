@@ -186,6 +186,8 @@ WHO = {
     "thulon": dict(skin="#D6A478", dark="#BA8A5E", light="#EABE94", hair="long", female=True, shirt="#26241F", shirt2="#3A3630"),
     "langnu": dict(skin="#D0A078", dark="#B08058", light="#E4B890", hair="bun", female=True, wrinkle=True, shirt="#7A5A44", shirt2="#8A6A54"),
     "langnam": dict(skin="#BE8C60", dark="#9E6E46", light="#D2A47A", hair="short", stubble=True, shirt="#6A6A5E", shirt2="#7A7A6E"),
+    "ongsau_cu": dict(skin="#C0926A", dark="#A07450", light="#D8AA80", hair="short", shirt="#26241F", shirt2="#3A3630"),
+    "bacba_tre": dict(skin="#C08E62", dark="#A0724A", light="#D6A67C", hair="short", mustache=True, mc="#2A2420", shirt="#5A4A38", shirt2="#6A5A48"),
     "nv2": dict(skin="#E6C2A0", dark="#C69E7C", light="#F4D8BC", hair="slick", hc="#6A6660", glasses=True, mustache=True, tie=True, shirt="#5A4636", shirt2="#74604E"),
     "nv3": dict(skin="#F0CCAA", dark="#D0A886", light="#FADEC2", hair="bob", hc="#2A1E18", glasses=True, female=True, lipstick=True, shirt="#7A2E34", shirt2="#94464C", skirt="#2A2A30"),
     "nv4": dict(skin="#F2D0AE", dark="#D2AC8A", light="#FCE2C6", hair="long_low", hc="#3A2618", glasses=True, female=True, shirt="#C8B48A", shirt2="#DCCAA2", skirt="#3A3A40"),

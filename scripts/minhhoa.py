@@ -98,6 +98,8 @@ MH = {
     # ---- Chiếc lược ngà (Nam Bộ, kháng chiến) ----
     "ongsau":   dict(nose="thang", shape="vuong", build="slim", h=1.03, outfit="aocanh", coat="#26241F", pants="#26241F", hair="crew", barefoot=True, skin_leg="#B8865A", khanran=True),   # áo bà ba đen, khăn rằn, vết thẹo dài má phải
     "ongsau2":  dict(nose="thang", shape="vuong", build="thin", h=1.03, outfit="aocanh", coat="#3E4A34", pants="#26241F", hair="taibeo", barefoot=True, skin_leg="#B8865A", khanran=True),   # ở căn cứ: gầy hơn, mũ tai bèo
+    "ongsau_cu": dict(nose="thang", shape="vuong", build="slim", h=1.03, outfit="aocanh", coat="#26241F", pants="#26241F", hair="crew", barefoot=True, skin_leg="#B8865A", khanran=True),   # ông Sáu thời trẻ / trong ảnh: CHƯA có thẹo
+    "bacba_tre": dict(nose="to", shape="tron", build="stocky", h=0.97, outfit="aocanh", coat="#5A4A38", pants="#26241F", hair="crew", barefoot=True, skin_leg="#B8865A", khanran=True),
     "bethu":    dict(cheek="hong", nose="nho", shape="tron", build="thin", h=0.6, outfit="aocanh", coat="#D88A5A", pants="#22201E", hair="bob", fempants=True, barefoot=True, skin_leg="#DCA878"),   # 8 tuổi, tóc ngang vai, mắt to, bướng
     "mathu":    dict(nose="nho", shape="oval", build="slender", h=0.96, outfit="aocanh", coat="#4A5A6E", pants="#1E1C1A", hair="long_low", fempants=True, barefoot=True, skin_leg="#D6A47A"),
     "bacba":    dict(nose="to", shape="tron", build="stocky", h=0.97, outfit="aocanh", coat="#5A4A38", pants="#26241F", hair="receding", barefoot=True, skin_leg="#B8865A", khanran=True),   # người kể chuyện: đồng đội lớn tuổi, ria mép
@@ -457,7 +459,7 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
 # ---------------------------------------------------------------- TAY
 PROPS = ("pen", "notebook", "folder", "flashlight", "phone", "money", "envelope", "badge", "paper", "cup",
          "hoe", "broom", "incense", "bundle", "packet", "bowl", "chopsticks", "bindle", "rope", "book", "pipe",
-         "cane", "baby", "fan", "ledger", "non_rach", "comb", "ivory", "saw", "oar", "photo", "chopegg")
+         "cane", "baby", "fan", "ledger", "non_rach", "comb", "ivory", "saw", "oar", "photo", "chopegg", "ladle", "towel")
 
 def _prop(kind, x, y, a, P):
     """Đồ vật cầm trên tay. Trả về (phần nằm sau ngón tay, phần nằm trước)."""
@@ -586,6 +588,12 @@ def _prop(kind, x, y, a, P):
     if kind == "chopegg":    # đôi đũa gắp cái trứng cá vàng to
         b = stroke([P(0, -4), P(80, 6)], 3.5, "#8A6A3A") + stroke([P(0, 4), P(80, 12)], 3.5, "#8A6A3A") + lib.ell(*P(86, 9), 13, 9, "#E8B040", 2.5)
         return "", b
+    if kind == "ladle":      # cái vá dừa múc nước cơm
+        b = stroke([P(-10, -50), P(10, 40)], 6, "#8A6A3A") + shape([P(2, 36), P(30, 40), P(28, 64), P(0, 62)], "#6A4A2A", 3, off=False)
+        return "", b
+    if kind == "towel":      # chiếc khăn lau nước mắt
+        b = shape([(x - 10, y - 30), (x + 30, y - 34), (x + 34, y + 10), (x - 6, y + 14)], "#E8E2D2", 3, off=False)
+        return b, ""
     if kind == "pipe":       # điếu cày (tẩu tre)
         b = stroke([P(-10, -60), P(10, 80)], 10, "#A88A50") + shape([P(-6, 30), P(30, 26), P(30, 40), P(-6, 44)], "#6A5A3A", 2.5, off=False)
         return b, ""
