@@ -826,7 +826,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
             else:
                 lower.append(tube([(hip[0] - 8, hip_y), kB, fB], dk_p, lt * 2.1) + sole(fB, _mix(shoe, "#000000", 0.12)))
                 lower.append(tube([hip, kA, fA], pants, lt * 2.2) + sole(fA, shoe))
-            REST = ((kA[0] + 10, hip_y + 40), (kA[0] - 4, hip_y + 46))
+            REST = ((kA[0] + 10, hip_y + 40), (kA[0] - 18, hip_y + 44))   # tay xa đặt lùi sau đùi gần → bị thân, đùi che bớt
         elif pose == "sit_cross":   # ngồi xếp bằng trên chiếu/chõng (mặt ngồi tại y=0 của cảnh)
             hip_y = -22; top = hip_y - 172 * h; waist_y = hip_y - 34 * h
             hip = (-6, hip_y); kA = (82 * h, -26); kB = (-60 * h, -24)
@@ -916,7 +916,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
         fx, fy2 = (REST[1][0], REST[1][1]) if REST else (F[0] + 8 + B[3] * 0.2, sy + 1.76 * L)
         far = arm(F[0], F[1], fx, fy2 + 3 * math.sin(lib.T * 1.2 + 1), fc, w=cw * 0.95, skin=fs, L=L)
     br = 1 + 0.012 * math.sin(lib.T * 2.0 + lib._ph(x, y))
-    return lib.g(lo + far + up + near, f"translate({x},{y}) scale({f*s},{s*br})", op)
+    return lib.g(far + lo + up + near, f"translate({x},{y}) scale({f*s},{s*br})", op)
 
 # ---- lượt nói trong cảnh: đếm số nhân vật "chính" vẽ trong mỗi khung, chia lượt theo thời gian
 _TALK = [False]
