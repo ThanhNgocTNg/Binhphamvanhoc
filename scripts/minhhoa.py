@@ -81,6 +81,20 @@ MH = {
     "cogai":    dict(nose="nho", shape="oval", build="slender", h=0.95, outfit="aocanh", coat="#B06A4A", skirt="#1E1C1A", hair="long_low", longskirt=True, barefoot=True, skin_leg="#E2B48A"),
     "muc":      dict(nose="to", shape="vuong", build="broad", h=1.0, outfit="aocanh", coat="#4E5A4A", pants="#3A3A34", hair="khan_brown", barefoot=True, skin_leg="#B8865A"),
     "xien":     dict(nose="hech", shape="dai", build="thin", h=1.04, outfit="aocanh", coat="#5A4A5A", pants="#34303A", hair="spiky", barefoot=True, skin_leg="#C49264"),
+    # Tắt đèn (Ngô Tất Tố) — làng Đông Xá mùa sưu
+    "chidau":   dict(nose="nho", shape="oval", build="slender", h=0.97, outfit="aocanh", coat="#6E4A34", skirt="#1E1C1A", hair="moqua", longskirt=True, barefoot=True, skin_leg="#D8A878", patch="#86604A"),
+    "anhdau":   dict(nose="thang", shape="dai", build="thin", h=1.0, outfit="aocanh", coat="#5E5244", pants="#4A4034", hair="crew", stoop=10, barefoot=True, skin_leg="#C49266", patch="#7A6A56"),
+    "caity":    dict(nose="nho", shape="tron", build="thin", h=0.6, outfit="aocanh", coat="#8A6A50", skirt="#2A2622", hair="bob", barefoot=True, skin_leg="#DCAC80"),
+    "thangdan": dict(nose="nho", shape="tron", build="thin", h=0.5, outfit="aocanh", coat="#7A6A54", pants="#5A4A3A", hair="chom", barefoot=True, skin_leg="#D8A87C"),
+    "nghique":  dict(nose="to", shape="tron", build="fat", h=0.98, outfit="aodai", coat="#1E1C22", pants="#E8E2D2", hair="khanxep"),
+    "banghi":   dict(nose="tron", shape="tron", build="fat", h=0.92, outfit="aodai", coat="#7A3A4A", skirt="#1A1618", hair="khan_brown", longskirt=True),
+    "lytruong": dict(nose="hech", shape="vuong", build="average", h=0.98, outfit="aodai", coat="#4A3A26", pants="#E8E2D2", hair="khanxep"),
+    "caile":    dict(nose="hech", shape="dai", build="thin", h=0.94, outfit="uniform", coat="#2A3448", pants="#2A3448", hair="nondau"),
+    "nguoinha": dict(nose="to", shape="vuong", build="broad", h=1.02, outfit="aocanh", coat="#5A3A2A", pants="#2E2A24", hair="khan_brown", barefoot=True, skin_leg="#B8865A"),
+    "quanphu":  dict(nose="to", shape="tron", build="fat", h=1.0, outfit="aodai", coat="#3A2448", pants="#E8E2D2", hair="khanxep"),
+    "cuco":     dict(nose="to", shape="dai", build="thin", h=0.92, outfit="aodai", coat="#5A4A3A", pants="#E8E2D2", hair="khanxep", stoop=14),
+    "balao":    dict(nose="tron", shape="tron", build="thin", h=0.84, outfit="aocanh", coat="#6A5A4A", skirt="#22201E", hair="moqua", longskirt=True, barefoot=True, skin_leg="#C8A07A", stoop=14),
+    "ngotatto": dict(nose="thang", shape="dai", build="slim", h=1.0, outfit="aodai", coat="#2A2626", pants="#E8E2D2", hair="khanxep"),
     "danong":   dict(nose="tron", shape="vuong", build="average", h=0.98, outfit="aocanh", coat="#6A5E4A", pants="#4A4034", hair="khan_brown", barefoot=True, skin_leg="#C08C5E"),
     "danba":    dict(nose="nho", shape="tron", build="average", h=0.9, outfit="aocanh", coat="#7A5A44", skirt="#22201E", hair="moqua", longskirt=True, barefoot=True, skin_leg="#D2A27A"),
     "pholy":    dict(nose="to", shape="tron", build="fat", h=0.98, outfit="aocanh", coat="#1E1C22", pants="#E8E2D2", hair="khanxep", stoop=0),
@@ -164,6 +178,14 @@ def _hair(c, who, hair):
         out.append(shape([(-170, -100), (0, -128), (200, -104), (0, -76)], "#E4C05A"))
         out.append(shape([(-60, -110), (-40, -196), (90, -200), (112, -110)], "#E4C05A"))
         out.append(lib.rect(-60, -130, 172, 16, "#3C5AA8"))
+    elif hair == "nondau":   # nón dấu của lính lệ: nón chóp nhọn sơn đen, chóp đồng, quai cằm
+        out.append(shape([(-140, -88), (10, -214), (160, -92), (10, -74)], "#1E1C1A"))
+        out.append(stroke([(-110, -92), (10, -196), (130, -96)], 3, "#5A5048", 0.8))
+        out.append(shape([(0, -214), (10, -250), (20, -214)], "#C8A040", 3))
+        out.append(stroke([(-40, -84), (-60, 40), (-40, 120)], 2.5, "#3A2A1E", 0.9))
+    elif hair == "chom":     # đầu cạo trọc để chỏm (trẻ con)
+        out.append(shape([(-40, -128), (-10, -150), (24, -140), (20, -116), (-20, -114)], c.get("hc", "#1A1614")))
+        out.append(stroke([(-60, -120), (20, -160), (100, -110)], 2, "#8A6A50", 0.25))
     elif hair == "non":
         out.append(shape([(-150, -92), (20, -250), (180, -92), (20, -78)], "#D2AA52"))
     elif hair == "crown":
@@ -408,7 +430,8 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
 
 # ---------------------------------------------------------------- TAY
 PROPS = ("pen", "notebook", "folder", "flashlight", "phone", "money", "envelope", "badge", "paper", "cup",
-         "hoe", "broom", "incense", "bundle", "packet", "bowl", "chopsticks", "bindle", "rope", "book", "pipe")
+         "hoe", "broom", "incense", "bundle", "packet", "bowl", "chopsticks", "bindle", "rope", "book", "pipe",
+         "cane", "baby", "fan", "ledger", "non_rach")
 
 def _prop(kind, x, y, a, P):
     """Đồ vật cầm trên tay. Trả về (phần nằm sau ngón tay, phần nằm trước)."""
@@ -492,6 +515,25 @@ def _prop(kind, x, y, a, P):
         return b, ""
     if kind == "book":       # quyển sách đóng gáy
         b = shape([(x - 10, y - 70), (x + 44, y - 72), (x + 46, y + 4), (x - 8, y + 6)], "#6A3A2A", 3.5, off=False) + stroke([(x - 2, y - 70), (x - 2, y + 4)], 3, "#E8DCC0")
+        return b, ""
+    if kind == "cane":       # roi song: que mây dài, đầu hơi cong
+        sw = 6 * math.sin(lib.T * 2.4)
+        return "", stroke([(x - 20, y + 30), (x + 60 + sw, y - 120), (x + 76 + sw, y - 150)], 6, "#8A5A2A") + stroke([(x - 20, y + 30), (x + 76 + sw, y - 150)], 1.5, I, 0.4)
+    if kind == "baby":       # bế con: đứa bé quấn tã nằm trong khuỷu tay
+        b = shape([(x - 70, y - 30), (x - 20, y - 52), (x + 40, y - 40), (x + 52, y - 6), (x + 10, y + 14), (x - 60, y + 6)], "#C8B48A", 3.5, off=False)
+        b += lib.circ(x + 30, y - 34, 20, "#EAC09A", 3) + stroke([(x + 22, y - 36), (x + 28, y - 34)], 2) + stroke([(x + 34, y - 36), (x + 40, y - 34)], 2)
+        b += stroke([(x - 50, y - 20), (x + 6, y - 30)], 2, _mix("#C8B48A", "#000000", 0.3), 0.6)
+        return b, ""
+    if kind == "fan":        # quạt nan phe phẩy
+        a_ = 18 * math.sin(lib.T * 6)
+        b = f'<g transform="rotate({a_:.1f} {x} {y})">' + shape([(x, y), (x + 40, y - 70), (x + 70, y - 56), (x + 84, y - 24)], "#D8C08A", 3, off=False) + "".join(stroke([(x, y), (x + 40 + i * 12, y - 68 + i * 14)], 1.6, "#9A7A44") for i in range(4)) + '</g>'
+        return "", b
+    if kind == "ledger":     # sổ sưu bìa đỏ mở
+        b = shape([(x - 60, y - 50), (x + 60, y - 56), (x + 64, y + 10), (x - 56, y + 14)], "#F2ECDC", 3.5, off=False) + stroke([(x + 2, y - 54), (x + 4, y + 12)], 2.5, "#8A2A1E")
+        b += "".join(stroke([(x - 48, y - 36 + i * 12), (x - 8, y - 38 + i * 12)], 1.5, None, 0.5) + stroke([(x + 12, y - 38 + i * 12), (x + 52, y - 40 + i * 12)], 1.5, None, 0.5) for i in range(4))
+        return b, ""
+    if kind == "non_rach":   # cái nón mê rách
+        b = shape([(x - 60, y), (x, y - 50), (x + 60, y), (x + 20, y + 8), (x + 8, y - 6), (x - 6, y + 8)], "#C8A860", 3, off=False) + stroke([(x - 30, y - 20), (x + 20, y - 30)], 1.5, None, 0.5)
         return b, ""
     if kind == "pipe":       # điếu cày (tẩu tre)
         b = stroke([P(-10, -60), P(10, 80)], 10, "#A88A50") + shape([P(-6, 30), P(30, 26), P(30, 40), P(-6, 44)], "#6A5A3A", 2.5, off=False)
@@ -585,6 +627,7 @@ def _upper(c, m, who, fem, top, waist_y, B, k=1.0, pose="stand"):
     elif long_: hem = waist_y + H * 1.0
     elif of in ("blouson", "sailor", "blouse", "cardigan"): hem = waist_y + H * 0.14
     elif of == "aocanh": hem = waist_y + H * 0.24
+    elif of == "aodai": hem = waist_y + H * 0.66
     else: hem = waist_y + H * 0.3
     if pose == "sit" and long_: hem = waist_y + H * 0.35
     P = _torso(top, waist_y, hem, sh, wa, hip, belly, 1.08 if long_ else 1.0)
@@ -640,6 +683,12 @@ def _upper(c, m, who, fem, top, waist_y, B, k=1.0, pose="stand"):
     elif of == "turtleneck":
         out.append(shape([(-sh * 0.42, top + 6), (sh * 0.4, top + 4), (sh * 0.36, top - 26 * k), (-sh * 0.4, top - 24 * k)], _mix(coat, "#FFFFFF", 0.1), 4))
         for i in range(3): out.append(stroke([(-sh * 0.36, top - 18 * k + i * 9 * k), (sh * 0.32, top - 18 * k + i * 9 * k)], 2, None, 0.5))
+    elif of == "aodai":   # áo dài the: vạt cài chéo sang nách phải, khuy dọc vạt, tà dài quá gối
+        nk = _mix(coat, "#000000", 0.35)
+        out.append(stroke([(-sh * 0.3, top + 4), (-sh * 0.1, top + 24 * k), (sh * 0.16, top + 20 * k), (sh * 0.32, top + 2)], 3.5, nk))
+        out.append(stroke([(-sh * 0.04, top + 22 * k), (-sh * 0.42, top + 48 * k), (-sh * 0.6, top + 96 * k)], 3, nk))
+        for i in range(4): out.append(lib.circ(-sh * 0.04 - i * sh * 0.13, top + 26 * k + i * 18 * k, 3.4 * k, _mix(coat, "#FFFFFF", 0.4), 1.5))
+        out.append(stroke([(-hip * 0.1, waist_y + 20), (-hip * 0.14, hem - 6)], 2.5, nk, 0.6))
     elif of == "aocanh":
         nk = _mix(coat, "#000000", 0.3)
         out.append(stroke([(-sh * 0.34, top + 2), (-sh * 0.12, top + 22 * k), (sh * 0.12, top + 18 * k), (sh * 0.3, top)], 3.5, nk))
