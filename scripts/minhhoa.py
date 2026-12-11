@@ -640,7 +640,8 @@ def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877", kind="open", L=Non
             if kind == "flashlight":
                 ex, ey = P(78, 0); bx, by = P(720, 0); px, py = -sa * 150, ca * 150
                 beam = f'<path d="M{ex:.1f} {ey:.1f} L{bx+px:.1f} {by+py:.1f} L{bx-px:.1f} {by-py:.1f}Z" fill="#F8EEB0" opacity="0.3"/>'
-            return beam + out + back + fist + front
+            # bàn tay luôn nằm TRÊN đồ vật đang cầm: ngón tay quấn che lấp phần cán/thân đồ vật trong lòng bàn tay
+            return beam + out + back + front + fist
         if kind == "point":    # nắm tay, ngón trỏ chỉ
             out += shape([P(4, -11), P(22, -12), P(30, -4), P(28, 10), P(10, 12)], skin, 4, off=False)
             out += shape([P(24, -10), P(52, -9), P(54, -3), P(26, -2)], skin, 3.5, off=False)
