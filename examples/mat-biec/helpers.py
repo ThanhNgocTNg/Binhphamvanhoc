@@ -600,9 +600,11 @@ def hien_tro(tod="night"):
 def bai_co(tod="dusk"):
     """Bãi cỏ hoang ngoại ô, cây cầu đá xa xa, bờ sông."""
     o = sky_v(tod) + lib.rect(0, 420, 1280, 60, "#7A8A9A" if tod != "night" else "#1E2A36")
-    br = SH([(-220, 0), (-210, -60), (210, -60), (220, 0), (150, 0)] + [(150 - k * 30, -34 * math.sin(math.pi * k / 10)) for k in range(11)] + [(-150, 0)], "#9A948A", 3.5)
-    br += "".join(ST([(-200 + k * 40, -60), (-200 + k * 40, -48)], 2, None, 0.5) for k in range(11))
-    o += lib.g(br, "translate(1000,446) scale(0.8)")
+    # cầu đá vòm: mặt cầu, lan can, hai vòm cuốn
+    stone = "#9A948A" if tod != "night" else "#3A3A3E"
+    br = SH([(-240, -70), (240, -70), (240, 0), (150, 0)] + [(150 - k * 15, -50 * math.sin(math.pi * k / 10)) for k in range(11)] + [(0, 0)] + [(0 - k * 15, -50 * math.sin(math.pi * k / 10)) for k in range(11)] + [(-150, 0), (-240, 0)], stone, 3.5)
+    br += lib.rect(-240, -96, 480, 14, stone, 3) + "".join(lib.rect(-236 + k * 48, -96, 10, 28, stone, 2) for k in range(11)) + "".join(ST([(-240, -50 + k * 18), (240, -50 + k * 18)], 1.4, None, 0.35) for k in range(3))
+    o += lib.g(br, "translate(220,446) scale(0.7)")
     o += lib.rect(0, 470, 1280, 250, {"night": "#1E2A20", "dusk": "#6A6A3A"}.get(tod, "#7A9A4A"))
     o += "".join(ST([((i * 67) % 1280, 720 - (i * 31) % 220), ((i * 67) % 1280 + 6, 700 - (i * 31) % 220)], 2.5, "#4A5A2A", 0.7) for i in range(50))
     return o

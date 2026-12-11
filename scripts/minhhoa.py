@@ -118,6 +118,13 @@ MH = {
     "banoi":     dict(cheek="gaunt", nose="tron", shape="tron", build="thin", h=0.84, outfit="aocanh", coat="#6A5444", pants="#1E1C1A", hair="bun", fempants=True, barefoot=True, skin_leg="#C8A07A", stoop=12),   # bà nội Ngạn, nhai trầu
     "cothung":   dict(nose="nho", shape="oval", build="slender", h=0.94, outfit="aodai", coat="#7A5A8A", pants="#F2EEE6", hair="bun", fempants=True),
     "baco":      dict(cheek="ruddy", nose="tron", shape="tron", build="fat", h=0.92, outfit="aodai", coat="#A83A3A", pants="#1A1A1E", hair="bun", fempants=True),   # bà cô giàu có của Hà Lan
+    "halan_bau": dict(cheek="hong", nose="nho", shape="oval", build="average", h=0.95, outfit="blouse", coat="#E8D8C0", skirt="#5A5A6A", hair="long_low"),   # Hà Lan mặc áo bầu rộng
+    "dung_vo":   dict(nose="thang", shape="vuong", build="average", h=1.04, coat="#F2F0EA", pants="#F2F0EA", hair="bob"),   # Dũng tập võ
+    "bichhoang": dict(cheek="hong", nose="nho", shape="oval", build="slender", h=0.95, outfit="blouse", coat="#E8C040", skirt="#3A3A4A", hair="bob"),
+    "thayphu":   dict(nose="to", shape="dai", build="thin", h=0.92, coat="#D8D2C0", pants="#3A3A40", hair="receding", stoop=10),
+    "onghn":     dict(nose="tron", shape="vuong", build="thin", h=0.94, outfit="aocanh", coat="#8A7A5A", pants="#2A2826", hair="receding", barefoot=True, skin_leg="#C49A70"),   # ông ngoại Trà Long (ba Hà Lan)
+    "bahn":      dict(cheek="gaunt", nose="nho", shape="oval", build="thin", h=0.88, outfit="aocanh", coat="#5A6A7A", pants="#1E1C1A", hair="bun", fempants=True, barefoot=True, skin_leg="#D2A87E"),   # mẹ Hà Lan
+    "banamtu":   dict(cheek="gaunt", nose="tron", shape="tron", build="thin", h=0.84, outfit="aocanh", coat="#4A4A42", pants="#1E1C1A", hair="bun", fempants=True, stoop=14),   # bà cụ chủ nhà trọ
     "langnu":   dict(nose="tron", shape="tron", build="average", h=0.9, outfit="aocanh", coat="#7A5A44", pants="#1E1C1A", hair="bun", fempants=True, barefoot=True, skin_leg="#D2A27A"),   # bà con lối xóm Nam Bộ
     "langnam":  dict(nose="tron", shape="vuong", build="average", h=0.98, outfit="aocanh", coat="#6A6A5E", pants="#2A2824", hair="crew", barefoot=True, skin_leg="#C08C5E"),
     "danong":   dict(nose="tron", shape="vuong", build="average", h=0.98, outfit="aocanh", coat="#6A5E4A", pants="#4A4034", hair="khan_brown", barefoot=True, skin_leg="#C08C5E"),
@@ -477,7 +484,7 @@ def face(x, y, s=1, who="lao", expr="neutral", flip=False, nod=0, op=1):
 # ---------------------------------------------------------------- TAY
 PROPS = ("pen", "notebook", "folder", "flashlight", "phone", "money", "envelope", "badge", "paper", "cup",
          "hoe", "broom", "incense", "bundle", "packet", "bowl", "chopsticks", "bindle", "rope", "book", "pipe",
-         "cane", "baby", "fan", "ledger", "non_rach", "comb", "ivory", "saw", "oar", "photo", "chopegg", "ladle", "towel", "guitar", "valise", "rod", "simflower", "letter")
+         "cane", "baby", "fan", "ledger", "non_rach", "comb", "ivory", "saw", "oar", "photo", "chopegg", "ladle", "towel", "guitar", "valise", "rod", "simflower", "letter", "cup", "notebook")
 
 def _prop(kind, x, y, a, P):
     """Đồ vật cầm trên tay. Trả về (phần nằm sau ngón tay, phần nằm trước)."""
@@ -612,6 +619,13 @@ def _prop(kind, x, y, a, P):
         b += lib.circ(x - 120, y + 84, 18, "#3A2414", 2.5) + stroke([(x - 120, y + 84), (x + 40, y - 10)], 14, "#5A3A1E") + stroke([(x - 200, y + 100), (x + 44, y - 12)], 1.2, "#E8E2D2", 0.8)
         b += shape([(x + 30, y - 14), (x + 70, y - 34), (x + 76, y - 20), (x + 40, y)], "#3A2414", 3, off=False)
         return b, ""
+    if kind == "cup":        # ly nước sóng sánh
+        sl = 3 * math.sin(lib.T * 5)
+        b = shape([(x - 4, y - 46), (x + 34, y - 46), (x + 30, y + 4), (x, y + 4)], "#E8F0F4", 3, off=False) + lib.ell(x + 15, y - 30 + sl, 15, 4, "#8AB8D0", 0)
+        return b, ""
+    if kind == "notebook":   # cuốn sổ tay chép thơ, mở
+        b = shape([(x - 30, y - 40), (x + 40, y - 46), (x + 44, y + 6), (x - 26, y + 10)], "#F2ECDC", 3, off=False) + "".join(stroke([(x - 20, y - 30 + k * 8), (x + 34, y - 34 + k * 8)], 1.4, I, 0.5) for k in range(5))
+        return b, ""
     if kind == "valise":     # va li da xách tay
         b = stroke([P(10, 0), P(10, 26)], 6, "#4A3420") + shape([(x - 60, y + 20), (x + 60, y + 20), (x + 64, y + 110), (x - 64, y + 110)], "#7A5A3A", 4, off=False)
         b += stroke([(x - 60, y + 50), (x + 62, y + 50)], 2.5, "#4A3420") + lib.rect(x - 8, y + 44, 16, 12, "#C8A84A", 2)
@@ -694,7 +708,7 @@ def arm(x1, y1, x2, y2, col, w=34, hand=True, skin="#D9A877", kind="open", L=Non
     return out
 
 # ---------------------------------------------------------------- THÂN
-FEMALE = ("bagiao", "cogai", "bahac", "dan2", "thino", "baco", "baba", "phodoan", "bavanminh", "tuyet", "dam", "chidau", "caity", "banghi", "balao", "bethu", "mathu", "bangoai", "thulon", "langnu", "halan_nho", "halan", "halan_lon", "tralong_nho", "tralong", "banoi", "cothung", "baco")
+FEMALE = ("bagiao", "cogai", "bahac", "dan2", "thino", "baco", "baba", "phodoan", "bavanminh", "tuyet", "dam", "chidau", "caity", "banghi", "balao", "bethu", "mathu", "bangoai", "thulon", "langnu", "halan_nho", "halan", "halan_lon", "tralong_nho", "tralong", "banoi", "cothung", "baco", "halan_bau", "bichhoang", "bahn", "banamtu")
 _CLIP = [0]
 # màu cà vạt đa dạng: nhân vật không khai báo "tiec" sẽ lấy theo tên từ bảng này
 TIE_PAL = ["#2E4A7A", "#3A6A4A", "#7A5A2A", "#5A3A6A", "#2A6A6A", "#8A3A5A", "#4A4A6A", "#9A6A2A", "#6A2A3A", "#3A5A7A"]
