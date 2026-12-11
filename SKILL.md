@@ -180,6 +180,9 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 ## Tư thế và bối cảnh phải thật
 
 - Đồ vật chuyển động (cưa, mài, khuấy...) thì cả bàn tay phải chuyển động theo: animate tọa độ bàn tay trong arms của cảnh (vd. x = 150 + 12*sin(tt()*9)), không lắc riêng đồ vật trong khi tay đứng yên.
+- Nằm trên sập/giường: hình lie trải từ x-360*s tới x (đầu bên trái) → đặt x = tâm_sập + 175*s, y = mặt sập; cả người phải nằm gọn trên mặt sập.
+- Ôm đàn ghi ta: dùng helper guitar() đặt thân đàn trên đùi, tay xa bấm cần đàn, tay gần khai báo "none" rồi vẽ bằng M.near_arm() đè lên thân đàn. Cần câu/đồ dài chĩa ra khoảng trống, không xuyên qua người khác.
+- Chở xe máy: vẽ xe trước, người lái sit_bench ngồi đúng yên, tay gần vẽ bằng M.near_arm() nắm đúng ghi đông; người ngồi sau vịn eo người lái.
 - Đếm tay: mỗi người đúng hai tay. Khi bế/ôm người khác mà cần vẽ một tay đè lên người kia, khai báo tay đó kind "none" trong arms rồi vẽ riêng bằng M.arm sau người được bế — không vẽ thêm tay thứ ba.
 
 - Cầm nắm đồ vật: bàn tay luôn vẽ SAU CÙNG, đè lên đồ vật (ngón tay quấn che phần cán/thân nằm trong lòng bàn tay); không để đồ vật đè lên bàn tay. (bài học Tắt đèn)

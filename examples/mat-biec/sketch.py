@@ -31,13 +31,17 @@ def A_dasim():
 def B_banoi():
     """Ngạn nhỏ mếu máo chạy đến bên bà nội nằm trên sập nhai trầu, phe phẩy quạt mo cau."""
     lib.SCENE = "B"; TOD_MAP["B"] = "day"
-    return (trong_nha_tranh("day", door=True, bep_=False) + sap(560, 690, 420) + figure(560, 612, 0.82, "banoi", "smile", "lie", arms=[(30, 40, 110, 70, "fan")])
+    return (trong_nha_tranh("day", door=True, bep_=False) + sap(520, 690, 460) + figure(700, 624, 0.82, "banoi", "smile", "lie", arms=[(30, 40, 110, 70, "fan"), (40, 40, 20, 160, "open")])
             + figure(860, 700, 0.62, "ngan_nho", "cry", "stand", flip=True))
 
 def C_dan():
-    """Đêm ở phố: Ngạn ôm đàn ghi ta ngồi trước hiên nhà trọ, gảy đàn."""
+    """Đêm ở phố: Ngạn ngồi xếp bằng trước hiên nhà trọ, cây đàn đặt trên đùi; tay xa bấm phím, tay gần gảy dây (vẽ đè lên thân đàn)."""
     lib.SCENE = "C"; TOD_MAP["C"] = "night"
-    return hien_tro("night") + figure(560, 600, 0.95, "ngan", "sad", "sit_cross", arms=[(30, 40, 150, 120 + 6 * math.sin(tt() * 8), "open"), (40, 40, 210, 70, "guitar")])
+    x, y, s = 560, 600, 0.95
+    g, (nx, ny), (sx, sy) = guitar(x + 40 * s, y - 60 * s, s, -16)
+    top = y - 193.6 * s
+    return (hien_tro("night") + figure(x, y, s, "ngan", "sad", "sit_cross", arms=[(30, 40, 0, 0, "none"), (40, 40, (nx - x) / s, (ny - top) / s, "open")])
+            + g + M.near_arm(sx - 10, sy + 4 * math.sin(tt() * 8)))
 
 def D_truongnu():
     """Cổng trường Nữ: Hà Lan áo dài trắng dắt xe đạp ra; Ngạn đứng lóng ngóng bên xe đạp phía xa."""
@@ -46,10 +50,12 @@ def D_truongnu():
             + xe_dap(1040, 690, 0.8, flip=True) + figure(1120, 690, 0.95, "ngan", "worry", "stand", flip=True))
 
 def E_dung():
-    """Dũng chở Hà Lan trên chiếc Yamaha phóng qua phố; Ngạn đứng bên vỉa hè nhìn theo."""
+    """Dũng chở Hà Lan trên chiếc Yamaha qua phố đêm: Dũng cầm ghi đông, Hà Lan ngồi sau vịn eo Dũng; Ngạn đứng bên vỉa hè nhìn theo."""
     lib.SCENE = "E"; TOD_MAP["E"] = "night"
-    return (pho("night") + figure(220, 600, 0.95, "ngan", "sad", "stand")
-            + xe_may(760, 700, 1.1, flip=True) + figure(700, 646, 0.9, "dung", "sly", "sit_bench", flip=True, arms=[(30, 40, 150, 70, "fist")]) + figure(830, 646, 0.88, "halan", "smile", "sit_bench", flip=True, arms=[(30, 40, 80, 120, "open")]))
+    bx, by, bs = 820, 700, 1.25
+    return (pho("night") + figure(220, 600, 0.95, "ngan", "sad", "stand") + xe_may(bx, by, bs, flip=True)
+            + figure(bx - 30, by - 70, 0.9, "dung", "sly", "sit_bench", flip=True, arms=[(30, 40, 0, 0, "none"), (40, 40, 150, 80, "fist")]) + M.near_arm(bx - 110 * bs, by - 200 * bs, "fist")
+            + figure(bx + 110, by - 66, 0.86, "halan", "smile", "sit_bench", flip=True, arms=[(30, 40, 90, 110, "open")]))
 
 def F_baico():
     """Chiều tà ở bãi cỏ ngoại ô gần cầu đá: Ngạn lao vào Dũng (không máu)."""
@@ -71,7 +77,7 @@ def I_suoi():
     """Mùa hè: Ngạn và Trà Long thiếu nữ ngồi bên bờ suối Lá câu cá, cánh hoa trôi."""
     lib.SCENE = "I"; TOD_MAP["I"] = "day"
     return (sky_v("day") + lib.rect(0, 360, 1280, 360, "#8AA05A") + bui_sim(120, 420, 0.6) + bui_sim(1180, 430, 0.6) + suoi(590, "day")
-            + figure(460, 590, 0.9, "ngan_lon", "calm", "sit_cross", arms=[(30, 40, 140, 100, "rod")]) + figure(700, 590, 0.86, "tralong", "smile", "sit_cross", flip=True)
+            + figure(400, 590, 0.86, "tralong", "smile", "sit_cross") + figure(620, 590, 0.9, "ngan_lon", "calm", "sit_cross", arms=[(30, 40, 150, 90, "rod")])
             + "".join(lib.ell(300 + k * 170 + (tt() * 20) % 80, 640 + (k % 2) * 30, 7, 4, "#E0A8D8", 1.5) for k in range(5)))
 
 def J_tangda():

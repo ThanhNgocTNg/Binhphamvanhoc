@@ -606,3 +606,15 @@ def bai_co(tod="dusk"):
     o += lib.rect(0, 470, 1280, 250, {"night": "#1E2A20", "dusk": "#6A6A3A"}.get(tod, "#7A9A4A"))
     o += "".join(ST([((i * 67) % 1280, 720 - (i * 31) % 220), ((i * 67) % 1280 + 6, 700 - (i * 31) % 220)], 2.5, "#4A5A2A", 0.7) for i in range(50))
     return o
+def guitar(cx, cy, s=1.0, ang=-18):
+    """Cây đàn ghi ta đặt trên đùi: thân đàn tâm (cx, cy), cần đàn chĩa về phía trước (+x) chếch lên ang độ.
+    Trả về (svg, (x_cần, y_cần), (x_dây, y_dây)) để đặt tay bấm phím và tay gảy đàn."""
+    a = math.radians(ang); L = 250
+    body = SH([(-95, -10), (-70, -58), (-20, -52), (0, -34), (30, -46), (78, -30), (88, 14), (60, 50), (10, 40), (-30, 58), (-86, 44)], "#B87A3A", 4)
+    body += lib.circ(10, -2, 16, "#3A2414", 2.5) + SH([(-60, 10), (-40, 8), (-40, 22), (-60, 24)], "#3A2414", 2)
+    neck = SH([(70, -10), (L, -9), (L, 7), (70, 8)], "#5A3A1E", 3) + SH([(L - 4, -14), (L + 44, -18), (L + 46, 14), (L - 4, 12)], "#3A2414", 3)
+    strings = "".join(ST([(-52, 12 + k * 3 - 6), (L + 30, -2 + k * 3 - 6)], 0.9, "#ECE6D8", 0.8) for k in range(4))
+    g = lib.g(body + neck + strings, f"translate({cx},{cy}) rotate({ang}) scale({s})")
+    nx, ny = cx + (L - 30) * s * math.cos(a), cy + (L - 30) * s * math.sin(a)
+    sx, sy = cx + 6 * s * math.cos(a) + 0, cy + 6 * s * math.sin(a) - 2 * s
+    return g, (nx, ny), (sx, sy)

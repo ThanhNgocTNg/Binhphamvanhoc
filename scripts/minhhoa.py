@@ -827,6 +827,10 @@ def _legs(m, fem, of, hip_y, B, pants, shoe, skirt):
             out.append(shape([(xx - lt - 30, -14), (xx + lt * 0.8, -20), (xx + lt, 2), (xx - lt - 28, 4)], shoe, 4))
     return out, False
 
+LAST = {}   # thông tin hình vừa vẽ: vai, màu áo, da (dùng khi vẽ tay đè lên đồ vật/người khác)
+def near_arm(hx, hy, kind="open"):
+    """Vẽ tay GẦN của hình vừa vẽ (đã khai báo kind 'none') tới điểm màn hình (hx, hy), ở lớp trên cùng."""
+    d = LAST; return arm(d['N'][0], d['N'][1], hx, hy, d['coat'], w=d['cw'], skin=d['skin'], kind=kind)
 def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=None, op=1, nod=0):
     if pose == "lie":   # NẰM NGỬA THẬT: đầu về trái (flip → đầu về phải), mặt nhìn lên, lưng sát mặt nằm tại y
         mm = MH.get(who, {}); B_ = BUILD[mm.get("build", "average")]; back = B_[0] * 0.62 + 8
@@ -1014,6 +1018,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
         fx, fy2 = (REST[1][0], REST[1][1]) if REST else (F[0] + 8 + B[3] * 0.2, sy + 1.76 * L)
         far = arm(F[0], F[1], fx, fy2 + 3 * math.sin(lib.T * 1.2 + 1), fc, w=cw * 0.95, skin=fs, L=L)
     br = 1 + 0.012 * math.sin(lib.T * 2.0 + lib._ph(x, y))
+    LAST.update(N=(x + f * s * N[0], y + s * br * N[1]), F=(x + f * s * F[0], y + s * br * F[1]), top=y + s * br * top, s=s, f=f, x=x, y=y, coat=coat, fc=fc, skin=sk, cw=cw * s)   # vai gần/xa (tọa độ màn hình) để vẽ riêng tay ở lớp trên
     return lib.g(far + lo + up + near, f"translate({x},{y}) scale({f*s},{s*br})", op)
 
 # ---- lượt nói trong cảnh: đếm số nhân vật "chính" vẽ trong mỗi khung, chia lượt theo thời gian
