@@ -88,11 +88,13 @@ def truc_thang(x, y, s=1.0):
     o = SH([(-80, -10), (40, -30), (70, 0), (40, 20), (-80, 10)], "#4A4E44", 3) + ST([(-80, 0), (-170, -10)], 8, "#4A4E44") + ST([(-r, -40), (r, -40)], 4, "#2A2A2A") + ST([(0, -30), (0, -40)], 4)
     return lib.g(o, f"translate({x},{y}) scale({s})")
 def hug(x, yf=700, ex_s="smilecry", ex_t="cry", kiss=False, s=1.0):
-    """Ông Sáu bế bé Thu, con ôm chặt cổ ba; kiss: má con kề vết thẹo."""
+    """Ông Sáu bế bé Thu, con ôm chặt cổ ba; kiss: má con kề vết thẹo.
+    Đúng HAI tay: tay xa vòng sau lưng con (bị người con che), tay gần khai báo "none" rồi vẽ riêng
+    sau cùng, đỡ dưới mông con (đè lên chân con)."""
     dx = 92 if not kiss else 82
-    o = figure(x, yf, s, "ongsau", ex_s, "stand", arms=[(30, 40, 60, 160, "open"), (40, 40, 140, 150, "open")])
+    o = figure(x, yf, s, "ongsau", ex_s, "stand", arms=[(30, 40, 0, 0, "none"), (40, 40, 150, 70, "open")])
     o += figure(x + dx * s, yf - 180 * s, 0.85 * s, "bethu", ex_t, "stand", flip=True, arms=[(30, 40, 96, 10, "open"), (40, 40, 100, 0, "open")])
-    o += M.arm(x - 54 * s, yf - 308 * s, x + 120 * s, yf - 230 * s, "#26241F", w=34 * s, skin="#B98A5E")
+    o += M.arm(x - 54 * s, yf - 308 * s, x + 104 * s, yf - 212 * s, "#26241F", w=34 * s, skin="#B98A5E")   # tay gần đỡ con
     return o
 def bubble(x, y, w, h, body=""):
     return SH([(x - w / 2, y - h / 2), (x + w / 2, y - h / 2), (x + w / 2, y + h / 2), (x - w / 2, y + h / 2)], "#F4EEDE", 3) + "".join(lib.circ(x - w / 2 + 20 - i * 18, y + h / 2 + 16 + i * 14, 8 - i * 2, "#F4EEDE", 2.5) for i in range(3)) + body
@@ -115,7 +117,7 @@ PLAN = [
 (4, 5, "Trung", "Ông Sáu gật đầu hứa, tay chỉ lên mái tóc con; bé Thu ngước nhìn", "dawn",
  lambda: BEN2("dawn") + balo(560, 700, 1.0) + figure(560, 700, 1.0, "ongsau", "smile", "stand", nod=10, arms=[(30, 40, 150, 90, "open")]) + figure(780, 700, 0.95, "bethu", "cry", "stand", flip=True)),
 (6, 6, "Cận", "Dưới lán rừng: ông Sáu cưa khúc ngà, khắc chữ", "day",
- lambda: rung("day") + lan(640, 640, 1.05) + figure(560, 640, 1.0, "ongsau2", "focus", "sit_cross", arms=[(30, 40, 150, 120, "saw"), (40, 40, 140, 110, "ivory")])),
+ lambda: rung("day") + lan(640, 640, 1.05) + figure(560, 640, 1.0, "ongsau2", "focus", "sit_cross", arms=[(30, 40, 150 + 12 * math.sin(tt() * 9), 120, "saw"), (40, 40, 140, 110, "ivory")])),
 (7, 7, "Trung", "Chiếc lược nằm trên lá rừng, khói xa; không ai cầm", "dusk",
  lambda: rung("dusk") + khoi(300, 300, 1.0, 0.4) + lib.ell(640, 600, 300, 40, "#4A3A24", 0, 0.6) + luoc_to(640, 520, 0.6, chu=False)),
 (8, 9, "Trung", "Cuốn Chiếc lược ngà trên bàn gỗ; nhãn câu hỏi", "day",
@@ -342,10 +344,10 @@ PLAN = [
  lambda: rung("day") + lib.ell(640, 620, 160, 40, "#7A7A70", 4) + figure(480, 640, 1.0, "ongsau2", "focus", "squat", arms=[(30, 40, 150, 90 + 30 * abs(math.sin(tt() * 5)), "fist")])
          + lib.rect(620, 572, 90, 14, "#B8902A", 2.5)),
 (184, 184, "Cận", "Ông Sáu cưa từng chiếc răng lược, mạt ngà rơi", "day",
- lambda: rung("day") + lan(640, 640, 1.05) + figure(560, 640, 1.0, "ongsau2", "focus", "sit_cross", arms=[(30, 40, 150, 120, "saw"), (40, 40, 140, 110, "ivory")])
+ lambda: rung("day") + lan(640, 640, 1.05) + figure(560, 640, 1.0, "ongsau2", "focus", "sit_cross", arms=[(30, 40, 150 + 12 * math.sin(tt() * 9), 120, "saw"), (40, 40, 140, 110, "ivory")])
          + "".join(lib.circ(640 + (k * 17) % 60, 600 + (k * 7 + tt() * 20) % 30, 2.5, "#EEE4C8", 0) for k in range(10))),
 (185, 186, "Trung", "Bác Ba ngồi nhìn ông Sáu tỉ mẩn như người thợ bạc", "day",
- lambda: rung("day") + lan(640, 640, 1.05) + figure(500, 640, 0.95, "ongsau2", "focus", "sit_cross", arms=[(30, 40, 150, 120, "saw"), (40, 40, 140, 110, "comb")]) + figure(860, 640, 0.92, "bacba", "smile", "sit_cross", flip=True)),
+ lambda: rung("day") + lan(640, 640, 1.05) + figure(500, 640, 0.95, "ongsau2", "focus", "sit_cross", arms=[(30, 40, 150 + 12 * math.sin(tt() * 9), 120, "saw"), (40, 40, 140, 110, "comb")]) + figure(860, 640, 0.92, "bacba", "smile", "sit_cross", flip=True)),
 (187, 187, "Trung", "Ông Sáu dừng tay, cầm cây lược dở dang ngắm, mỉm cười nghĩ về con", "dusk",
  lambda: rung("dusk") + figure(560, 640, 1.0, "ongsau2", "smile", "sit_cross", arms=[(30, 40, 150, 60, "comb")]) + figure(900, 620, 0.6, "bethu", "smile", "stand", flip=True, op=0.35)),
 (188, 189, "Đặc tả", "Cận cảnh chiếc lược ngà, dòng chữ khắc hiện dần", "day",

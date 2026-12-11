@@ -574,7 +574,7 @@ def _prop(kind, x, y, a, P):
         b += stroke([(x + 4, y - 4), (x + 80, y - 26)], 1.6, "#B8A878", 0.7)
         return b, ""
     if kind == "saw":        # cây cưa nhỏ làm từ vỏ đạn đập dẹp, cưa qua lại
-        sw = 10 * math.sin(lib.T * 9)
+        sw = 0
         b = stroke([P(sw, 0), P(60 + sw, 0)], 8, "#B8902A") + "".join(stroke([P(6 + i * 7 + sw, 4), P(9 + i * 7 + sw, 9)], 1.6, I) for i in range(7))
         return "", b
     if kind == "oar":        # mái chèo / sào bơi xuồng
@@ -961,7 +961,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
     jig = lambda k: (14 * math.sin(lib.T * 2.8) if talk else 2 * math.sin(lib.T * 1.3 + k), 10 * math.sin(lib.T * 3.6) if talk else 0)
     if A:
         a0 = A[0]; dx, dy = jig(0)
-        near = arm(N[0], N[1], a0[2] + dx, top + a0[3] + dy, coat, w=cw, skin=sk, kind=a0[4] if len(a0) > 4 else "open", L=max(L, 0))
+        near = "" if (len(a0) > 4 and a0[4] == "none") else arm(N[0], N[1], a0[2] + dx, top + a0[3] + dy, coat, w=cw, skin=sk, kind=a0[4] if len(a0) > 4 else "open", L=max(L, 0))   # "none": tay này vẽ riêng ở lớp trên (vd. bế con)
     elif pose in ("stand", "sit", "sit_high", "sit_bench", "squat", "kneel", "kneel2", "sit_cross"):
         if talk:   # khoa tay: cẳng tay gập lên ở khuỷu, đưa ra trước theo nhịp
             hx = 0.1 * shk + 40 + 22 * math.sin(lib.T * 2.6); hy = sy + 70 - 36 * abs(math.sin(lib.T * 3.1))
@@ -972,7 +972,7 @@ def figure(x, y, s=1, who="lao", expr="neutral", pose="stand", flip=False, arms=
         near = arm(N[0], N[1], hx, hy, coat, w=cw, skin=sk, L=L)
     if len(A) > 1:
         a1 = A[1]; dx, dy = jig(1)
-        far = arm(F[0], F[1], a1[2] + dx * 0.6, top + a1[3] + dy * 0.6, fc, w=cw * 0.95, skin=fs, kind=a1[4] if len(a1) > 4 else "open", L=L)
+        far = "" if (len(a1) > 4 and a1[4] == "none") else arm(F[0], F[1], a1[2] + dx * 0.6, top + a1[3] + dy * 0.6, fc, w=cw * 0.95, skin=fs, kind=a1[4] if len(a1) > 4 else "open", L=L)
     elif pose in ("stand", "sit", "sit_high", "sit_bench", "squat", "kneel", "kneel2", "sit_cross"):
         fx, fy2 = (REST[1][0], REST[1][1]) if REST else (F[0] + 8 + B[3] * 0.2, sy + 1.76 * L)
         far = arm(F[0], F[1], fx, fy2 + 3 * math.sin(lib.T * 1.2 + 1), fc, w=cw * 0.95, skin=fs, L=L)

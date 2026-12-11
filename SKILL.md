@@ -164,6 +164,10 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
   người mặc quần: hai ống quần rõ ràng. Tay khi ngồi/quỳ mặc định đặt lên đùi / đầu gối. Ghế tự vẽ kèm.
 - Cà vạt đa dạng: khai báo "tiec" trong MH; không khai báo thì lấy theo tên từ TIE_PAL. Người dẫn chuyện giữ cà vạt đỏ.
 
+## Kịch bản: mỗi tập đứng độc lập
+
+- KHÔNG liên kết giữa các tập: không nhắc tới tác phẩm/tập khác của kênh ("sau Nam Cao và Ngô Tất Tố...", "như tập trước", "cùng làng Vũ Đại với Lão Hạc"...), không gợi ý xem tập khác. Mỗi video mở và đóng trong chính tác phẩm của nó (yêu cầu của chủ kênh, 11/12/2026).
+
 ## Chữ trong cảnh và phân cảnh theo câu (bài học Lão Hạc)
 - Chia cảnh THEO NỘI DUNG TỪNG CÂU lời dẫn, không chia đều: mỗi cảnh vẽ đúng điều câu đó nói (người dùng muốn khớp 100%). Viết PLAN (câu đầu, câu cuối, mô tả, giờ, hàm vẽ) rồi sinh shots.py từ PLAN.
 - Hộp nhãn (label) phải đo bề rộng chữ thật bằng PIL (DejaVuSerif-Bold) để bao trọn chữ; không ước lượng theo số ký tự.
@@ -174,6 +178,9 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 - Màu da cũng theo hoàn cảnh: người làm ruộng rám nắng, người ốm xanh xao, nhà giàu trắng hồng.
 
 ## Tư thế và bối cảnh phải thật
+
+- Đồ vật chuyển động (cưa, mài, khuấy...) thì cả bàn tay phải chuyển động theo: animate tọa độ bàn tay trong arms của cảnh (vd. x = 150 + 12*sin(tt()*9)), không lắc riêng đồ vật trong khi tay đứng yên.
+- Đếm tay: mỗi người đúng hai tay. Khi bế/ôm người khác mà cần vẽ một tay đè lên người kia, khai báo tay đó kind "none" trong arms rồi vẽ riêng bằng M.arm sau người được bế — không vẽ thêm tay thứ ba.
 
 - Cầm nắm đồ vật: bàn tay luôn vẽ SAU CÙNG, đè lên đồ vật (ngón tay quấn che phần cán/thân nằm trong lòng bàn tay); không để đồ vật đè lên bàn tay. (bài học Tắt đèn)
 - Quỳ là QUỲ HAI GỐI (pose "kneel2"): hai gối chạm đất, cẳng chân rạp ra sau; "kneel" chỉ dùng cho quỳ một gối.
