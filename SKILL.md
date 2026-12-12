@@ -168,6 +168,11 @@ python scripts/render.py <du_an> finish "<Ten> - Video animation"               
 
 - KHÔNG liên kết giữa các tập: không nhắc tới tác phẩm/tập khác của kênh ("sau Nam Cao và Ngô Tất Tố...", "như tập trước", "cùng làng Vũ Đại với Lão Hạc"...), không gợi ý xem tập khác. Mỗi video mở và đóng trong chính tác phẩm của nó (yêu cầu của chủ kênh, 11/12/2026).
 
+## Chữ mờ tên kênh
+
+- Mọi video có chữ mờ "Bình phẩm văn học" suốt video, giữa khung, ngay trên vùng phụ đề (style Watermark trong subs.ass: DejaVu Sans đậm 66, trắng ~37% đục, viền đen mờ, MarginV 190). Tắt bằng WATERMARK=none, đổi chữ bằng WATERMARK_TEXT.
+- Vì vậy chữ/nhãn trong cảnh giữ ở y ≤ 530 (khung 1280×720) để không đè lên chữ mờ.
+
 ## Chữ trong cảnh và phân cảnh theo câu (bài học Lão Hạc)
 - Chia cảnh THEO NỘI DUNG TỪNG CÂU lời dẫn, không chia đều: mỗi cảnh vẽ đúng điều câu đó nói (người dùng muốn khớp 100%). Viết PLAN (câu đầu, câu cuối, mô tả, giờ, hàm vẽ) rồi sinh shots.py từ PLAN.
 - Hộp nhãn (label) phải đo bề rộng chữ thật bằng PIL (DejaVuSerif-Bold) để bao trọn chữ; không ước lượng theo số ký tự.

@@ -169,13 +169,17 @@ def ass_time(x):
 def write_ass(path):
     head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nWrapStyle: 0\n\n[V4+ Styles]\n"
             "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
-            "Style: Default,DejaVu Serif,50,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,4.5,0,2,160,160,70,1\n\n"
+            "Style: Default,DejaVu Serif,50,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,4.5,0,2,160,160,70,1\n"
+            "Style: Watermark,DejaVu Sans,66,&HA0FFFFFF,&HA0FFFFFF,&HC8000000,&HFF000000,-1,0,0,0,100,100,1,0,1,1.5,0,2,0,0,190,1\n\n"
             "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
     lines = []; t0 = 0
+    total = sum(clip_durations())
+    if os.environ.get("WATERMARK", "on") != "none":   # chữ mờ tên kênh suốt video, giữa khung, ngay trên vùng phụ đề
+        lines.append(f"Dialogue: 0,{ass_time(0)},{ass_time(total + 1)},Watermark,,0,0,0,,{os.environ.get('WATERMARK_TEXT', 'Bình phẩm văn học')}")
     for n, dur in enumerate(clip_durations(), 1):
         for p, a, b in shot_plan(n)[0]:
             ml = 520 if is_comment(n) else 0
-            lines.append(f"Dialogue: 0,{ass_time(t0+a)},{ass_time(t0+b)},Default,,{ml},0,0,,{p}")
+            lines.append(f"Dialogue: 1,{ass_time(t0+a)},{ass_time(t0+b)},Default,,{ml},0,0,,{p}")
         t0 += dur
     open(path, "w", encoding="utf-8").write(head + "\n".join(lines) + "\n")
 def finish(name, clipdir="video"):
